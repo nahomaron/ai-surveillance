@@ -1,0 +1,80 @@
+{
+ "machine": {
+  "platform": "macOS-12.7.6-x86_64-i386-64bit-Mach-O",
+  "cpu_count": 4,
+  "ram_gb": 8,
+  "gpu": "Intel HD Graphics 6000",
+  "note": "Blender 4.5 GPU engines (EEVEE, Workbench) crash at GPU context creation on this GPU; Cycles CPU only"
+ },
+ "blender": "4.5.17 LTS (2f5ec98689b8)",
+ "scene": "E1 1004",
+ "frames": "20,60",
+ "views": "ceiling,eye",
+ "rows": [
+  {
+   "resolution_percentage": 100,
+   "samples": 16,
+   "wall_s": 334.5,
+   "cpu_user_s": 1000.5,
+   "peak_rss_mb": 2062,
+   "per_frame_s": {
+    "ceiling/20": 82.827,
+    "ceiling/60": 87.995,
+    "eye/20": 82.127,
+    "eye/60": 79.509
+   },
+   "mask_per_frame_s": {},
+   "build_s": 0.316
+  },
+  {
+   "resolution_percentage": 100,
+   "samples": 8,
+   "wall_s": 246.5,
+   "cpu_user_s": 709.27,
+   "peak_rss_mb": 2031,
+   "per_frame_s": {
+    "ceiling/20": 68.265,
+    "ceiling/60": 66.094,
+    "eye/20": 54.905,
+    "eye/60": 54.407
+   },
+   "mask_per_frame_s": {},
+   "build_s": 0.371
+  },
+  {
+   "resolution_percentage": 50,
+   "samples": 16,
+   "wall_s": 88.9,
+   "cpu_user_s": 244.86,
+   "peak_rss_mb": 705,
+   "per_frame_s": {
+    "ceiling/20": 24.897,
+    "ceiling/60": 22.845,
+    "eye/20": 18.041,
+    "eye/60": 20.708
+   },
+   "mask_per_frame_s": {},
+   "build_s": 0.34
+  },
+  {
+   "resolution_percentage": 50,
+   "samples": 8,
+   "wall_s": 64.8,
+   "cpu_user_s": 177.41,
+   "peak_rss_mb": 705,
+   "per_frame_s": {
+    "ceiling/20": 15.931,
+    "ceiling/60": 16.114,
+    "eye/20": 14.759,
+    "eye/60": 14.632
+   },
+   "mask_per_frame_s": {
+    "ceiling/20": 0.195,
+    "ceiling/60": 0.166,
+    "eye/20": 0.189,
+    "eye/60": 0.269
+   },
+   "build_s": 0.402
+  }
+ ]
+}
