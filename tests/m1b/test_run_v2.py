@@ -224,3 +224,47 @@ def test_development_output_path_rejects_archive_and_symlinks(tmp_path, monkeypa
         with pytest.raises(SystemExit, match="output"):
             rv.development_output(bad)
     assert rv.development_output(tmp_path / "dev_m1c") == tmp_path / "dev_m1c"
+
+
+def test_flag_input_audit_rates_do_not_bridge_a_stitch_gap():
+    """Claude Code (T-31 review, CR-043 row 3): a stitched person = member p1 (frames 0-2, 1.0 m/s) then p2 (frames 3-5,
+    2.0 m/s); forklift f at 3.0 m/s; heading 0; frames at t = k / 10; w_e = 0.2 s; v_min 0.3.
+    Hand calculation at frame 3. Member p2's run [3, 4, 5] spans 0.2 s <= w_e, so the window is the whole run: ends (3, 5),
+    person change |2 - 2| / 0.2 = 0, turn 0 (both speeds >= v_min, equal headings), forklift decel 0.
+    A window bridged across the stitch (one track 0-5) is centred on 0.3 s: frames 2-4, change |2 - 1| / 0.2 = 5 m/s^2.
+    The audit must accept the member rates and refuse bridged ones."""
+    from rq1.events import providers
+    from rq1.events.engine import FrameFlags, Rates
+    from rq1.events.providers import RuleParams
+
+    n = 6
+    frames = [{"recording_id": "rec_fixture", "frame_index": k, "eligible": True, "t_resolved_s": k / 10,
+               "support_start_tl_s": k / 10, "support_s": 0.1} for k in range(n)]  # contiguous support: no coverage break
+
+    def row(trk, k, v):
+        return {"track_id": trk, "frame_index": k, "speed_mps": v, "heading_rad": 0.0, "x_m": float(k), "evidence_class": "detected"}
+    rows = [row("p1", k, 1.0) for k in range(3)] + [row("p2", k, 2.0) for k in range(3, n)] + [row("f", k, 3.0) for k in range(n)]
+    pairs = [{"pow_nk": ["sp", "f", 0], "frame_index": k, "q_state": "sufficient", "evidence_class": "detected"} for k in range(n)]
+    member_at = {**{("sp", k): ("p1" if k < 3 else "p2") for k in range(n)}, **{("f", k): "f" for k in range(n)}}
+    pw = {"person_track_id": "sp", "forklift_track_id": "f", "start_frame": 0, "pow_id": "pow_fixture"}
+    rules = RuleParams("R2", 0.05, 2, 0.3, 1, 1, 1, 2, ("R2",), False, 0.2, 1, 1, 1, 2)
+    member = {k: Rates(person_speed_change=0.0, forklift_decel=0.0, person_turn_rate=0.0, turn_false=False) for k in (3,)}
+
+    # the bridged reading really differs at frame 3 (5 m/s^2 by hand)
+    by = {f["frame_index"]: f for f in frames}
+    bridged = providers.r5_rates([dict(r, track_id="sp") for r in rows if r["track_id"] != "f"], [r for r in rows if r["track_id"] == "f"],
+                                 by, [], 0.2, 0.3, only=[3])[3]
+    assert bridged.person_speed_change == pytest.approx(5.0)
+
+    def flags(rate3):
+        audit_rates = providers.r5_rates([r for r in rows if r["track_id"] == "p1"], [r for r in rows if r["track_id"] == "f"], by, [], 0.2, 0.3, only=[0, 1, 2])
+        audit_rates.update(providers.r5_rates([r for r in rows if r["track_id"] == "p2"], [r for r in rows if r["track_id"] == "f"], by, [], 0.2, 0.3, only=[3, 4, 5]))
+        audit_rates[3] = rate3
+        return [FrameFlags(k, k / 10, 0.1, 1, 1, {"R2": 1}, E=0, Q=1, rates=audit_rates[k]) for k in range(n)]
+
+    audit, counts = rv.flag_input_audit({"frame": frames, "coverage_segment": []}, {"object_state": rows, "pair_series": pairs}, member_at)
+    audit(pw, rules, flags(member[3]))
+    assert counts["coverage"] == {"evaluated": 6} and counts["R4"] == {"inapplicable": 6}
+    audit2, _ = rv.flag_input_audit({"frame": frames, "coverage_segment": []}, {"object_state": rows, "pair_series": pairs}, member_at)
+    with pytest.raises(SystemExit, match="R5/contact"):
+        audit2(pw, rules, flags(bridged))

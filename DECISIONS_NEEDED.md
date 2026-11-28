@@ -1227,3 +1227,18 @@ Two older worktrees (`ai-surveillance--v01-truth-viewer`, `rq1-v02`) link `data/
 **Agent's recommendation.** (a). Split the four mixed member shards and the 00538 tar by run name before moving them, so that the validation runs stay in the workspace.
 
 **Owner decision:** ______
+
+## D-71 (2026-11-28) — Resources for the remaining M1c.1 arms        status: OPEN
+
+**Task:** T-32 / T-33 / T-34. **Blocking:** the rendered-footage, detector-challenger, mask and blinded manual-landmark arms of M1c.1, and T-34. **Not blocking:** further parametric screens, the E1/E2 prototype code path, or reporting. **Raised by:** Claude Code.
+
+X1 (`research/m1c/X1_record.md`) has run at the reference-input level on parametric scenes. The plan's next arms need inputs that are not pre-approved in WORKPLAN §0:
+
+1. **A local renderer for short synthetic E1/E2 clips with reference export.** Proposal: Blender LTS (free, GPL, about 0.4 GB download) installed outside Git, driven by a pinned script. The alternative is a pip-only offscreen renderer (`pyrender` and `trimesh`) in a separate git-ignored venv. Without a renderer, the detector, mask and landmark-detector arms can only use the 116 SDG tuning cameras, which are continuity-only in their approved role, and E2 has no rendered cases.
+2. **Human time for the blinded manual landmark subset.** About 200 frames × 4–8 landmarks plus 20 % double marking: 3–5 person-hours, from the plan's §7 estimate.
+3. **Two independent domain reviewers for T-34.** About 1.2–3.3 reviewer-hours plus briefing. Without them, construct validity is recorded as unassessed.
+4. **Propagating the D-66 deny rules (AR-76) to other branches.** Merge `m1c0-claude` into `v02-review-ui` after Codex review. Retire the stale worktrees `ai-surveillance--v01-truth-viewer` and `rq1-v02`, which link `data/` and `out/` and predate the deny rules. They would be removed as worktrees only; the branches are kept.
+
+**Options:** approve any subset of 1–4. **Agent's recommendation:** approve 1 (Blender) and 4 now. Schedule 2 after the first rendered clips exist, and 3 when reviewers are identified.
+
+**Owner decision:** ______
