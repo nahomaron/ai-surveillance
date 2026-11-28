@@ -1202,7 +1202,7 @@ The Owner will receive an independently reviewed amendment and preregistration s
 
 **Six-question check.** The objectives, measurands and numerical criteria remain as approved. Inference and truth separation strengthens independence. The EV-M7 clarification restores the existing report definition. Execution is limited to authorized synthetic work. This is an Owner-approved execution and governance clarification.
 
-## D-70 (2026-11-28) — Custody of the closed SDG lineage held in the development workspace        status: OPEN
+## D-70 (2026-11-28) — Custody of the closed SDG lineage held in the development workspace        status: DECIDED (option a)
 
 **Task:** T-31 / CR-043. **Blocking:** the M1c.0 custody exit ("keep sealed inputs outside the workspace and account used for development"). Does not block M1c.1 work on newly generated data. **Raised by:** Claude Code.
 
@@ -1226,9 +1226,11 @@ Two older worktrees (`ai-surveillance--v01-truth-viewer`, `rq1-v02`) link `data/
 
 **Agent's recommendation.** (a). Split the four mixed member shards and the 00538 tar by run name before moving them, so that the validation runs stay in the workspace.
 
-**Owner decision:** ______
+**Owner decision (2026-11-28): option A.** Transfer the closed SDG test material and its derivatives to protected archival storage that development agents cannot access. Preserve historical evidence and the published aggregates. Mixed archives are handled by an authorized custodian without exposing sealed content to development agents. Verify and document storage isolation before closing the custody requirement. No permanent deletion and no expenditure.
 
-## D-71 (2026-11-28) — Resources for the remaining M1c.1 arms        status: OPEN
+**Implementation (Claude Code).** The agent does not move, copy or hash closed files. It supplies a names-only manifest and a custodian script (`research/m1c/custody/`) that the Owner runs: an AES-256 encrypted disk image whose password only the Owner holds, copy-verify-then-remove per file, the 00538 mixed tar moved whole, and a names-and-sizes log. The agent then re-runs the inventory and the isolation checks.
+
+## D-71 (2026-11-28) — Resources for the remaining M1c.1 arms        status: DECIDED
 
 **Task:** T-32 / T-33 / T-34. **Blocking:** the rendered-footage, detector-challenger, mask and blinded manual-landmark arms of M1c.1, and T-34. **Not blocking:** further parametric screens, the E1/E2 prototype code path, or reporting. **Raised by:** Claude Code.
 
@@ -1241,4 +1243,10 @@ X1 (`research/m1c/X1_record.md`) has run at the reference-input level on paramet
 
 **Options:** approve any subset of 1–4. **Agent's recommendation:** approve 1 (Blender) and 4 now. Schedule 2 after the first rendered clips exist, and 3 when reviewers are identified.
 
-**Owner decision:** ______
+**Owner decision (2026-11-28).**
+1. **Option A, approved.** Install Blender LTS and generate synthetic warehouse scenes locally. Benchmark rendering time and resources before scaling. Preserve scene configurations, camera parameters, reference exports, asset licences and software versions. Cover normal operation, hazardous interactions, occlusion and hard camera conditions for E1 and E2. Keep ordinary inference strictly separate from simulator-derived reference measurements. No paid assets, paid compute or cloud rendering.
+2. **Option C, staged annotation.** About 50 representative frames first, with about 20 % independently double-annotated. Assess visibility, accuracy, disagreement, measurement performance and effort. Expand toward 200 frames if justified. Record landmarks that cannot be identified reliably.
+3. **Option C.** Continue development while arranging two independent reviewers with industrial or occupational-safety expertise. Run the blinded study if they are available and academic requirements are met. Reviewers see no automated classifications, scenario labels or each other's initial judgments. If none can be secured in time, report construct validity as unassessed. This does not block engineering.
+4. **Option C, after Codex's independent review.** Propagate the closed-lineage safeguards to `v02-review-ui`. Inspect both stale worktrees for uncommitted, untracked or unique work. Preserve all work, branch histories and review-UI function. Retire the worktrees once their contents are accounted for. Verify that no development worktree can reach the archive. No branch deletion, forced worktree removal or history rewrite.
+
+Additionally, Codex reviews `8ca6d83`, `ce19b5f`, `a692b9c`, AR-76, allocation v1 and the X1 method, with eight investigation priorities: dimension sensitivity, landmark feasibility, separate tilt and height errors, E2 footprint independence, occupancy bounds, frame rate, the shared speed estimator, and the network and commit safeguards. X1 stays exploratory reference-input evidence.
