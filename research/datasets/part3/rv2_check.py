@@ -13,6 +13,7 @@ import sys
 
 from rq1.decode import quality, timestamps, video
 from rq1.decode.timestamps import DecodeConfig
+from rq1.custody import closed_lineage  # D-66 (AR-76)
 
 VERSION, ROOT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 cfg = DecodeConfig(k_sup=1.5, f_untimed=0.05, f_sub=0.1, rules_version=VERSION, declared={})
@@ -38,6 +39,8 @@ def main():
     for a in sys.argv[4:]:
         recs += [r["recording"] for r in json.load(open(a))["recordings"]] if a.endswith(".json") else [a]
     recs = sorted(set(recs))
+    for rel in recs:
+        closed_lineage.refuse_path(rel)  # D-66 (AR-76): before any decode
     with multiprocessing.Pool(max(1, (os.cpu_count() or 2) - 1)) as pool:
         rows = pool.map(one, recs, chunksize=1)
     tot = collections.Counter()

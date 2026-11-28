@@ -1,0 +1,102 @@
+{
+ "closed_raw_bytes_by_name": 8953814041,
+ "closed_recordings": 480,
+ "closed_runs": 48,
+ "derived_artifacts": {
+  "out/t17_sdg (S1 of closed recordings)": {
+   "bytes": 15035786,
+   "closed_artifact_dirs": 480,
+   "entries_in_directory": 1416,
+   "files": 2400
+  },
+  "out/t17_sdg (oracle S3 of closed recordings)": {
+   "bytes": 0,
+   "closed_artifact_dirs": 0,
+   "entries_in_directory": 1416,
+   "files": 0
+  },
+  "out/t18_sdg (oracle S3 of closed recordings)": {
+   "bytes": 0,
+   "closed_artifact_dirs": 0,
+   "entries_in_directory": 697,
+   "files": 0
+  },
+  "out/t19_sdg (oracle S3 of closed recordings)": {
+   "bytes": 0,
+   "closed_artifact_dirs": 0,
+   "entries_in_directory": 697,
+   "files": 0
+  },
+  "out/t20_sdg (oracle S3 of closed recordings)": {
+   "bytes": 17664163,
+   "closed_artifact_dirs": 471,
+   "entries_in_directory": 697,
+   "files": 1884
+  }
+ },
+ "historical_test_locations": {
+  "out/colab/test": {
+   "bytes": 6048366,
+   "files": 944
+  },
+  "out/colab_upload_test": {
+   "bytes": 7703586524,
+   "files": 471
+  },
+  "out/v2/references/test": {
+   "bytes": 700471,
+   "files": 471
+  },
+  "out/v2/run/test": {
+   "bytes": 609351871,
+   "files": 59347
+  },
+  "out/v2/test_repeat.log": {
+   "bytes": 21074,
+   "files": 1
+  },
+  "out/v2/test_results_1.json": {
+   "bytes": 151576,
+   "files": 1
+  },
+  "out/v2/test_run.log": {
+   "bytes": 21089,
+   "files": 1
+  }
+ },
+ "mixed_archives": {
+  "data/raw/sdg/artifacts/forklift_human_nearmiss/nearmiss-artifacts-00538.tar": {
+   "bytes": 4852183040,
+   "files": 1
+  }
+ },
+ "raw_by_name": {
+  "data/derived/sdg_rgb_sample": {
+   "closed": {
+    "bytes": 486763447,
+    "files": 30
+   }
+  },
+  "data/raw/sdg/members": {
+   "closed": {
+    "bytes": 8467050594,
+    "files": 1426
+   },
+   "other_sdg": {
+    "bytes": 4530433644,
+    "files": 759
+   }
+  }
+ },
+ "status": "custody inventory from names and registry records only; no closed content opened",
+ "workspace_aliases": {
+  "ai-surveillance--v01-truth-viewer": {
+   "data": "/Users/m80007279/Desktop/Sari Project/ai-surveillance/data",
+   "out": "/Users/m80007279/Desktop/Sari Project/ai-surveillance/out"
+  },
+  "rq1-v02": {
+   "data": "/Users/m80007279/Desktop/Sari Project/ai-surveillance/data",
+   "out": "/Users/m80007279/Desktop/Sari Project/ai-surveillance/out"
+  }
+ }
+}

@@ -1201,3 +1201,29 @@ The Owner will receive an independently reviewed amendment and preregistration s
 - Preserve both agents' original commits and their authorship, and distinguish implementation, self-verification and independent review. Claude Code remains engineering and integration lead. The closed SDG final test, reserved evaluation data and D-68 approval gates retain their restrictions.
 
 **Six-question check.** The objectives, measurands and numerical criteria remain as approved. Inference and truth separation strengthens independence. The EV-M7 clarification restores the existing report definition. Execution is limited to authorized synthetic work. This is an Owner-approved execution and governance clarification.
+
+## D-70 (2026-11-28) — Custody of the closed SDG lineage held in the development workspace        status: OPEN
+
+**Task:** T-31 / CR-043. **Blocking:** the M1c.0 custody exit ("keep sealed inputs outside the workspace and account used for development"). Does not block M1c.1 work on newly generated data. **Raised by:** Claude Code.
+
+**Finding.** The names-only inventory (`research/m1c/custody_inventory.json`) records the closed-lineage material still inside the development workspace. No closed content was opened to produce it.
+
+| Location | Closed-lineage content (by name or registered ID) |
+|---|---|
+| `data/raw/sdg/members/` | 1,426 files, 8.47 GB (shards mix closed and validation runs) |
+| `data/derived/sdg_rgb_sample/` | 30 files, 0.49 GB |
+| `data/raw/sdg/artifacts/.../nearmiss-artifacts-00538.tar` | mixed archive, 4.85 GB, recorded whole |
+| `out/colab_upload_test/` | 471 files, 7.70 GB of staged links |
+| `out/t17_sdg/` and `out/t20_sdg/` | 480 S1 and 471 oracle-S3 artifact directories |
+| `out/v2/run/test`, `out/v2/references/test`, `out/colab/test`, test logs and `out/v2/test_results_1.json` | per-case test outputs and references |
+
+Two older worktrees (`ai-surveillance--v01-truth-viewer`, `rq1-v02`) link `data/` and `out/` and carry code from before the deny rules. The repository guards cover current entry points only.
+
+**Options.**
+- (a) The Owner, acting as custodian, moves the closed material to a separate volume or account that the development user cannot read. The published aggregates in `research/v2/test_report.md` and `test_results.json` stay in Git. The agent then re-runs the inventory to confirm zero closed files in the workspace.
+- (b) Keep the files in place, with read permission removed for the development user. This is weaker, because the same account can restore access.
+- (c) Delete the closed copies. This is irreversible and loses the archival record.
+
+**Agent's recommendation.** (a). Split the four mixed member shards and the 00538 tar by run name before moving them, so that the validation runs stay in the workspace.
+
+**Owner decision:** ______

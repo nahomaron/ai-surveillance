@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import urllib.request
+from pathlib import Path
 
 PLAN, ROOT, LOG = sys.argv[1:4]
 plan = json.load(open(PLAN))
@@ -24,8 +25,20 @@ def sha256(path):
     return h.hexdigest()
 
 
+# D-66 (AR-76): members of the 48 closed runs are never fetched again. Inline because the script runs under `python -I`.
+CLOSED_RUNS = frozenset(json.loads((Path(__file__).resolve().parents[3] / "docs/preregistration/freeze_record.json")
+                                   .read_text())["split"]["sdg_test_runs"])
+
+
+def refuse_closed_member(name):
+    head, sep, rest = os.path.basename(name).split(".")[0].partition("_")
+    if sep and len(head) == 20 and rest in CLOSED_RUNS:
+        raise SystemExit("refused: D-66 permanently closed the SDG final test lineage")
+
+
 def fetch(job):
     shard, m = job
+    refuse_closed_member(m["name"])
     dest = os.path.join(ROOT, shard, m["name"])
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     status = "present"
@@ -52,6 +65,8 @@ def fetch(job):
 
 
 jobs = [(s["shard"], m) for s in plan["shards"] for m in s["members"]]
+for _, m in jobs:
+    refuse_closed_member(m["name"])  # the whole plan is checked before any request or file write
 with cf.ThreadPoolExecutor(4) as ex:
     log = sorted(ex.map(fetch, jobs), key=lambda r: (r["shard"], r["name"]))
 json.dump({"integrity": "self_hashed_unverified_by_publisher", "plan_sha256": sha256(PLAN), "members": log}, open(LOG, "w"), indent=1, sort_keys=True)

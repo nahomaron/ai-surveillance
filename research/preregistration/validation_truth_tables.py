@@ -25,6 +25,7 @@ import yaw_rate_distribution as yrd  # noqa: E402  (the draft's estimator, reuse
 
 from rq1.adapters import oracle_truth as ot  # noqa: E402
 from rq1.adapters import sdg_truth  # noqa: E402
+from rq1.custody import closed_lineage  # noqa: E402  D-66 (AR-76)
 
 LIMITS = (5, 15, 30, 60, 150, 300)
 G_VALUES = ("5", "15", "30", "60")
@@ -64,7 +65,7 @@ def yaw_groups(summary):
 
 def sdg_paths(members, runs):
     paths, sizes, files = [], [], []
-    for f in sorted(glob.glob(os.path.join(members, "*", "*.ceiling_00.object_detection.jsonl"))):
+    for f in closed_lineage.admitted(sorted(glob.glob(os.path.join(members, "*", "*.ceiling_00.object_detection.jsonl"))))[0]:
         name = os.path.basename(f)
         if runs is not None and not any(f"_{r}.ceiling_00." in name for r in runs):
             continue

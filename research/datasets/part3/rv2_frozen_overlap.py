@@ -9,6 +9,7 @@ import sys
 
 from rq1.decode import quality, timestamps, video
 from rq1.decode.timestamps import DecodeConfig
+from rq1.custody import closed_lineage  # D-66 (AR-76)
 
 ROOT, OUT, CHECK = sys.argv[1], sys.argv[2], sys.argv[3]
 cfg = DecodeConfig(k_sup=1.5, f_untimed=0.05, f_sub=0.1, rules_version=quality.RV2, declared={})
@@ -26,6 +27,7 @@ def ranges(seqs):
 
 rows = []
 for rel in [r["recording"] for r in json.load(open(CHECK))["recordings"] if "frozen" in r["flags"]]:
+    closed_lineage.refuse_path(os.path.join(ROOT, rel))  # D-66 (AR-76)
     packets, info = video.read_packets(os.path.join(ROOT, rel), luma_stats=True)
     r = timestamps.resolve(packets, info.time_base, cfg, None)
     luma = {p.seq: p.luma for p in packets}

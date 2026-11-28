@@ -58,14 +58,20 @@ def closed_runs() -> frozenset[str]:
 
 @lru_cache(maxsize=1)
 def closed_recordings() -> frozenset[str]:
+    """All 480 recordings of the closed runs, not only the 471 v2 test cameras (AR-76)."""
+    from rq1.custody import closed_lineage
     with (ROOT / "docs/preregistration/freeze_record_v2.json").open() as source:
         rows = json.load(source)["references"]["test"]["per_camera"]
-    return frozenset(row["rec_id"] for row in rows)
+    return frozenset(row["rec_id"] for row in rows) | closed_lineage.closed_recordings()
 
 
 def refuse_closed(entry: dict) -> None:
+    from rq1.custody import closed_lineage
     if entry.get("run") in closed_runs() or entry.get("rec_id") in closed_recordings():
         raise ContractError("ERR-LEAKAGE", "D-66 permanently closed the SDG final test")
+    for key in ("uri", "prefix"):
+        if entry.get(key):
+            closed_lineage.refuse_path(entry[key])
 
 
 def s1_worker(args):
