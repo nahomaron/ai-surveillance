@@ -1498,3 +1498,11 @@ A file-exists cache and a second invocation of the same flag provider offer weak
 **Why meaning is unaffected.** Access control only. No measured value, label, denominator, estimator, reference or criterion changes. Committed historical outputs keep their bytes. A re-run of the patched qualification scripts would cover only non-closed runs, and the closed runs stay excluded under D-66.
 
 **Files and tests.** `src/rq1/custody/`, `research/colab/rq1_colab/{access.py,closed_sdg_lineage.json}`, `research/colab/pyproject.toml`, `research/datasets/part3/{t17_oracle,yaw_rate_distribution,yaw_motion_check,box_convention_evidence,rv2_check,rv2_frozen_overlap,rv2_sflat_evidence,fetch_members}.py`, `research/preregistration/validation_truth_tables.py`. `tests/custody/test_closed_lineage.py` has 10 tests built on synthetic name-carrying doubles and a guarded `open()`. 8 of them fail on the `bcb8177` versions of these scripts. **Reverse:** revert the commit introducing this entry.
+
+## AR-77 — Fail closed on known custody paths and isolate verification (CR-043)
+
+**Author:** Codex. **Status:** engineering correction following independent review of AR-76 and D-70. Custody release remains with the Research Owner.
+
+**Gap and decision.** An entry-relative path guard missed aliases added by the data root, and the known mixed archive could be opened by historical readers. Per-script deny lists and allowing historical alias traversal would leave scope dependent on the caller. Guard the rooted path and recognized committed IDs, classify the known mixed archive as custody-only, and refuse link members at the audited archive reads. The historical full S0 registration depends on the mixed archive and is retired until a reviewed development source exists. Keep scientific rules, data roles and frozen artifacts as recorded.
+
+**Verification and reversal.** Synthetic rooted-link and mixed-archive alias regressions pin denial before opening. The Codex review records the D-70 copy/verify/recovery controls, network and commit incident checks, and remaining isolation decisions. These enforcement changes affect no measurand, numerical criterion, result or denominator. Replace with a reviewed manifest-authorized input and custody mechanism under CR-043 when appropriate. See [Codex independent review](../research/m1c/CODEX_INDEPENDENT_REVIEW.md).

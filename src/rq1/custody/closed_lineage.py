@@ -20,6 +20,7 @@ from rq1.schema.errors import ContractError
 ROOT = Path(__file__).resolve().parents[3]
 FREEZE = ROOT / "docs/preregistration/freeze_record.json"
 COUNTS = ROOT / "research/datasets/part3/t17_counts_sdg.json"
+MIXED_ARCHIVE = "nearmiss-artifacts-00538.tar"
 MESSAGE = "D-66 permanently closed the SDG final test lineage"
 
 
@@ -33,6 +34,12 @@ def closed_recordings() -> frozenset[str]:
     """Every registered SDG recording of a closed run (all cameras, not only the v2 test subset)."""
     cameras = json.loads(COUNTS.read_text())["cameras"]
     return frozenset(c["rec_id"] for c in cameras if c["run"] in closed_runs())
+
+
+@lru_cache(maxsize=1)
+def closed_artifacts() -> frozenset[str]:
+    cameras = json.loads(COUNTS.read_text())["cameras"]
+    return frozenset(c[k] for c in cameras if c["run"] in closed_runs() for k in ("s1", "s3") if c.get(k))
 
 
 def run_of_name(name: str) -> str | None:
@@ -49,9 +56,11 @@ def is_closed_path(path: str | os.PathLike) -> bool:
     candidates = {Path(path)}
     try:
         candidates.add(Path(path).resolve())
-    except OSError:
-        pass
-    return any(run_of_name(p.name) in closed_runs() for p in candidates)
+    except (OSError, RuntimeError) as exc:
+        raise ContractError("ERR-LEAKAGE", "Cannot resolve SDG input path") from exc
+    protected = closed_artifacts() | closed_recordings() | closed_runs() | {MIXED_ARCHIVE}
+    return any(part in protected or run_of_name(part) in closed_runs()
+               for p in candidates for part in p.parts)
 
 
 def refuse_path(path: str | os.PathLike) -> None:

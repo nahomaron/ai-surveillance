@@ -3,6 +3,7 @@ decision text) and the STEP 4 measures (IE share and its g_max attribution, hand
 import json
 import os
 import sys
+from types import SimpleNamespace
 from pathlib import Path
 
 import pytest
@@ -48,7 +49,7 @@ def test_t15_5_horizon_covers_ttc_and_pet_for_base_and_grid():
 
 
 def test_v2_s5_configuration():
-    ctx = pc.m.Context("sdg")
+    ctx = SimpleNamespace(ds="sdg")  # configuration only, no S0 inputs
     cfg = v2.s5_config(ctx, "BL-6", "label-x", True)
     assert cfg.m_gap_s == 1.5 and cfg.join_across_pow is True and cfg.version_label == "label-x"
     assert cfg.rules.d_p == 3.0 and cfg.rules.pet_max == 1.5 and cfg.rules.e_dec == 1.0 and cfg.rules.ttc_max == 1.5
@@ -63,7 +64,7 @@ def test_v2_s5_configuration():
 def test_v1_defaults_unchanged():
     """The keyword extensions of m1a_common keep every v1 configuration ID (the stored T-21 BL-6 S5 configuration)."""
     from rq1.events import s5
-    ctx = pc.m.Context("sdg")
+    ctx = SimpleNamespace(ds="sdg")  # configuration only, no S0 inputs
     cfg = pc.m.s5_config(ctx, "BL-6", pc.m.S4_BASE, pc.m.S5_BASE)
     assert cfg.version_label == "preregistration-v1" and cfg.m_gap_s is None and cfg.join_across_pow is None
     unit = ROOT / "out/m1a/run1/sdg"
@@ -107,7 +108,7 @@ def test_sensitivity_grids_equal_d61_section_1_4():
 
 def test_t24_config_equals_d54_for_sdg_and_scales_smartspaces():
     import d54_b_v2 as b
-    ctx = pc.m.Context("sdg")
+    ctx = SimpleNamespace(ds="sdg")  # configuration only, no S0 inputs
     _, cfg, _, _ = v2.substrate_config(ctx, "x")
     mine, gcf, rec = v2.t24_config(cfg, "sdg")
     theirs, gcf_b, rec_b = b.run_config(cfg, gate=True, shift=True)

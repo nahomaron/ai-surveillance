@@ -78,7 +78,10 @@ def s1_worker(args):
     entry, data_root, commit, env = args
     refuse_closed(entry)
     cfg = DecodeConfig(k_sup=V["k_sup"], f_untimed=V["f_untimed"], f_sub=V["f_sub"], rules_version=quality.RV2, declared={})
-    item = stage.S1Input(recording_id=entry["rec_id"], camera_id=entry["camera_id"], path=Path(data_root) / entry["uri"])
+    from rq1.custody import closed_lineage
+    path = Path(data_root) / entry["uri"]
+    closed_lineage.refuse_path(path)
+    item = stage.S1Input(recording_id=entry["rec_id"], camera_id=entry["camera_id"], path=path)
     return entry, stage.run_s1(entry["timeline"], [item], cfg, Spec("S1", CONTRACT, commit, env, (DCF,), (entry["s0"],), {}))
 
 
@@ -89,6 +92,8 @@ def reuse_s1(entry, previous, previous_dir):
     directory = os.path.join(previous_dir or "", art or "")
     if art is None or not os.path.exists(os.path.join(directory, "manifest.json")):
         return None
+    from rq1.custody import closed_lineage
+    closed_lineage.refuse_path(directory)
     spec = json.load(open(os.path.join(directory, "manifest.json")))["spec"]
     if spec["stage"] != "S1" or spec["config_ids"] != [DCF] or spec["input_artifact_ids"] != [entry["s0"]]:
         return None
@@ -149,17 +154,26 @@ class Annotations:
         self.root, self.tars, self.scenes = data_root, {}, {}
 
     def lines(self, entry, suffix):
+        from rq1.custody import closed_lineage
         refuse_closed(entry)
         name = f"{entry['prefix']}.{suffix}"
         if "dir" in entry["annotation"]:
             path = os.path.join(self.root, entry["annotation"]["dir"], name)
+            closed_lineage.refuse_path(path)
             return open(path).read().splitlines() if os.path.exists(path) else None
         rel = entry["annotation"]["tar"]
         if rel not in self.tars:
-            tf = tarfile.open(os.path.join(self.root, rel))
+            path = os.path.join(self.root, rel)
+            closed_lineage.refuse_path(path)
+            tf = tarfile.open(path)
             self.tars[rel] = (tf, {m.name: m for m in tf.getmembers()})
         tf, names = self.tars[rel]
-        return tf.extractfile(names[name]).read().decode().splitlines() if name in names else None
+        if name not in names:
+            return None
+        member = names[name]
+        if not member.isfile():
+            raise ContractError("ERR-LEAKAGE", "SDG annotations must be regular archive members")
+        return tf.extractfile(member).read().decode().splitlines()
 
     def scene(self, entry, n_frames):
         """Parsed SmartSpaces truth; scenes with byte-identical ground truth share one parse."""

@@ -69,10 +69,7 @@ def to_plane(cal: dict, pixel, z: float = 0.0):
 
 
 def height_on_vertical(cal: dict, pixel, floor_xy) -> float | None:
-    """Height h minimising the image distance between `pixel` and the projection of (x, y, h) (closed form, linear in h).
-
-    Projection of (x, y, h): u = (a + h b) / (c + h d) per image axis. The least-squares h over both axes is solved by
-    Gauss-Newton from h = 0, which converges in a few steps because the residual is smooth and monotone in h."""
+    """Estimate height on a known vertical by iterative reprojection, when height affects the projection."""
     h = 0.0
     for _ in range(20):
         p0 = np.array([[floor_xy[0], floor_xy[1], h], [floor_xy[0], floor_xy[1], h + 1e-4]])
@@ -81,7 +78,10 @@ def height_on_vertical(cal: dict, pixel, floor_xy) -> float | None:
             return None
         jac = (uv[1] - uv[0]) / 1e-4
         res = uv[0] - np.asarray(pixel, float)
-        step = -float(jac @ res) / float(jac @ jac)
+        sensitivity = float(jac @ jac)
+        if not np.isfinite(sensitivity) or sensitivity < 1e-24:
+            return None
+        step = -float(jac @ res) / sensitivity
         h += step
         if abs(step) < 1e-7:
             break

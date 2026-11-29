@@ -1,9 +1,9 @@
-"""Review item 8 (Owner, 2026-11-28): the suite itself must stop a test from reaching the network."""
+"""Codex regression checks for the in-process guard, used inside an offline test launcher."""
 import socket
 import urllib.request
 
 import pytest
-from conftest import NetworkBlocked
+from conftest import NetworkBlocked, _check
 
 
 def test_external_http_is_refused_before_any_lookup():
@@ -12,21 +12,17 @@ def test_external_http_is_refused_before_any_lookup():
 
 
 def test_raw_socket_to_an_external_address_is_refused():
-    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    try:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as connection:
         with pytest.raises(NetworkBlocked):
-            s.connect(("93.184.216.34", 443))
-    finally:
-        s.close()
+            connection.connect(("192.0.2.1", 443))
 
 
-def test_loopback_is_still_allowed():
-    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    srv.bind(("127.0.0.1", 0))
-    srv.listen(1)
-    c = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    try:
-        c.connect(srv.getsockname())
-    finally:
-        c.close()
-        srv.close()
+@pytest.mark.parametrize("host", ["127.0.0.1", "::1"])
+def test_numeric_loopback_is_allowed_by_python_guard(host):
+    _check((host, 12345))
+
+
+@pytest.mark.parametrize("host", ["localhost.example", "127.example", "::12"])
+def test_lookalike_host_is_refused(host):
+    with pytest.raises(NetworkBlocked):
+        socket.getaddrinfo(host, 80)

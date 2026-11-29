@@ -1230,6 +1230,8 @@ Two older worktrees (`ai-surveillance--v01-truth-viewer`, `rq1-v02`) link `data/
 
 **Implementation (Claude Code).** The agent does not move, copy or hash closed files. It supplies a names-only manifest and a custodian script (`research/m1c/custody/`) that the Owner runs: an AES-256 encrypted disk image whose password only the Owner holds, copy-verify-then-remove per file, the 00538 mixed tar moved whole, and a names-and-sizes log. The agent then re-runs the inventory and the isolation checks.
 
+**Independent Codex review (2026-11-28).** Protected archival storage remains approved. Current transfer execution stays on hold. The first manifest omits the tracked mixed S0 registration location. The Research Owner must reconcile that location, local and external test staging, the treatment of validation material, and protected destination access before approving a final manifest. A corrected synthetic-tested transfer and independent verification are described in the [custody notes](research/m1c/custody/CODEX_CUSTODY.md). Only the Research Owner executes the reconciled operation.
+
 ## D-71 (2026-11-28) — Resources for the remaining M1c.1 arms        status: DECIDED
 
 **Task:** T-32 / T-33 / T-34. **Blocking:** the rendered-footage, detector-challenger, mask and blinded manual-landmark arms of M1c.1, and T-34. **Not blocking:** further parametric screens, the E1/E2 prototype code path, or reporting. **Raised by:** Claude Code.

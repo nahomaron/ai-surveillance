@@ -14,6 +14,8 @@ import av
 
 from rq1.adapters import sdg_camera, sdg_truth
 from rq1.adapters.registration import rgb_run_id
+from rq1.custody import closed_lineage
+from rq1.schema.errors import ContractError
 
 from t17_oracle import closed_runs, refuse_closed
 
@@ -23,15 +25,27 @@ def open_member(opener, name):
     return opener(name)
 
 
+def open_path(path):
+    closed_lineage.refuse_path(path)
+    return open(path, "rb")
+
+
+def open_tar_member(tf, member):
+    if not member.isfile():
+        raise ContractError("ERR-LEAKAGE", "SDG inputs must be regular archive members")
+    return tf.extractfile(member)
+
+
 def sources(members_root, tars):
     for shard in sorted(os.listdir(members_root)):
         d = os.path.join(members_root, shard)
         if os.path.isdir(d):
-            yield shard, (lambda name, d=d: open_member(lambda member: open(os.path.join(d, member), "rb"), name)), sorted(os.listdir(d))
+            yield shard, (lambda name, d=d: open_member(lambda member: open_path(os.path.join(d, member)), name)), sorted(os.listdir(d))
     for t in tars:
+        closed_lineage.refuse_path(t)
         tf = tarfile.open(t)
         names = {m.name: m for m in tf.getmembers()}
-        yield os.path.basename(t), (lambda name, tf=tf, names=names: open_member(lambda member: tf.extractfile(names[member]), name)), sorted(names)
+        yield os.path.basename(t), (lambda name, tf=tf, names=names: open_member(lambda member: open_tar_member(tf, names[member]), name)), sorted(names)
 
 
 def main():

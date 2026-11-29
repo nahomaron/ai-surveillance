@@ -1,11 +1,9 @@
+import ipaddress
 import socket
 
 import pytest
 
 from rq1.fixtures import clips
-
-_LOOPBACK = ("127.", "::1", "localhost")
-
 
 class NetworkBlocked(RuntimeError):
     """Raised when a test tries to reach a non-loopback address (review item 8, D-71 decision, 2026-11-28)."""
@@ -15,8 +13,13 @@ def _check(address):
     host = address[0] if isinstance(address, tuple) else address
     if isinstance(host, bytes):
         host = host.decode()
-    if not isinstance(host, str) or not host.startswith(_LOOPBACK):
-        raise NetworkBlocked(f"network access blocked during tests: {address!r}")
+    if isinstance(host, str):
+        try:
+            if ipaddress.ip_address(host).is_loopback:
+                return
+        except ValueError:
+            pass
+    raise NetworkBlocked(f"network access blocked during tests: {address!r}")
 
 
 @pytest.fixture(autouse=True)

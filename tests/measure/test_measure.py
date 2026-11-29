@@ -127,3 +127,8 @@ def test_allocation_has_no_cross_role_conflict_and_detects_one():
     assert res["summary"]["smartspaces"]["reserved_historical"] == 118
     rows = res["rows"] + [{"source": "generated", "lineage": "gen_seed:9001", "layout_lineage": "gen_layout:C", "role": "development_generated"}]
     assert {c["lineage"] for c in al.conflicts(rows)} == {"gen_seed:9001", "gen_layout:C"}
+
+
+def test_height_on_vertical_returns_unknown_on_optical_axis():
+    cal = camera.look_at((0, 0, 8), (0, 0, 0), 800, 1920, 1080)
+    assert camera.height_on_vertical(cal, (960, 540), (0, 0)) is None

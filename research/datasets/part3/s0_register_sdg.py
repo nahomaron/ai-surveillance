@@ -19,6 +19,7 @@ import pyarrow.parquet as pq
 
 from rq1.adapters import registration as reg
 from rq1.adapters import sdg_camera
+from rq1.custody import closed_lineage
 from rq1.ids.artifact import Spec, write_artifact
 from rq1.registry.registrar import Registrar
 
@@ -49,6 +50,8 @@ def calibration(lines):
 
 def main():
     root, out_dir, summary_path = sys.argv[1], sys.argv[2], sys.argv[3]
+    # Retire this historical full rebuild while its source is held in D-70 custody.
+    closed_lineage.refuse_path(os.path.join(root, HELD_TAR))
     index = {r["run_id"]: r for r in pq.read_table(os.path.join(root, "raw/sdg/metadata/runs.parquet")).to_pylist()}
     cams = collections.defaultdict(dict)  # artifact run -> view -> (video, calibration)
     members = os.path.join(root, "raw/sdg/members")

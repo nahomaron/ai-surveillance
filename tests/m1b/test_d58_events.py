@@ -2,6 +2,7 @@
 of CR-037 item 3 (hand-made inputs; expected values by hand beside each assertion)."""
 import os
 import sys
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../research/m1b"))
 import d58_events as de  # noqa: E402
@@ -19,7 +20,7 @@ def test_split_mechanism_on_event_boundaries():
 
 
 def test_s5_configurations():
-    ctx = pc.m.Context("sdg")
+    ctx = SimpleNamespace(ds="sdg")  # configuration only, no S0 inputs
     alpha = de.s5_config(ctx, "alpha", False)
     assert alpha.version_label == "preregistration-v1" and alpha.m_gap_s is None and alpha.join_across_pow is None  # the stored v1 BL-6
     a_join = de.s5_config(ctx, "alpha", True)

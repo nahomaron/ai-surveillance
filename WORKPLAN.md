@@ -1350,3 +1350,9 @@ _(the agent appends entries here)_
   - the eight Owner priorities: (1) rigid-fit sensitivity, X2 S1; (2) landmark feasibility, R0; (3) tilt and height, X2 S2; (4) E2 footprint independence, X2 S5; (5) occupancy coverage and bounds, X2 S6; (6) frame rate, X2 S3; (7) shared-estimator bias, X2 S4; (8) the network guard and commit gate.
 - Problems / CRs: D-70 transfer awaits the Owner (`bash research/m1c/custody/custodian_transfer.sh` in their own Terminal). D-71.3 reviewer availability is unknown, so construct validity is unassessed for now. D-71.4 merge and retirement await Codex's review.
 - Next: the representative render set (E1 and E2 normal, hazardous and occlusion scenes, plus challenging cameras); selecting about 50 frames for staged annotation (D-71.2); the E1/E2 prototype inference path on rendered frames; the cross-view occupancy candidate.
+
+### 2026-11-28 — T-31 to T-33 independent review (Codex)
+
+- Reviewed Claude Code's M1c.0 and M1c.1 commits and reproduced allocation v1, the X1/X2 payloads and the existing R0 feasibility summary. The [Codex independent review](research/m1c/CODEX_INDEPENDENT_REVIEW.md) records findings, test evidence, scientific limits and priority decisions.
+- Corrected D-70 fail-open verification, path containment, full restoration verification, detachment and interrupted-removal recovery. Exercised these with disposable fixtures, including a native encrypted APFS image. The Owner's production custody hold remains. The mixed S0 registration and possible external staging require reconciliation.
+- Added AR-77 for remaining rooted-alias and mixed-archive guards. Corrected the rendered RGB calibration and input path checks and isolated regression execution from external network access. The main suite passed twice with 2,861 passed and 29 skipped on tracked sources. The detector and Colab regression subset passed twice with 41 passed offline. No dataset reservations or registered criteria changed.

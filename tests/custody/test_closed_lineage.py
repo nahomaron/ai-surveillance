@@ -142,3 +142,29 @@ def test_fetch_members_refuses_a_plan_with_a_closed_member(tmp_path):
                            str(tmp_path / "dest"), str(tmp_path / "log.json")], capture_output=True, text=True, timeout=60)
     assert proc.returncode != 0 and "D-66" in proc.stderr
     assert not (tmp_path / "dest").exists() and not (tmp_path / "log.json").exists()
+
+
+def test_t17_resolves_annotation_path_against_input_root(tmp_path):
+    import t17_oracle
+    entries = tmp_path / "entries"
+    entries.mkdir()
+    closed = entries / name(CLOSED_RUN, kind="camera_params.jsonl")
+    closed.write_text("synthetic")
+    prefix = name(OPEN_RUN).split(".")[:2]
+    prefix = ".".join(prefix)
+    (entries / f"{prefix}.camera_params.jsonl").symlink_to(closed)
+    ann = t17_oracle.Annotations(tmp_path)
+    with pytest.raises(ContractError, match="D-66"):
+        ann.lines({"annotation": {"dir": "entries"}, "prefix": prefix}, "camera_params.jsonl")
+
+
+def test_mixed_tar_alias_is_denied_before_open(tmp_path):
+    import sdg_truth_check
+    archive = tmp_path / cl.MIXED_ARCHIVE
+    archive.write_bytes(b"synthetic, never opened")
+    alias = tmp_path / "different.tar"
+    alias.symlink_to(archive)
+    members = tmp_path / "members"
+    members.mkdir()
+    with pytest.raises(ContractError, match="D-66"):
+        list(sdg_truth_check.sources(members, [str(alias)]))
