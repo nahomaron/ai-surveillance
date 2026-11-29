@@ -11,12 +11,13 @@ from pathlib import Path
 import av
 import numpy as np
 
+from rq1.custody import closed_lineage as custody
 from rq1.decode.video import luma_plane
 
 
 def frame_hashes(video: str | Path, start_frame: int, end_frame_excl: int) -> list[str]:
     out: list[str] = []
-    with av.open(str(video)) as container:
+    with av.open(str(custody.media_path(video))) as container:
         for k, frame in enumerate(container.decode(video=0)):
             if k >= end_frame_excl:
                 break

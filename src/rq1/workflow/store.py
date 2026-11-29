@@ -27,6 +27,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable
 
+from rq1.custody import closed_lineage as custody
 from rq1.review import protocol as P
 from rq1.review.registry import StoreRegistry
 from rq1.review.store import KDF_ITERATIONS, Store, _now, human_id
@@ -109,7 +110,7 @@ class WorkflowStore(Store):
     def __init__(self, root: str | Path, clock: Callable[[], datetime] = _now, kdf_iterations: int = KDF_ITERATIONS,
                  registry: StoreRegistry | None = None) -> None:
         super().__init__(root, clock, kdf_iterations, registry=registry)
-        self.report_log = HashLog(self.root / "wf_report_log.jsonl", "wf_report_log")
+        self.report_log = HashLog(self._path("wf_report_log.jsonl"), "wf_report_log")
 
     # --- rows -------------------------------------------------------------------------------------------------------
 
@@ -132,7 +133,10 @@ class WorkflowStore(Store):
         return {r["report_id"]: r for r in self._read("wf_report.jsonl")}
 
     def episodes(self) -> dict[str, dict[str, Any]]:
-        return {r["ep_id"]: r for r in self._read("wf_episode.jsonl")}
+        rows = self._read("wf_episode.jsonl")
+        for row in rows:
+            custody.refuse_entry(row)
+        return {r["ep_id"]: r for r in rows}
 
     def clips(self) -> dict[str, dict[str, Any]]:
         return {r["ecl_id"]: r for r in self._read("evidence_clip.jsonl")}
@@ -347,6 +351,7 @@ class WorkflowStore(Store):
         return self.report_log.append(row)
 
     def register_episode(self, desc: dict[str, Any], calendar_start: datetime | None = None) -> None:
+        custody.refuse_entry(desc)
         if desc["ep_id"] not in self.episodes():
             row = dict(desc)
             if calendar_start is not None:
@@ -376,6 +381,8 @@ class WorkflowStore(Store):
 
     def intake(self, area_id: str, episodes: list[dict[str, Any]], calendar_start: datetime) -> list[str]:
         """T23.2: AI alert intake for one area. Episodes are system-side descriptions (see `register_episode`)."""
+        for episode in episodes:
+            custody.refuse_entry(episode)
         with self.lock:
             area = self.areas().get(area_id)
             if area is None:
@@ -819,7 +826,7 @@ class WorkflowStore(Store):
     # --- demo manifest (T23.11) ------------------------------------------------------------------------------------------
 
     def demo_manifest(self) -> dict[str, Any] | None:
-        path = self.root / "demo_manifest.json"
+        path = self._path("demo_manifest.json")
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 

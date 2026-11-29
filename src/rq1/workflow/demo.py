@@ -27,6 +27,7 @@ from typing import Any
 import numpy as np
 import pyarrow.parquet as pq
 
+from rq1.custody import closed_lineage as custody
 from rq1.review import protocol as P
 from rq1.schema.canonical import canonical_json
 from rq1.schema.errors import ContractError
@@ -51,32 +52,51 @@ class SdgDemoSource:
     def __init__(self, root: str | Path, configuration: str = "BL-6") -> None:
         self.root = Path(root)
         self.configuration = configuration
-        pilot = sorted((self.root / "out/m1b/pilot/cam").glob("rec_*/pipeline.json"))
+        pilot_root = custody.checked_path(self.root, self.root / "out/m1b/pilot/cam")
+        pilot = sorted(pilot_root.glob("rec_*/pipeline.json"))
         self.timebase_evidence_ref = SDG_TIMEBASE_REF
         if pilot:
             self.path, self.art_root = "detector_path_pilot_d45", self.root / "out/m1b/pilot/artifacts"
             self.source_root = "out/m1b/pilot"
-            self.per_rec = {json.loads(p.read_text())["rec_id"]: json.loads(p.read_text()) for p in pilot}
+            sources = pilot
             self.source_quality = dict(PILOT_C_QUALITY) if configuration == "BL-6" else {"config": configuration, "path": self.path}
         else:
             self.path, self.art_root = "t21_oracle", self.root / "out/m1a/run1/sdg/artifacts"
             self.source_root = "out/m1a/run1/sdg"
             self.source_quality = {"config": configuration, "path": self.path}  # no figure recorded: "not reported"
-            self.per_rec = {}
-            for p in sorted((self.root / "out/m1a/run1/sdg").glob("rec_*/base.json")):
-                b = json.loads(p.read_text())
-                self.per_rec[b["rec_id"]] = b
-        freeze = json.loads((self.root / "docs/preregistration/freeze_record.json").read_text())
+            run_root = custody.checked_path(self.root, self.root / self.source_root)
+            sources = sorted(run_root.glob("rec_*/base.json"))
+        self.per_rec = {}
+        for path in sources:
+            entry = self._json(path)
+            custody.refuse_entry(entry)
+            self.per_rec[entry["rec_id"]] = entry
+        freeze = self._json(self.root / "docs/preregistration/freeze_record.json")
         self.validation_runs = sorted(freeze["split"]["sdg_validation_runs"])
-        self.index = {e["rec_id"]: e for e in json.loads((self.root / "out/s0_sdg/index.json").read_text())}
-        counts = json.loads((self.root / "research/datasets/part3/t17_counts_sdg.json").read_text())
+        self.index = {e["rec_id"]: e for e in self._json(self.root / "out/s0_sdg/index.json")}
+        counts = self._json(self.root / "research/datasets/part3/t17_counts_sdg.json")
         self.s1 = {c["rec_id"]: c["s1"] for c in counts["cameras"]}
         self._family = self._families()
 
+    def _json(self, path: Path) -> Any:
+        return json.loads(custody.checked_file(self.root, path).read_text())
+
+    def _table(self, path: Path, **kwargs):
+        return pq.read_table(custody.checked_file(self.root, path), **kwargs).to_pylist()
+
     def _families(self) -> dict[str, str]:
         out: dict[str, str] = {}
-        for s0 in sorted({e["s0"] for e in self.index.values() if e["dataset"] == "sdg"}):
-            for row in pq.read_table(self.root / "out/s0_sdg" / s0 / "session.parquet", columns=["lineage"]).to_pylist():
+        validation_s0, other_s0 = set(), set()
+        for entry in self.index.values():
+            if entry["dataset"] == "sdg" and entry["run"] in self.validation_runs:
+                custody.refuse_entry(entry)
+                validation_s0.add(entry["s0"])
+            else:
+                other_s0.add(entry["s0"])
+        if validation_s0 & other_s0:
+            raise ContractError("ERR-LEAKAGE", "Workflow source requires validation-only S0 artifacts")
+        for s0 in sorted(validation_s0):
+            for row in self._table(self.root / "out/s0_sdg" / s0 / "session.parquet", columns=["lineage"]):
                 lin = row["lineage"]
                 out[lin["ext_run_id"]] = lin["generation_batch"].split("/")[0]
         return out
@@ -88,35 +108,44 @@ class SdgDemoSource:
         return {k: sorted(v) for k, v in sorted(fam.items())}
 
     def recordings(self, run: str) -> list[str]:
+        custody.refuse_entry({"run": run})
+        if run not in self.validation_runs:
+            raise ContractError("ERR-SPEC", "Unknown or unauthorized validation run")
         return sorted(r for r, e in self.index.items() if e["dataset"] == "sdg" and e["run"] == run)
 
     def camera(self, rec: str) -> dict[str, Any]:
         """One camera of a run: its S1 coverage (local time) and, when it has a source S5 artifact, its episodes."""
-        entry = self.index[rec]
+        custody.refuse_entry({"rec_id": rec})
+        entry = self.index.get(rec, {})
+        custody.refuse_entry(entry)
+        if entry.get("dataset") != "sdg" or entry.get("run") not in self.validation_runs:
+            raise ContractError("ERR-LEAKAGE", "Unknown or unauthorized validation recording")
         meta = self.per_rec.get(rec)
+        video_root = self.root / "data"
+        video = custody.checked_path(video_root, video_root / entry["uri"])
         s1 = self.root / "out/t17_sdg" / (meta["s1"] if meta and "s1" in meta else self.s1[rec])
         segments = [{"t_start_tl_s": s["t_start_tl_s"], "t_end_tl_s": s["t_end_tl_s"], "coverage_state": s["coverage_state"]}
-                    for s in pq.read_table(s1 / "coverage_segment.parquet").to_pylist()]
+                    for s in self._table(s1 / "coverage_segment.parquet")]
         out = {"rec_id": rec, "camera_id": entry["camera_id"], "s1": s1.name, "segments": segments, "episodes": [],
                "s5": None, "has_source_output": meta is not None}
         if meta is None:
             return out
         art = self.art_root / meta["s5"][self.configuration]
-        manifest = json.loads((art / "manifest.json").read_text())
+        manifest = self._json(art / "manifest.json")
         config_id = manifest["spec"]["config_ids"][0]
         out["s5"] = art.name
-        methods = {r["geometry_method"] for r in pq.read_table(self.art_root / meta["s4"] / "object_state.parquet", columns=["geometry_method"]).to_pylist()}
+        methods = {r["geometry_method"] for r in self._table(self.art_root / meta["s4"] / "object_state.parquet", columns=["geometry_method"])}
         method = methods.pop() if len(methods) == 1 else None
         tier = (entry.get("calibration") or {}).get("calibration_tier")
         pows = {r["pow_id"]: json.dumps([r["person_track_id"], r["forklift_track_id"], r["start_frame"]], separators=(",", ":"))
-                for r in pq.read_table(self.art_root / meta["s4"] / "pow.parquet", columns=["pow_id", "person_track_id", "forklift_track_id", "start_frame"]).to_pylist()}
-        pair = {(r["pow_nk"], r["frame_index"]): r for r in pq.read_table(
+                for r in self._table(self.art_root / meta["s4"] / "pow.parquet", columns=["pow_id", "person_track_id", "forklift_track_id", "start_frame"])}
+        pair = {(r["pow_nk"], r["frame_index"]): r for r in self._table(
             self.art_root / meta["s4"] / "pair_series.parquet",
-            columns=["pow_nk", "frame_index", "clearance_sigma_m", "sigma_status", "q_state", "q_reasons"]).to_pylist()}
-        times = {f["frame_index"]: f["t_tl_s"] for f in pq.read_table(s1 / "frame.parquet", columns=["frame_index", "t_tl_s"]).to_pylist()}
-        summary = pq.read_table(s1 / "decode_summary.parquet").to_pylist()[0]
+            columns=["pow_nk", "frame_index", "clearance_sigma_m", "sigma_status", "q_state", "q_reasons"])}
+        times = {f["frame_index"]: f["t_tl_s"] for f in self._table(s1 / "frame.parquet", columns=["frame_index", "t_tl_s"])}
+        summary = self._table(s1 / "decode_summary.parquet")[0]
         rec_start, rec_end = summary["extent_start_tl_s"], summary["extent_end_tl_s"]
-        for row in pq.read_table(art / "episode.parquet").to_pylist():
+        for row in self._table(art / "episode.parquet"):
             iplus_end = times.get(row["attr_end_frame_excl"], rec_end)
             start, end = P.clip_window(row["t_start_tl_s"], iplus_end, rec_start, rec_end, P.PARAMS["c_pad_s"])
             out["episodes"].append({
@@ -124,7 +153,7 @@ class SdgDemoSource:
                 "g2_label": P.g2_from_flags(lbl_NM=row["lbl_NM"], lbl_UD=row["lbl_UD"], lbl_CT=row["lbl_CT"]),
                 "summary_label": row["summary_label"], "local_t_start_s": row["t_start_tl_s"], "local_t_end_s": row["t_end_tl_s"],
                 "minclr_m": row["minclr_m"], "minclr_m_null_reason": row["minclr_m_null_reason"], "geometry_method": method,
-                "E_ep": row["E_ep"], "video": str((self.root / "data" / entry["uri"]).resolve()),
+                "E_ep": row["E_ep"], "video": str(video),
                 **self._provenance(pair.get((pows.get(row["pow_id"]), row["minclr_frame"])), tier, meta["s4"]),
                 "fps": 1.0 / summary["delta_nom_s"], "clip_start_s": start, "clip_end_s": end,
                 "width": summary["width_px"], "height": summary["height_px"], "synthetic": True, "s5_artifact_id": art.name})

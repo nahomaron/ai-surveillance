@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 from functools import lru_cache
 from pathlib import Path
 
@@ -51,16 +52,32 @@ def run_of_name(name: str) -> str | None:
         return None
 
 
-def is_closed_path(path: str | os.PathLike) -> bool:
-    """True when the path, or the file it resolves to through any alias, names a closed run. No file is opened."""
-    candidates = {Path(path)}
+def _protected_identifier(value: str) -> bool:
+    value = value.casefold()
+    return (value in closed_artifacts() or value in closed_recordings() or value in closed_runs()
+            or value == MIXED_ARCHIVE or run_of_name(value) in closed_runs())
+
+
+def _resolve(path: Path) -> Path:
     try:
-        candidates.add(Path(path).resolve())
-    except (OSError, RuntimeError) as exc:
-        raise ContractError("ERR-LEAKAGE", "Cannot resolve SDG input path") from exc
-    protected = closed_artifacts() | closed_recordings() | closed_runs() | {MIXED_ARCHIVE}
-    return any(part in protected or run_of_name(part) in closed_runs()
-               for p in candidates for part in p.parts)
+        return path.resolve()
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise ContractError("ERR-LEAKAGE", "Cannot resolve input path") from exc
+
+
+def is_closed_path(path: str | os.PathLike) -> bool:
+    """Check both names and refuse regular files with ambiguous hard-link provenance."""
+    path = Path(path)
+    resolved = _resolve(path)
+    if any(_protected_identifier(part) for candidate in (path, resolved) for part in candidate.parts):
+        return True
+    try:
+        info = resolved.stat()
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError) as exc:
+        raise ContractError("ERR-LEAKAGE", "Cannot inspect input path") from exc
+    return stat.S_ISREG(info.st_mode) and info.st_nlink > 1
 
 
 def refuse_path(path: str | os.PathLike) -> None:
@@ -68,11 +85,39 @@ def refuse_path(path: str | os.PathLike) -> None:
         raise ContractError("ERR-LEAKAGE", MESSAGE)
 
 
+def checked_path(root: Path, path: Path) -> Path:
+    """Check an application path against the caller's designated root before I/O."""
+    refuse_path(path)
+    resolved = _resolve(path)
+    if not resolved.is_relative_to(_resolve(root)):
+        raise ContractError("ERR-LEAKAGE", "Input path is outside its designated root")
+    return resolved
+
+
+def _regular_file(path: Path) -> Path:
+    if not path.is_file():
+        raise ContractError("ERR-SPEC", "Input must be an existing regular file")
+    return path
+
+
+def checked_file(root: Path, path: Path) -> Path:
+    return _regular_file(checked_path(root, path))
+
+
+def media_path(path: str | os.PathLike) -> Path:
+    refuse_path(path)
+    return _regular_file(_resolve(Path(path)))
+
+
 def refuse_entry(entry: dict) -> None:
-    if entry.get("run") in closed_runs() or entry.get("rec_id") in closed_recordings():
-        raise ContractError("ERR-LEAKAGE", MESSAGE)
-    for key in ("uri", "path", "prefix"):
+    for key in ("run", "rec_id", "recording_id", "s1", "s3", "s4", "s0", "s4_artifact_id", "s5_artifact_id"):
+        value = entry.get(key)
+        if value is not None and (not isinstance(value, str) or _protected_identifier(value)):
+            raise ContractError("ERR-LEAKAGE", MESSAGE)
+    for key in ("uri", "path", "prefix", "video"):
         if entry.get(key):
+            if not isinstance(entry[key], (str, os.PathLike)):
+                raise ContractError("ERR-SPEC", "Input path must be a string or path")
             refuse_path(entry[key])
 
 

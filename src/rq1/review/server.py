@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+from rq1.custody import closed_lineage as custody
 from rq1.review import protocol as P
 from rq1.review.store import Store
 from rq1.schema.errors import ContractError
@@ -482,10 +483,14 @@ class Handler(BaseHTTPRequestHandler):
         entry = self.server.clips.get(token)
         if not who or not entry or entry[2] != who["profile_id"]:
             return self.send(b"", HTTPStatus.NOT_FOUND, "text/plain")
-        self._stream(Path(self.store.targets(entry[0])[entry[1]]["video"]))
+        target = self.store.targets(entry[0]).get(entry[1])
+        if target is None:
+            return self.send(b"", HTTPStatus.NOT_FOUND, "text/plain")
+        self._stream(Path(target["video"]))
 
     def _stream(self, path: Path) -> None:
         """Serve a video file with HTTP byte ranges (chunked to CHUNK)."""
+        path = custody.media_path(path)
         size = path.stat().st_size
         m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
         if m and (m.group(1) or m.group(2)):

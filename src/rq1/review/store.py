@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from rq1.custody import closed_lineage as custody
 from rq1.review import protocol as P
 from rq1.review import registry as REG
 from rq1.schema import validate, vr_rules
@@ -59,11 +60,12 @@ class Store:
     def __init__(self, root: str | Path, clock: Callable[[], datetime] = _now, kdf_iterations: int = KDF_ITERATIONS,
                  registry: REG.StoreRegistry | None = None) -> None:
         self.root = Path(root)
+        custody.refuse_path(self.root)
         self.registry = registry or REG.StoreRegistry.default()
         if not self.registry.is_registered(self.root):  # T23.25 (a): nothing is created or read
             raise _spec(f"store {self.root} is not listed in the store registry {self.registry.path}; a store that is not "
                         "registered refuses to open; rule T23.25 (a)")
-        meta = self.root / "store_contract.json"
+        meta = self._path("store_contract.json")
         if meta.exists():
             recorded = json.loads(meta.read_text(encoding="utf-8"))["contract"]
             if _version(recorded) > _version(CONTRACT):
@@ -72,22 +74,33 @@ class Store:
         elif not self.root.exists():  # a new store records its contract version; an existing store is not changed
             self.root.mkdir(parents=True)
             meta.write_bytes(canonical_json({"contract": CONTRACT}))
-        (self.root / "batches").mkdir(parents=True, exist_ok=True)
+        self._path("batches").mkdir(parents=True, exist_ok=True)
         self.clock = clock
         self.kdf_iterations = kdf_iterations
         self.lock = threading.RLock()
-        self.status_log = StatusLog(self.root / "validation_status_log.jsonl")
+        self.status_log = StatusLog(self._path("validation_status_log.jsonl"))
 
     # --- low-level files ----------------------------------------------------------------------------------------------
 
+    def _path(self, *parts: str) -> Path:
+        path = custody.checked_path(self.root, self.root.joinpath(*parts))
+        if path != self.root.resolve().joinpath(*parts):
+            raise ContractError("ERR-LEAKAGE", "Store files must use their registered paths")
+        return path
+
+    def _batch_path(self, batch_id: str, name: str) -> Path:
+        if Path(batch_id).name != batch_id or batch_id in ("", ".", ".."):
+            raise _spec("Invalid batch ID")
+        return self._path("batches", batch_id, name)
+
     def _read(self, name: str) -> list[dict[str, Any]]:
-        path = self.root / name
+        path = self._path(name)
         if not path.exists():
             return []
         return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
     def _append(self, name: str, record: dict[str, Any]) -> None:
-        with open(self.root / name, "ab") as handle:
+        with open(self._path(name), "ab") as handle:
             handle.write(canonical_json(record) + b"\n")
 
     @staticmethod
@@ -99,12 +112,12 @@ class Store:
     # --- profiles and annotators (T22.2 c, d) ------------------------------------------------------------------------------
 
     def _profiles(self) -> dict[str, Any]:
-        path = self.root / "profiles.json"
+        path = self._path("profiles.json")
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"owner": None, "annotators": {}}
 
     def _save_profiles(self, data: dict[str, Any]) -> None:
-        path = self.root / "profiles.json"
-        tmp = path.with_suffix(".tmp")
+        path = self._path("profiles.json")
+        tmp = self._path("profiles.tmp")
         tmp.write_bytes(canonical_json(data))
         os.replace(tmp, path)
 
@@ -234,14 +247,20 @@ class Store:
         return sorted(p.name for p in (self.root / "batches").iterdir() if (p / "manifest.json").exists())
 
     def manifest(self, batch_id: str) -> dict[str, Any]:
-        path = self.root / "batches" / batch_id / "manifest.json"
+        path = self._batch_path(batch_id, "manifest.json")
         if not path.exists():
             raise _spec(f"no batch {batch_id}")
         return json.loads(path.read_text(encoding="utf-8"))
 
     def targets(self, batch_id: str) -> dict[str, dict[str, Any]]:
         """System-side description of the batch targets. Never sent to a reviewer page."""
-        return json.loads((self.root / "batches" / batch_id / "targets.json").read_text(encoding="utf-8"))
+        path = self._batch_path(batch_id, "targets.json")
+        if not path.is_file():
+            raise _spec("Unknown batch targets")
+        targets = json.loads(path.read_text(encoding="utf-8"))
+        for target in targets.values():
+            custody.refuse_entry(target)
+        return targets
 
     def create_batch(self, frame: Any, seed: int, reviewer_ids: list[str], adjudicator_id: str | None, pilot: bool) -> dict[str, Any]:
         with self.lock:
@@ -294,7 +313,9 @@ class Store:
                 "created_utc": _utc(self.clock()),
             }
             targets = {t: frame.describe(t) for t in ids}
-            folder = self.root / "batches" / batch_id
+            for target in targets.values():
+                custody.refuse_entry(target)
+            folder = self._path("batches", batch_id)
             folder.mkdir()
             (folder / "targets.json").write_bytes(canonical_json(targets))
             (folder / "manifest.json").write_bytes(canonical_json(manifest))  # written last: the batch exists once this does
@@ -503,7 +524,7 @@ class Store:
     # --- tier-1 audit (T22.7 d) ----------------------------------------------------------------------------------------------
 
     def audit(self, batch_id: str) -> dict[str, Any] | None:
-        path = self.root / "batches" / batch_id / "audit.json"
+        path = self._batch_path(batch_id, "audit.json")
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
     def _maybe_draw_audit(self, batch_id: str) -> None:
@@ -515,7 +536,7 @@ class Store:
         tier1 = [t for t in m["target_ids"] if (c := self.current(batch_id, t)) and c["tier"] == "tier1"]
         record = {"batch_id": batch_id, "a_audit": P.PARAMS["a_audit"], "n_tier1": len(tier1),
                   "target_ids": P.audit_sample(tier1, P.PARAMS["a_audit"], m["seed"]), "drawn_utc": _utc(self.clock())}
-        (self.root / "batches" / batch_id / "audit.json").write_bytes(canonical_json(record))
+        self._batch_path(batch_id, "audit.json").write_bytes(canonical_json(record))
 
     def _tier1(self, batch_id: str, target_id: str) -> dict[str, Any] | None:
         return next((r for r in self._batch_adjudications(batch_id) if r["target_id"] == target_id and r["tier"] == "tier1"), None)

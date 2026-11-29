@@ -53,3 +53,25 @@ def test_os_launcher_denies_external_but_allows_loopback_in_children():
     out = subprocess.run([sys.executable, "-I", "-c", CHILD], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip() == "EXTERNAL_DENIED"
+
+
+@pytest.mark.skipif(sys.platform != "darwin" or os.environ.get("RQ1_OFFLINE_LAUNCHER") != "1",
+                    reason="requires the macOS offline launcher")
+def test_macos_child_cannot_reach_dns_transports():
+    # Send no DNS request. Probe the system resolver's IPC and a documentation IP.
+    child = """
+import socket
+for family, kind, address in [
+    (socket.AF_UNIX, socket.SOCK_STREAM, "/var/run/mDNSResponder"),
+    (socket.AF_INET, socket.SOCK_DGRAM, ("192.0.2.1", 53)),
+]:
+    with socket.socket(family, kind) as connection:
+        try:
+            connection.connect(address)
+        except PermissionError:
+            pass
+        else:
+            raise AssertionError(f"DNS transport accepted: {address}")
+"""
+    result = subprocess.run([sys.executable, "-I", "-c", child], capture_output=True, text=True, timeout=10)
+    assert result.returncode == 0, result.stderr
