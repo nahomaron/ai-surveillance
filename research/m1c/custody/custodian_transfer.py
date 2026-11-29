@@ -264,7 +264,8 @@ def attached(image):
 
 def require_encrypted(image):
     info = plistlib.loads(hdi("isencrypted", "-plist", image, output=True))
-    require(info.get("encrypted") is True, "Expected an encrypted disk image")
+    require(info.get("encrypted") is True and info.get("uuid"), "Expected an identifiable encrypted disk image")
+    return info["uuid"]
 
 
 @contextmanager
@@ -376,10 +377,12 @@ def main():
     with os.fdopen(os.open(archive / ".rq1-custody.lock", FILE | os.O_CREAT, 0o600)) as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         removed = transfer(workspace, manifest, image)
+        image_uuid = require_encrypted(image)
+        require(not attached(image), "Archive is attached; no isolation receipt issued")
         fd, receipt_name = tempfile.mkstemp(prefix="d70-receipt-", suffix=".json", dir=archive)
         with os.fdopen(fd, "w", encoding="utf-8") as receipt:
             json.dump({"manifest_rows_sha256": manifest["rows_sha256"], "manifest_entries": manifest["entries"],
-                       "archived_files": manifest["files"], "archive_detached": True,
+                       "archived_files": manifest["files"], "archive_uuid": image_uuid, "archive_detached": True,
                        "removed_filesystem_objects_this_run": removed,
                        "manifest_paths_remaining": None if removed is None else 0,
                        "research_owner_action": "retained" if removed is None else "move"}, receipt, indent=2)

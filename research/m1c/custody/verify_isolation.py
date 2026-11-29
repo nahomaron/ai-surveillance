@@ -18,17 +18,29 @@ def exists(path):
     return True
 
 
+def receipt_matches(receipt, manifest, archive_uuid):
+    return (receipt.get("manifest_rows_sha256") == manifest["rows_sha256"]
+            and receipt.get("archive_uuid") == archive_uuid
+            and receipt.get("archive_detached") is True
+            and receipt.get("research_owner_action") == "move"
+            and receipt.get("manifest_paths_remaining") == 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workspace", type=Path)
     parser.add_argument("archive_image", type=Path)
+    parser.add_argument("custodian_receipt", type=Path)
     args = parser.parse_args()
     workspace = args.workspace.resolve(strict=True)
     image = args.archive_image.resolve(strict=True)
     manifest = json.loads((HERE / "transfer_manifest.json").read_text(encoding="utf-8"))
     rows = manifest_rows(manifest)
+    receipt = json.loads(args.custodian_receipt.read_text(encoding="utf-8"))
     worktrees = registered_worktrees()
     issues = []
+    if not receipt_matches(receipt, manifest, require_encrypted(image)):
+        issues.append("Removal receipt does not match the archive and approved manifest")
     for tree in sorted({workspace, *worktrees}):
         for name in ("data", "out"):
             entry = tree / name
@@ -48,7 +60,6 @@ def main():
                       + sum(v["files"] for v in inv["historical_test_locations"].values()))
             if counts:
                 issues.append(f"Known lineage remains in the names-only inventory at {tree}")
-    require_encrypted(image)
     if attached(image):
         issues.append("Archive is attached")
     if any(p in image.parents for p in {workspace, *worktrees}):

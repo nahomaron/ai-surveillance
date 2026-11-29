@@ -23,11 +23,12 @@ bash research/m1c/custody/custodian_transfer.sh /path/to/private-custody --works
 
 If copying or restoration is interrupted, an incomplete image has no usable completion receipt. Keep the source intact, verify detachment, and have the Owner retain the incomplete image under protection and prepare a fresh one. If interruption occurs after verification and during removal, rerun with the same path, archive and manifest. A complete image is verified read-only before the remaining original subset can be removed. Keep the workspace quiescent throughout. If detachment fails, resolve the reported mount and confirm that the image is detached before retrying. Preserve the verified image. Never use a fresh incomplete image to authorize cleanup.
 
-The custodian can then use the repository Python environment to run the scoped names-only and disk-image check. Record its output and separately document custody account/device isolation and historical external copies.
+The custodian can then use the repository Python environment to run the scoped names-only and disk-image check. Provide the successful removal receipt printed by the transfer so the checker can bind the manifest to the encrypted image UUID. Record the check output and separately document custody account/device isolation and historical external copies.
 
 ```bash
 PYTHONPATH=src .venv/bin/python research/m1c/custody/verify_isolation.py \
-  /path/to/physical-workspace /path/to/private-custody/RQ1_CLOSED_ARCHIVE.sparsebundle
+  /path/to/physical-workspace /path/to/private-custody/RQ1_CLOSED_ARCHIVE.sparsebundle \
+  /path/to/private-custody/d70-receipt-REPLACE.json
 ```
 
 Codex ran this transfer logic with disposable fixtures, including a native AES-256 APFS sparsebundle, a full scratch restore, read-only remount, detachment, retaining originals and a subsequent authorized synthetic removal. The production manifest was parsed as tracked metadata. Actual sealed paths and the production custody operation were outside execution scope.

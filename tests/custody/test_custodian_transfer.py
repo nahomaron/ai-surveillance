@@ -171,3 +171,15 @@ def test_known_mixed_location_must_be_reconciled_before_transfer(backends):
     (f.ws / "out/s0_sdg").mkdir()
     with pytest.raises(ValueError, match="Mixed location requires custodian reconciliation"):
         ct.require_mixed_coverage(f.ws, f.m["rows"])
+
+
+def test_isolation_requires_the_same_image_and_a_completed_removal(backends):
+    from verify_isolation import receipt_matches
+
+    manifest = backends.m
+    receipt = {"manifest_rows_sha256": manifest["rows_sha256"], "archive_uuid": "synthetic-image-a",
+               "archive_detached": True, "research_owner_action": "move", "manifest_paths_remaining": 0}
+    assert receipt_matches(receipt, manifest, "synthetic-image-a")
+    assert not receipt_matches(receipt, manifest, "synthetic-image-b")
+    assert not receipt_matches({**receipt, "research_owner_action": "retained"}, manifest, "synthetic-image-a")
+    assert not receipt_matches({**receipt, "manifest_rows_sha256": "other"}, manifest, "synthetic-image-a")
