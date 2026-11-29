@@ -1356,3 +1356,17 @@ _(the agent appends entries here)_
 - Reviewed Claude Code's M1c.0 and M1c.1 commits and reproduced allocation v1, the X1/X2 payloads and the existing R0 feasibility summary. The [Codex independent review](research/m1c/CODEX_INDEPENDENT_REVIEW.md) records findings, test evidence, scientific limits and priority decisions.
 - Corrected D-70 fail-open verification, path containment, full restoration verification, detachment and interrupted-removal recovery. Exercised these with disposable fixtures, including a native encrypted APFS image. The Owner's production custody hold remains. The mixed S0 registration and possible external staging require reconciliation.
 - Added AR-77 for remaining rooted-alias and mixed-archive guards. Corrected the rendered RGB calibration and input path checks and isolated regression execution from external network access. The main suite passed twice with 2,862 passed and 29 skipped on tracked sources. The detector and Colab regression subset passed twice with 41 passed offline. No dataset reservations or registered criteria changed.
+
+### 2026-11-28 — M1c.1 part 2 (Claude Code): Owner post-review direction: integration, D-71.4, X3, D-70 reconciliation draft, P0 started
+- Did:
+  - Integrated Codex's `b7706a4` and `09f4f56` by fast-forward.
+  - Explained the skip increase (17 → 29) and showed that no verification was lost. The 12 tests need stored artifacts that are absent in a source-only checkout. In the full workspace: 2,874 passed / 17 skipped, with the same skips as before.
+  - Fixed Codex's macOS offline launcher so that loopback works while external connections and DNS stay denied, and added an OS-level child-process test.
+  - D-71.4: ported the safeguards to `v02-review-ui-safeguards` (`9a4ac5e`; 2,797 passed / 13 skipped, twice) for Codex review. Retired the clean `v01-truth-viewer` and `chore/notebook-organization` worktrees without force; branches are kept.
+  - X3 (`research/m1c/X3_record.md`): the X1/X2 occupancy quantities are not bounds. Every failure comes from treating resolved-frame classification as exact. The reference-side eligibility skip is a latent defect. Error-aware margin intervals covered all 12 scenes in every arm and variant, but are wide. No rule is adopted (CR-044).
+  - D-70: names-only reconciliation. Two closed locations were outside the first manifest. A draft reconciled manifest is ready for Codex review and Owner approval (`research/m1c/custody/RECONCILIATION.md`).
+  - P0 perception experiment code: RGB-only staging, offline detector arms, tracking diagnostic, background-subtraction challenger, evaluation and report. Running.
+- Tests: commit gate (Codex version, offline launcher) twice. New tests: `tests/measure/test_p0_x3.py` (8) and the launcher child-process test.
+- Commit: this entry's commit (pushed to `m1c1-claude`).
+- Problems / CRs: D-70 hold continues (reconciliation draft awaiting Owner). CR-044 is still open for E2 definitions.
+- Next: finish P0 (Grounding DINO, E2 arms, Faster R-CNN), write `P0_record.md` and derive the rendering requirements.

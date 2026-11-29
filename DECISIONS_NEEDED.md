@@ -1232,6 +1232,18 @@ Two older worktrees (`ai-surveillance--v01-truth-viewer`, `rq1-v02`) link `data/
 
 **Independent Codex review (2026-11-28).** Protected archival storage remains approved. Current transfer execution stays on hold. The first manifest omits the tracked mixed S0 registration location. The Research Owner must reconcile that location, local and external test staging, the treatment of validation material, and protected destination access before approving a final manifest. A corrected synthetic-tested transfer and independent verification are described in the [custody notes](research/m1c/custody/CODEX_CUSTODY.md). Only the Research Owner executes the reconciled operation.
 
+**Owner direction (2026-11-28, post-review).** The hold is maintained. Claude Code and Codex reconcile the full closed-lineage inventory and prepare a final reconciled manifest for Owner approval, with the proposed treatment of validation material, the protection of the destination and independent restorability. Only the Owner executes the transfer.
+
+**Reconciliation draft (Claude Code, 2026-11-28, awaiting Codex review and Owner approval).** See [RECONCILIATION.md](research/m1c/custody/RECONCILIATION.md).
+- A names-only scan of all `data/` and `out/` found two closed-lineage locations missing from the first manifest:
+  - `out/colab_upload/rq1_colab`: 471 closed-named member files mixed with 160 other files;
+  - `out/v2/references_verify/test`: 471 entries named by closed recording ID.
+- The draft manifest ([transfer_manifest_v2_draft.json](research/m1c/custody/transfer_manifest_v2_draft.json)) adds these and the mixed S0 registration `out/s0_sdg` (2,888 rows, 29.86 GB logical, digest `9a98d8aa…`). The first manifest is unchanged.
+- Six location groups need the custodian's content review because their names cannot settle them.
+- The archive needs about 62 GB free. The workspace disk has 61 GB, so the destination must be an external or other protected volume.
+- Proposal for validation material: keep the non-closed reserved partitions in place under their allocation-v1 reservations, outside the transfer.
+- Decisions requested: approve the manifest; resolve the pending locations; validation-material treatment; destination volume; attestation of external copies (Drive, Colab, backups).
+
 ## D-71 (2026-11-28) — Resources for the remaining M1c.1 arms        status: DECIDED
 
 **Task:** T-32 / T-33 / T-34. **Blocking:** the rendered-footage, detector-challenger, mask and blinded manual-landmark arms of M1c.1, and T-34. **Not blocking:** further parametric screens, the E1/E2 prototype code path, or reporting. **Raised by:** Claude Code.
