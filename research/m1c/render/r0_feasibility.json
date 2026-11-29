@@ -1,0 +1,80 @@
+{
+ "clips": {
+  "E1_1001": {
+   "ceiling/forklift wheel contact": {
+    "direct": 0,
+    "frames": 400,
+    "in_image": 323,
+    "inferable": 320,
+    "mask_hit": 320
+   },
+   "ceiling/person foot contact": {
+    "direct": 0,
+    "frames": 200,
+    "in_image": 122,
+    "inferable": 103,
+    "mask_hit": 103
+   },
+   "eye/forklift wheel contact": {
+    "direct": 0,
+    "frames": 400,
+    "in_image": 360,
+    "inferable": 267,
+    "mask_hit": 267
+   },
+   "eye/person foot contact": {
+    "direct": 122,
+    "frames": 200,
+    "in_image": 134,
+    "inferable": 131,
+    "mask_hit": 131
+   }
+  },
+  "E2_2006": {
+   "ceiling/forklift wheel contact": {
+    "direct": 0,
+    "frames": 400,
+    "in_image": 400,
+    "inferable": 400,
+    "mask_hit": 400
+   },
+   "ceiling/load corner": {
+    "direct": 200,
+    "frames": 400,
+    "in_image": 400,
+    "inferable": 300,
+    "mask_hit": 300
+   },
+   "ceiling/person foot contact": {
+    "direct": 0,
+    "frames": 200,
+    "in_image": 179,
+    "inferable": 148,
+    "mask_hit": 148
+   },
+   "eye/forklift wheel contact": {
+    "direct": 195,
+    "frames": 400,
+    "in_image": 400,
+    "inferable": 294,
+    "mask_hit": 294
+   },
+   "eye/load corner": {
+    "direct": 0,
+    "frames": 400,
+    "in_image": 400,
+    "inferable": 0,
+    "mask_hit": 0
+   },
+   "eye/person foot contact": {
+    "direct": 84,
+    "frames": 200,
+    "in_image": 200,
+    "inferable": 91,
+    "mask_hit": 91
+   }
+  }
+ },
+ "mask_radius_px": 6,
+ "script": "research/m1c/render/r0_feasibility.py"
+}

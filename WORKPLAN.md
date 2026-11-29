@@ -1324,3 +1324,29 @@ _(the agent appends entries here)_
 - Commit: this entry's commit (pushed to `m1c0-claude`).
 - Problems / CRs: D-70 (custody) and D-71 (renderer, annotators, reviewers, branch propagation) OPEN. Codex review of AR-76, allocation-v1 and X1 requested.
 - Next: T-33 E1/E2 prototype path on parametric scenes (independent of D-71). The rendered arms follow after D-71.
+
+### 2026-11-28 — M1c.1 part 1 (Claude Code): Owner decisions D-70/D-71, safeguards, Blender renderer, X2, R0, custody kit
+- Did:
+  - Recorded the Owner's decisions D-70 A and D-71 (.1 A, .2 C, .3 C, .4 C).
+  - Added a test network guard and the commit gate `tools/commit_if_green.sh`, which runs the suite twice and then commits and pushes the named files.
+  - Installed Blender 4.5.17 LTS under D-71.1 (339.8 MB toward the cap). Built the procedural renderer with separated inference and reference outputs, and benchmarked it (50 %/8 samples, about 12 s per frame).
+  - Rendered E1_1001 and E2_2006 in both views (R0 record: `research/m1c/render/R0_record.md`).
+  - Ran the X2 sensitivity screen on Owner items 1 and 3–7 (record: `research/m1c/X2_record.md`).
+  - Built the D-70 custodian transfer kit and isolation verifier.
+  - Inspected the stale worktrees read-only: all clean.
+- Main findings:
+  - Eye-view tilt dominates: 1.33 m at 1°, and the X1 combined condition understated it.
+  - A ±10 % wheel-layout error costs centimetres.
+  - The minimum-clearance miss is a coverage effect, and single-view minimum clearance is biased high.
+  - The E2 box footprint measures forklift pose plus the declared offset.
+  - E2 occupancy gaps are complementary across views.
+  - On the renders, floor contacts are never directly visible from the ceiling, and E2 eye-view load corners are hidden by the rack.
+  - All of this is exploratory synthetic evidence. It is not automated computer-vision accuracy and does not satisfy any registered criterion.
+- Tests: commit gate (full suite twice) on every commit: `c5098b9` 2835 passed / 17 skipped; `5861623` 2840 / 17; this commit, see its gate log. X2 re-run payload identical (`107a2dc5…`). Mask–landmark agreement on all 2,154 inferable landmark-frames.
+- Commits: `c5098b9`, `5861623` and this entry's commit (all on `m1c1-claude`).
+- Codex review requested of:
+  - `c5098b9` and `5861623` and this commit;
+  - AR-76, allocation-v1 and the X1 method;
+  - the eight Owner priorities: (1) rigid-fit sensitivity, X2 S1; (2) landmark feasibility, R0; (3) tilt and height, X2 S2; (4) E2 footprint independence, X2 S5; (5) occupancy coverage and bounds, X2 S6; (6) frame rate, X2 S3; (7) shared-estimator bias, X2 S4; (8) the network guard and commit gate.
+- Problems / CRs: D-70 transfer awaits the Owner (`bash research/m1c/custody/custodian_transfer.sh` in their own Terminal). D-71.3 reviewer availability is unknown, so construct validity is unassessed for now. D-71.4 merge and retirement await Codex's review.
+- Next: the representative render set (E1 and E2 normal, hazardous and occlusion scenes, plus challenging cameras); selecting about 50 frames for staged annotation (D-71.2); the E1/E2 prototype inference path on rendered frames; the cross-view occupancy candidate.
