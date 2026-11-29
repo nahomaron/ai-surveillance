@@ -33,6 +33,8 @@ from p0_common import S2_THRESHOLDS, guard  # noqa: E402
 
 EXT_CLASSES = ("person", "forklift", "pallet", "cardboard box", "wheel", "boot")
 RAW = ROOT / "out/m1c/p0/raw"
+# Frame stride per arm (P0_GD_STRIDE env): Grounding DINO costs several seconds per frame on this CPU; a stride is recorded.
+STRIDE = {"gd": int(os.environ.get("P0_GD_STRIDE", "1"))}
 
 
 def yolo_world(classes):
@@ -137,13 +139,15 @@ def main():
             dets[view], times[view] = {}, []
             for p in sorted(guard(clip / view).glob("frame_*.png")):
                 k = int(p.stem.split("_")[1])
+                if k % STRIDE.get(arm, 1):
+                    continue
                 img = cv2.imread(str(guard(p)), cv2.IMREAD_COLOR)[:, :, ::-1].copy()
                 t1 = time.perf_counter()
                 dets[view][str(k)] = one(img)
                 times[view].append(round(time.perf_counter() - t1, 4))
         res = {"arm": arm, "classes": list(zp.CLASSES if arm == "s2" else ("person", "truck") if arm == "frcnn" else EXT_CLASSES), "score_floor": zp.SCORE_MIN,
                "staged_manifest_sha256": json.loads((clip / "staged_manifest.json").read_text())["files_sha256"],
-               "python": platform.python_version(), "model_load_s": round(load_s, 2), "frame_s": times, "detections": dets}
+               "python": platform.python_version(), "frame_stride": STRIDE.get(arm, 1), "model_load_s": round(load_s, 2), "frame_s": times, "detections": dets}
         (RAW / clip.name / f"{arm}.json").write_text(json.dumps(res, sort_keys=True))
         if arm == "s2":
             res["tracking"] = track(dets)

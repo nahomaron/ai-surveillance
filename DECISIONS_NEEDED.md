@@ -1264,3 +1264,29 @@ X1 (`research/m1c/X1_record.md`) has run at the reference-input level on paramet
 4. **Option C, after Codex's independent review.** Propagate the closed-lineage safeguards to `v02-review-ui`. Inspect both stale worktrees for uncommitted, untracked or unique work. Preserve all work, branch histories and review-UI function. Retire the worktrees once their contents are accounted for. Verify that no development worktree can reach the archive. No branch deletion, forced worktree removal or history rewrite.
 
 Additionally, Codex reviews `8ca6d83`, `ce19b5f`, `a692b9c`, AR-76, allocation v1 and the X1 method, with eight investigation priorities: dimension sensitivity, landmark feasibility, separate tilt and height errors, E2 footprint independence, occupancy bounds, frame rate, the shared speed estimator, and the network and commit safeguards. X1 stays exploratory reference-input evidence.
+
+## D-72 (2026-11-28) — Asset realism for the next rendered set        status: OPEN
+
+**Task:** T-33 / T-34 (rendering and perception). **Blocking:** scaling the rendered dataset beyond appearance screening (Owner direction item 5: no large-scale rendering before the footage is suitable for computer-vision evaluation). **Not blocking:**
+- higher-fidelity procedural modelling and a short sparse-frame appearance screen;
+- the D-71.2 annotation pilot on the existing renders;
+- the cross-view pose and occupancy code;
+- the custody and integration work.
+
+**Raised by:** Claude Code.
+
+**Evidence ([P0_record.md](research/m1c/P0_record.md)).** On the two R0 renders:
+- The registered S2 detector recognises the procedural people and forklifts poorly: person recall 0.20–0.37; forklift 0.00–0.48 (box overlap ≥ 0.5).
+- Faster R-CNN (COCO) does worse.
+- Missed and detected people have similar sizes. A plainly visible procedural person gets no box at all, so appearance is the cause.
+- Grounding DINO tiny recognises the same assets far better (forklift 0.96 on the ceiling, person up to 0.86), but takes about 20 s per frame on this CPU.
+
+The renders therefore do not yet measure the registered pipeline fairly. More clips of the current assets would mostly measure the asset gap.
+
+**Options**
+- **(a)** Higher-fidelity procedural assets only, with no downloads: articulated people with clothing and skin variation, detailed forklift parts and materials. No approval needed, but slower to build, and it is uncertain whether it will close the gap.
+- **(b)** Download freely licensed (CC0 or CC-BY) human and forklift models for local rendering. Each source, licence and file is recorded, the download counts toward the 60 GB cap, and nothing is paid. This needs Owner approval under WORKPLAN §0. Claude Code would propose specific sources and licences for approval before downloading anything.
+- **(c)** Fine-tune a detector on rendered frames (a training-data allocation from development families A and B). This needs approval as a substantial training allocation, and the model would learn the renderer's appearance.
+- **(d)** (a) now, (b) once approved, then a sparse-frame appearance screen (about 20 frames per asset set, both views) before committing about 45 CPU-minutes per full clip.
+
+**Recommendation:** (d). Option (c) only if (a) and (b) do not close the gap, because (c) risks fitting the renderer rather than the task.

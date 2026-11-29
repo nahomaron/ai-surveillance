@@ -48,7 +48,7 @@ def main():
         for arm in ARMS:
             for key, v in (c["arms"].get(arm, {}).get("measurement") or {}).items():
                 parts = key.split("|")
-                if len(parts) == 3 and parts[2] == "clearance":
+                if len(parts) == 3 and parts[2] == "clearance" and c["objective"] == "E1":
                     b = v["below_d_p_frames"]
                     out.append(f"| {NAMES[arm]} | {parts[0]} | {parts[1]} | {v['pair_frames']} | {f(v['rmse_m'])} | {f(v['bias_m'])} | "
                                f"{f(v['ref_min_m'])} | {f(v['est_min_m'])} | {b['ref']} | {b['est']} | {b['both']} | {b['est_unknown_when_ref_below']} |")
@@ -62,6 +62,28 @@ def main():
             out += ["", "### Automated landmark candidates (wheel / boot boxes covering an inferable reference landmark)", "",
                     "| Arm | View / group | Inferable landmark-frames | Covered by a box | Median anchor distance (px) |", "|---|---|---|---|---|"]
             out += [f"| {NAMES[a]} | {k} | {v['inferable_landmark_frames']} | {v['covered_by_box']} | {f(v['median_px_anchor_to_landmark'], 1)} |" for a, k, v in lm]
+        wp = [(arm, k, v) for arm in ARMS for k, v in (c["arms"].get(arm, {}).get("wheel_pose") or {}).items()]
+        if wp:
+            out += ["", "### Forklift pose from automated wheel candidates (W; unlabelled rigid fit) and E1 clearance with it", "",
+                    "| Arm | View | Quantity | Estimated / pair frames | RMSE (m) | Median (m) | Bias (m) | Median fit residual (m) | Ref < 3 m | Est < 3 m | Both | Unknown when ref < 3 m |",
+                    "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+            for arm, k, v in wp:
+                view, _, q = k.split("|")
+                if (q == "clearance" and c["objective"] != "E1") or q == "load_rect":
+                    continue
+                b = v.get("below_d_p_frames") or {}
+                out.append(f"| {NAMES[arm]} | {view} | {q} | {v.get('estimated', v.get('pair_frames'))} | {f(v['rmse_m'])} | {f(v.get('median_m'))} | "
+                           f"{f(v.get('bias_m'))} | {f(v.get('median_fit_residual_m'))} | {b.get('ref', '—')} | {b.get('est', '—')} | {b.get('both', '—')} | "
+                           f"{b.get('est_unknown_when_ref_below', '—')} |")
+        lr = [(arm, k, v) for arm, k, v in wp if k.endswith("|load_rect")]
+        if lr:
+            out += ["", "### E2 load rectangle placed from the W pose and the declared fork offset", "",
+                    "| Arm | View | Frames | Mean IoU (automated end) | Fork end wrong | Mean IoU with ceiling load cue (frames) | Mean IoU if end known (reference-chosen diagnostic) |",
+                    "|---|---|---|---|---|---|---|"]
+            for arm, k, v in lr:
+                cue = v["with_ceiling_load_cue"]
+                out.append(f"| {NAMES[arm]} | {k.split('|')[0]} | {v['estimated']} | {f(v['mean_iou'])} | {v['frames_fork_end_wrong']} | "
+                           f"{f(cue['mean_iou'])} ({cue['frames']}) | {f(v['mean_iou_if_fork_end_known (diagnostic, reference-chosen)'])} |")
         e2 = [(arm, c["arms"][arm]["e2"]) for arm in ARMS if c["arms"].get(arm, {}).get("e2")]
         if e2:
             out += ["", "### E2: worker inside the reference load rectangle (automated worker position)", "",

@@ -1,0 +1,2770 @@
+{
+ "clips": {
+  "E1_1001": {
+   "arms": {
+    "bgs": {
+     "detection": {
+      "ceiling|forklift": {
+       "any_class_recall": 0.12903225806451613,
+       "confused_as": {},
+       "false_boxes": 98,
+       "median_px_detected": 13479.5,
+       "median_px_missed": 19431.0,
+       "present": 93,
+       "recall": 0.12903225806451613,
+       "top_box_correct": 12
+      },
+      "ceiling|person": {
+       "any_class_recall": 0.796875,
+       "confused_as": {
+        "forklift": 45
+       },
+       "false_boxes": 179,
+       "median_px_detected": 95.0,
+       "median_px_missed": 2043.5,
+       "present": 64,
+       "recall": 0.09375,
+       "top_box_correct": 3
+      },
+      "eye|forklift": {
+       "any_class_recall": 0.34,
+       "confused_as": {},
+       "false_boxes": 88,
+       "median_px_detected": 10349.0,
+       "median_px_missed": 4843.5,
+       "present": 100,
+       "recall": 0.34,
+       "top_box_correct": 33
+      },
+      "eye|person": {
+       "any_class_recall": 0.8142857142857143,
+       "confused_as": {},
+       "false_boxes": 101,
+       "median_px_detected": 1917.0,
+       "median_px_missed": 1519.0,
+       "present": 70,
+       "recall": 0.8142857142857143,
+       "top_box_correct": 41
+      }
+     },
+     "frame_stride": 1,
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 27,
+        "est": 67,
+        "est_unknown_when_ref_below": 1,
+        "ref": 29
+       },
+       "bias_m": -5.361004673350709,
+       "est_min_m": -0.6737096327910514,
+       "pair_frames": 71,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 7.702905850115823
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 77,
+       "median_m": 1.4885637158881384,
+       "present": 93,
+       "rmse_m": 2.04778072483218
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 63,
+       "median_m": 5.520030778368532,
+       "present": 64,
+       "rmse_m": 7.472769719519053
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 27,
+        "est": 67,
+        "est_unknown_when_ref_below": 1,
+        "ref": 29
+       },
+       "bias_m": -5.602225188703812,
+       "est_min_m": -0.7962036955336921,
+       "pair_frames": 71,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 7.875877450119479
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 77,
+       "median_m": 1.2045994201627686,
+       "present": 93,
+       "rmse_m": 1.6355482570889848
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 63,
+       "median_m": 5.520030778368532,
+       "present": 64,
+       "rmse_m": 7.472769719519053
+      },
+      "either|B-T24|forklift": {
+       "both": 15,
+       "ceiling": 77,
+       "either": 77,
+       "eye": 15,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 27,
+       "ceiling": 86,
+       "either": 86,
+       "eye": 27,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 15,
+       "median_m": 0.8025894898382194,
+       "present": 100,
+       "rmse_m": 0.7838245238514662
+      },
+      "eye|B-T24|person": {
+       "estimated": 27,
+       "median_m": 0.19224086892374165,
+       "present": 70,
+       "rmse_m": 0.23914735134314008
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 17,
+        "est": 19,
+        "est_unknown_when_ref_below": 11,
+        "ref": 29
+       },
+       "bias_m": 23.658603556371634,
+       "est_min_m": -0.7933421414115378,
+       "pair_frames": 55,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 45.93348431868693
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 69,
+       "median_m": 1.2079269740209329,
+       "present": 100,
+       "rmse_m": 26.032615231226792
+      },
+      "eye|B-raw|person": {
+       "estimated": 66,
+       "median_m": 0.2730973600765475,
+       "present": 70,
+       "rmse_m": 48.989124938909164
+      }
+     },
+     "timing": {
+      "mean_frame_s": 0.01577,
+      "model_load_s": 0.0
+     }
+    },
+    "frcnn": {
+     "detection": {
+      "ceiling|forklift": {
+       "any_class_recall": 0.0,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": 18638.0,
+       "present": 93,
+       "recall": 0.0,
+       "top_box_correct": 0
+      },
+      "ceiling|person": {
+       "any_class_recall": 0.0,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": 1910.5,
+       "present": 64,
+       "recall": 0.0,
+       "top_box_correct": 0
+      },
+      "eye|forklift": {
+       "any_class_recall": 0.49,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 11725.0,
+       "median_px_missed": 1412.0,
+       "present": 100,
+       "recall": 0.49,
+       "top_box_correct": 49
+      },
+      "eye|person": {
+       "any_class_recall": 0.07142857142857142,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 1590.0,
+       "median_px_missed": 1857.0,
+       "present": 70,
+       "recall": 0.07142857142857142,
+       "top_box_correct": 5
+      }
+     },
+     "frame_stride": 1,
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 93,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 64,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 93,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 64,
+       "rmse_m": null
+      },
+      "either|B-T24|forklift": {
+       "both": 0,
+       "ceiling": 0,
+       "either": 17,
+       "eye": 17,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 0,
+       "ceiling": 0,
+       "either": 3,
+       "eye": 3,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 17,
+       "median_m": 0.16302411559098673,
+       "present": 100,
+       "rmse_m": 0.2007400175526877
+      },
+      "eye|B-T24|person": {
+       "estimated": 3,
+       "median_m": 0.23717877708963594,
+       "present": 70,
+       "rmse_m": 0.2078715707120522
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 2,
+        "est": 2,
+        "est_unknown_when_ref_below": 27,
+        "ref": 29
+       },
+       "bias_m": -0.11591069495648906,
+       "est_min_m": 0.4230845139438549,
+       "pair_frames": 2,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 0.12801514033598904
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 50,
+       "median_m": 1.150585310466849,
+       "present": 100,
+       "rmse_m": 1.2003974243355722
+      },
+      "eye|B-raw|person": {
+       "estimated": 5,
+       "median_m": 0.10557806018838174,
+       "present": 70,
+       "rmse_m": 0.170470145923262
+      }
+     },
+     "timing": {
+      "mean_frame_s": 8.767711,
+      "model_load_s": 10.95
+     }
+    },
+    "gd": {
+     "detection": {
+      "ceiling|forklift": {
+       "any_class_recall": 0.956989247311828,
+       "confused_as": {},
+       "false_boxes": 10,
+       "median_px_detected": 18897.0,
+       "median_px_missed": 110.0,
+       "present": 93,
+       "recall": 0.956989247311828,
+       "top_box_correct": 89
+      },
+      "ceiling|load": {
+       "any_class_recall": null,
+       "confused_as": {},
+       "false_boxes": 190,
+       "median_px_detected": null,
+       "median_px_missed": null,
+       "present": 0,
+       "recall": null,
+       "top_box_correct": 0
+      },
+      "ceiling|person": {
+       "any_class_recall": 0.5625,
+       "confused_as": {},
+       "false_boxes": 1,
+       "median_px_detected": 1910.5,
+       "median_px_missed": 2270.0,
+       "present": 64,
+       "recall": 0.5625,
+       "top_box_correct": 35
+      },
+      "eye|forklift": {
+       "any_class_recall": 0.65,
+       "confused_as": {},
+       "false_boxes": 6,
+       "median_px_detected": 11366.0,
+       "median_px_missed": 188.0,
+       "present": 100,
+       "recall": 0.65,
+       "top_box_correct": 64
+      },
+      "eye|load": {
+       "any_class_recall": null,
+       "confused_as": {},
+       "false_boxes": 225,
+       "median_px_detected": null,
+       "median_px_missed": null,
+       "present": 0,
+       "recall": null,
+       "top_box_correct": 0
+      },
+      "eye|person": {
+       "any_class_recall": 0.8857142857142857,
+       "confused_as": {
+        "forklift": 2
+       },
+       "false_boxes": 0,
+       "median_px_detected": 1894.0,
+       "median_px_missed": 1235.5,
+       "present": 70,
+       "recall": 0.8571428571428571,
+       "top_box_correct": 60
+      }
+     },
+     "frame_stride": 1,
+     "landmarks": {
+      "ceiling|foot contact": {
+       "covered_by_box": 25,
+       "inferable_landmark_frames": 103,
+       "median_px_anchor_to_landmark": 7.548755336643281
+      },
+      "ceiling|wheel contact": {
+       "covered_by_box": 142,
+       "inferable_landmark_frames": 320,
+       "median_px_anchor_to_landmark": 10.402440891751137
+      },
+      "eye|foot contact": {
+       "covered_by_box": 2,
+       "inferable_landmark_frames": 131,
+       "median_px_anchor_to_landmark": 4.272386327125624
+      },
+      "eye|wheel contact": {
+       "covered_by_box": 188,
+       "inferable_landmark_frames": 267,
+       "median_px_anchor_to_landmark": 1.0664280002022357
+      }
+     },
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 12,
+        "est": 12,
+        "est_unknown_when_ref_below": 10,
+        "ref": 29
+       },
+       "bias_m": 0.9403807768536856,
+       "est_min_m": 0.6618561186599605,
+       "pair_frames": 34,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 1.4536874646040225
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 92,
+       "median_m": 1.3008521108255264,
+       "present": 93,
+       "rmse_m": 1.9680381951421622
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 36,
+       "median_m": 0.4120950682602904,
+       "present": 64,
+       "rmse_m": 0.4937267206565727
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 15,
+        "est": 17,
+        "est_unknown_when_ref_below": 10,
+        "ref": 29
+       },
+       "bias_m": 0.2927977396132977,
+       "est_min_m": 0.9706983702140841,
+       "pair_frames": 34,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 1.1382059473618888
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 92,
+       "median_m": 1.8631753926662924,
+       "present": 93,
+       "rmse_m": 2.267936459666291
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 36,
+       "median_m": 0.4120950682602904,
+       "present": 64,
+       "rmse_m": 0.4937267206565727
+      },
+      "either|B-T24|forklift": {
+       "both": 20,
+       "ceiling": 99,
+       "either": 99,
+       "eye": 20,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 22,
+       "ceiling": 36,
+       "either": 55,
+       "eye": 41,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 20,
+       "median_m": 0.726347032370287,
+       "present": 100,
+       "rmse_m": 0.6780809212572947
+      },
+      "eye|B-T24|person": {
+       "estimated": 41,
+       "median_m": 0.1691008562996094,
+       "present": 70,
+       "rmse_m": 0.18670851281238926
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 21,
+        "est": 24,
+        "est_unknown_when_ref_below": 7,
+        "ref": 29
+       },
+       "bias_m": -0.5650234130104347,
+       "est_min_m": -0.7093689535463574,
+       "pair_frames": 57,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 0.8474310395651097
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 88,
+       "median_m": 1.1368475688455253,
+       "present": 100,
+       "rmse_m": 4.4762005366790785
+      },
+      "eye|B-raw|person": {
+       "estimated": 60,
+       "median_m": 0.15726260256660957,
+       "present": 70,
+       "rmse_m": 0.16898087543604684
+      }
+     },
+     "timing": {
+      "mean_frame_s": 19.7277695,
+      "model_load_s": 3.63
+     },
+     "wheel_pose": {
+      "both|W|clearance": {
+       "below_d_p_frames": {
+        "both": 18,
+        "est": 19,
+        "est_unknown_when_ref_below": 9,
+        "ref": 29
+       },
+       "bias_m": 0.23782943115414745,
+       "pair_frames": 54,
+       "rmse_m": 0.4233859260697287
+      },
+      "both|W|forklift": {
+       "estimated": 70,
+       "median_fit_residual_m": 0.07826794203710591,
+       "median_m": 0.11075215348973867,
+       "rmse_m": 0.26761229740113796
+      },
+      "ceiling|W|clearance": {
+       "below_d_p_frames": {
+        "both": 17,
+        "est": 17,
+        "est_unknown_when_ref_below": 10,
+        "ref": 29
+       },
+       "bias_m": 0.5557464490032457,
+       "pair_frames": 33,
+       "rmse_m": 0.7510992860407981
+      },
+      "ceiling|W|forklift": {
+       "estimated": 68,
+       "median_fit_residual_m": 0.03697811568120106,
+       "median_m": 0.3420582907780899,
+       "rmse_m": 0.6963638792123669
+      },
+      "eye|W|clearance": {
+       "below_d_p_frames": {
+        "both": 9,
+        "est": 9,
+        "est_unknown_when_ref_below": 20,
+        "ref": 29
+       },
+       "bias_m": -0.08635214794882778,
+       "pair_frames": 39,
+       "rmse_m": 0.09940715817083405
+      },
+      "eye|W|forklift": {
+       "estimated": 61,
+       "median_fit_residual_m": 0.004550060492783245,
+       "median_m": 0.1035966845079466,
+       "rmse_m": 0.7906395794232485
+      }
+     }
+    },
+    "oracle": {
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 22,
+        "est": 22,
+        "est_unknown_when_ref_below": 1,
+        "ref": 29
+       },
+       "bias_m": 0.880405302565029,
+       "est_min_m": 0.5827349597397626,
+       "pair_frames": 62,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 1.2959663068933343
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 93,
+       "median_m": 1.2336775914581761,
+       "present": 93,
+       "rmse_m": 1.59182320826212
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 64,
+       "median_m": 0.46612693670270855,
+       "present": 64,
+       "rmse_m": 0.5584716871456353
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 24,
+        "est": 26,
+        "est_unknown_when_ref_below": 1,
+        "ref": 29
+       },
+       "bias_m": 0.2632462969173896,
+       "est_min_m": 0.9473399175918409,
+       "pair_frames": 62,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 1.1527105136496705
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 93,
+       "median_m": 1.8374695947363575,
+       "present": 93,
+       "rmse_m": 1.8784954209540572
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 64,
+       "median_m": 0.46612693670270855,
+       "present": 64,
+       "rmse_m": 0.5584716871456353
+      },
+      "either|B-T24|forklift": {
+       "both": 18,
+       "ceiling": 93,
+       "either": 93,
+       "eye": 18,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 43,
+       "ceiling": 64,
+       "either": 66,
+       "eye": 45,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 2,
+        "est": 2,
+        "est_unknown_when_ref_below": 27,
+        "ref": 29
+       },
+       "bias_m": 0.8791554140743914,
+       "est_min_m": 0.6983196713951438,
+       "pair_frames": 2,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 0.8802892917717918
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 18,
+       "median_m": 0.8219720493312583,
+       "present": 100,
+       "rmse_m": 0.8124437050470681
+      },
+      "eye|B-T24|person": {
+       "estimated": 45,
+       "median_m": 0.19241329192597148,
+       "present": 70,
+       "rmse_m": 0.1880311438325323
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 27,
+        "est": 30,
+        "est_unknown_when_ref_below": 1,
+        "ref": 29
+       },
+       "bias_m": -0.7639457336568135,
+       "est_min_m": -0.8476979910715774,
+       "pair_frames": 68,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 1.0110978037884017
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 100,
+       "median_m": 1.098727215350241,
+       "present": 100,
+       "rmse_m": 1.1722991703701935
+      },
+      "eye|B-raw|person": {
+       "estimated": 70,
+       "median_m": 0.16888931413432778,
+       "present": 70,
+       "rmse_m": 0.17718628475336987
+      }
+     }
+    },
+    "s2": {
+     "detection": {
+      "ceiling|forklift": {
+       "any_class_recall": 0.21505376344086022,
+       "confused_as": {
+        "person": 1
+       },
+       "false_boxes": 0,
+       "median_px_detected": 18638.0,
+       "median_px_missed": 18337.5,
+       "present": 93,
+       "recall": 0.20430107526881722,
+       "top_box_correct": 19
+      },
+      "ceiling|person": {
+       "any_class_recall": 0.203125,
+       "confused_as": {},
+       "false_boxes": 1,
+       "median_px_detected": 1424.0,
+       "median_px_missed": 2196.0,
+       "present": 64,
+       "recall": 0.203125,
+       "top_box_correct": 13
+      },
+      "eye|forklift": {
+       "any_class_recall": 0.48,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 11233.5,
+       "median_px_missed": 1507.5,
+       "present": 100,
+       "recall": 0.48,
+       "top_box_correct": 48
+      },
+      "eye|person": {
+       "any_class_recall": 0.37142857142857144,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 2008.0,
+       "median_px_missed": 1610.0,
+       "present": 70,
+       "recall": 0.37142857142857144,
+       "top_box_correct": 26
+      }
+     },
+     "frame_stride": 1,
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 19,
+       "median_m": 1.3158191644228143,
+       "present": 93,
+       "rmse_m": 1.3451217074562756
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 13,
+       "median_m": 0.2775624945939186,
+       "present": 64,
+       "rmse_m": 0.3351461097471199
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 19,
+       "median_m": 1.83392780381214,
+       "present": 93,
+       "rmse_m": 1.7936988290211706
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 13,
+       "median_m": 0.2775624945939186,
+       "present": 64,
+       "rmse_m": 0.3351461097471199
+      },
+      "either|B-T24|forklift": {
+       "both": 1,
+       "ceiling": 19,
+       "either": 34,
+       "eye": 16,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 3,
+       "ceiling": 14,
+       "either": 34,
+       "eye": 23,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 16,
+       "median_m": 0.12501648282443686,
+       "present": 100,
+       "rmse_m": 0.13327369033053457
+      },
+      "eye|B-T24|person": {
+       "estimated": 23,
+       "median_m": 0.31712823342165114,
+       "present": 70,
+       "rmse_m": 0.38170173066300406
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": -0.9071479506791538,
+       "est_min_m": 5.428036169316859,
+       "pair_frames": 9,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": 0.9102211645758869
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 49,
+       "median_m": 1.1408884855841048,
+       "present": 100,
+       "rmse_m": 1.1540407194460247
+      },
+      "eye|B-raw|person": {
+       "estimated": 26,
+       "median_m": 0.3045524978515325,
+       "present": 70,
+       "rmse_m": 0.3690174527250017
+      }
+     },
+     "timing": {
+      "mean_frame_s": 0.45364350000000003,
+      "model_load_s": 12.06
+     },
+     "tracking": {
+      "cprime_fuse_score_off": {
+       "ceiling|forklift": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 93,
+        "tracked_and_matched": 18
+       },
+       "ceiling|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 64,
+        "tracked_and_matched": 11
+       },
+       "eye|forklift": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 100,
+        "tracked_and_matched": 46
+       },
+       "eye|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 70,
+        "tracked_and_matched": 24
+       }
+      },
+      "cprime_registered": {
+       "ceiling|forklift": {
+        "distinct_ids": 0,
+        "id_switches": 0,
+        "present": 93,
+        "tracked_and_matched": 0
+       },
+       "ceiling|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 64,
+        "tracked_and_matched": 7
+       },
+       "eye|forklift": {
+        "distinct_ids": 0,
+        "id_switches": 0,
+        "present": 100,
+        "tracked_and_matched": 0
+       },
+       "eye|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 70,
+        "tracked_and_matched": 24
+       }
+      },
+      "cprime_registered (in-run)": {
+       "ceiling|forklift": {
+        "distinct_ids": 0,
+        "id_switches": 0,
+        "present": 93,
+        "tracked_and_matched": 0
+       },
+       "ceiling|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 64,
+        "tracked_and_matched": 7
+       },
+       "eye|forklift": {
+        "distinct_ids": 0,
+        "id_switches": 0,
+        "present": 100,
+        "tracked_and_matched": 0
+       },
+       "eye|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 70,
+        "tracked_and_matched": 24
+       }
+      }
+     }
+    },
+    "ywx": {
+     "detection": {
+      "ceiling|forklift": {
+       "any_class_recall": 0.06451612903225806,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 19623.0,
+       "median_px_missed": 18335.0,
+       "present": 93,
+       "recall": 0.06451612903225806,
+       "top_box_correct": 6
+      },
+      "ceiling|load": {
+       "any_class_recall": null,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": null,
+       "present": 0,
+       "recall": null,
+       "top_box_correct": 0
+      },
+      "ceiling|person": {
+       "any_class_recall": 0.109375,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 1396.0,
+       "median_px_missed": 2045.0,
+       "present": 64,
+       "recall": 0.109375,
+       "top_box_correct": 7
+      },
+      "eye|forklift": {
+       "any_class_recall": 0.16,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 10555.5,
+       "median_px_missed": 8363.5,
+       "present": 100,
+       "recall": 0.16,
+       "top_box_correct": 16
+      },
+      "eye|load": {
+       "any_class_recall": null,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": null,
+       "present": 0,
+       "recall": null,
+       "top_box_correct": 0
+      },
+      "eye|person": {
+       "any_class_recall": 0.32857142857142857,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 2006.0,
+       "median_px_missed": 1616.0,
+       "present": 70,
+       "recall": 0.32857142857142857,
+       "top_box_correct": 23
+      }
+     },
+     "frame_stride": 1,
+     "landmarks": {
+      "ceiling|foot contact": {
+       "covered_by_box": 0,
+       "inferable_landmark_frames": 103,
+       "median_px_anchor_to_landmark": null
+      },
+      "ceiling|wheel contact": {
+       "covered_by_box": 0,
+       "inferable_landmark_frames": 320,
+       "median_px_anchor_to_landmark": null
+      },
+      "eye|foot contact": {
+       "covered_by_box": 0,
+       "inferable_landmark_frames": 131,
+       "median_px_anchor_to_landmark": null
+      },
+      "eye|wheel contact": {
+       "covered_by_box": 0,
+       "inferable_landmark_frames": 267,
+       "median_px_anchor_to_landmark": null
+      }
+     },
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 6,
+       "median_m": 1.215536777472484,
+       "present": 93,
+       "rmse_m": 1.4456618449379648
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 7,
+       "median_m": 0.18027661883865945,
+       "present": 64,
+       "rmse_m": 0.21149821189186194
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 6,
+       "median_m": 1.8437752587658363,
+       "present": 93,
+       "rmse_m": 1.7862300437813312
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 7,
+       "median_m": 0.18027661883865945,
+       "present": 64,
+       "rmse_m": 0.21149821189186194
+      },
+      "either|B-T24|forklift": {
+       "both": 1,
+       "ceiling": 6,
+       "either": 10,
+       "eye": 5,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 1,
+       "ceiling": 7,
+       "either": 24,
+       "eye": 18,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 5,
+       "median_m": 0.08063094935458212,
+       "present": 100,
+       "rmse_m": 0.09385292257175379
+      },
+      "eye|B-T24|person": {
+       "estimated": 18,
+       "median_m": 0.23093124363161271,
+       "present": 70,
+       "rmse_m": 0.3425801304989725
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": -0.2758378282889428,
+       "rmse_m": null
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 16,
+       "median_m": 1.1114214563787725,
+       "present": 100,
+       "rmse_m": 1.1124062288130034
+      },
+      "eye|B-raw|person": {
+       "estimated": 23,
+       "median_m": 0.20749888991250376,
+       "present": 70,
+       "rmse_m": 0.31084128964759694
+      }
+     },
+     "timing": {
+      "mean_frame_s": 0.3945785,
+      "model_load_s": 6.83
+     },
+     "wheel_pose": {
+      "both|W|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "pair_frames": 0,
+       "rmse_m": null
+      },
+      "both|W|forklift": {
+       "estimated": 0,
+       "median_fit_residual_m": null,
+       "median_m": null,
+       "rmse_m": null
+      },
+      "ceiling|W|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "pair_frames": 0,
+       "rmse_m": null
+      },
+      "ceiling|W|forklift": {
+       "estimated": 0,
+       "median_fit_residual_m": null,
+       "median_m": null,
+       "rmse_m": null
+      },
+      "eye|W|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 29,
+        "ref": 29
+       },
+       "bias_m": null,
+       "pair_frames": 0,
+       "rmse_m": null
+      },
+      "eye|W|forklift": {
+       "estimated": 0,
+       "median_fit_residual_m": null,
+       "median_m": null,
+       "rmse_m": null
+      }
+     }
+    }
+   },
+   "kind": "straight_approach",
+   "objective": "E1",
+   "staged_files_sha256": "07b2faa10a32b6ce3fd47b75e16ad9953314d6a3a4a21ad7293d3f084854ca5d"
+  },
+  "E2_2006": {
+   "arms": {
+    "bgs": {
+     "detection": {
+      "ceiling|forklift": {
+       "any_class_recall": 0.0,
+       "confused_as": {},
+       "false_boxes": 51,
+       "median_px_detected": null,
+       "median_px_missed": 25406.0,
+       "present": 100,
+       "recall": 0.0,
+       "top_box_correct": 0
+      },
+      "ceiling|person": {
+       "any_class_recall": 0.7976190476190477,
+       "confused_as": {
+        "forklift": 50
+       },
+       "false_boxes": 18,
+       "median_px_detected": 514.0,
+       "median_px_missed": 1232.0,
+       "present": 84,
+       "recall": 0.20238095238095238,
+       "top_box_correct": 17
+      },
+      "eye|forklift": {
+       "any_class_recall": 0.0,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": 2617.0,
+       "present": 100,
+       "recall": 0.0,
+       "top_box_correct": 0
+      },
+      "eye|person": {
+       "any_class_recall": 0.7678571428571429,
+       "confused_as": {},
+       "false_boxes": 4,
+       "median_px_detected": 1147.0,
+       "median_px_missed": 98.0,
+       "present": 56,
+       "recall": 0.7678571428571429,
+       "top_box_correct": 43
+      }
+     },
+     "e2": {
+      "ceiling|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 2,
+       "ref_in_est_out": 3,
+       "ref_in_unknown": 4,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 2,
+       "ref_in_est_out": 3,
+       "ref_in_unknown": 4,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|forklift_yaw_available_frames": 25,
+      "eye|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|forklift_yaw_available_frames": 0
+     },
+     "frame_stride": 1,
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 1,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": -3.3633603524668336,
+       "est_min_m": -0.21574886043354483,
+       "pair_frames": 1,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": 3.3633603524668336
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 51,
+       "median_m": 4.473902264205821,
+       "present": 100,
+       "rmse_m": 4.761030962499425
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 33,
+       "median_m": 0.4579495961663995,
+       "present": 84,
+       "rmse_m": 0.8049730202560353
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 1,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": -3.724956752418472,
+       "est_min_m": -0.5773452603851836,
+       "pair_frames": 1,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": 3.724956752418472
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 51,
+       "median_m": 3.562226064482467,
+       "present": 100,
+       "rmse_m": 3.895992102436237
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 33,
+       "median_m": 0.4579495961663995,
+       "present": 84,
+       "rmse_m": 0.8049730202560353
+      },
+      "either|B-T24|forklift": {
+       "both": 0,
+       "ceiling": 51,
+       "either": 51,
+       "eye": 0,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 0,
+       "ceiling": 33,
+       "either": 33,
+       "eye": 0,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "eye|B-T24|person": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 56,
+       "rmse_m": null
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "eye|B-raw|person": {
+       "estimated": 51,
+       "median_m": 0.2169839059130252,
+       "present": 56,
+       "rmse_m": 7.272812339993689
+      }
+     },
+     "timing": {
+      "mean_frame_s": 0.014705499999999998,
+      "model_load_s": 0.0
+     }
+    },
+    "frcnn": {
+     "detection": {
+      "ceiling|forklift": {
+       "any_class_recall": 0.0,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": 25406.0,
+       "present": 100,
+       "recall": 0.0,
+       "top_box_correct": 0
+      },
+      "ceiling|person": {
+       "any_class_recall": 0.011904761904761904,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 283.0,
+       "median_px_missed": 1059.0,
+       "present": 84,
+       "recall": 0.011904761904761904,
+       "top_box_correct": 1
+      },
+      "eye|forklift": {
+       "any_class_recall": 0.0,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": 2617.0,
+       "present": 100,
+       "recall": 0.0,
+       "top_box_correct": 0
+      },
+      "eye|person": {
+       "any_class_recall": 0.10714285714285714,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 1137.0,
+       "median_px_missed": 1138.5,
+       "present": 56,
+       "recall": 0.10714285714285714,
+       "top_box_correct": 6
+      }
+     },
+     "e2": {
+      "ceiling|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|forklift_yaw_available_frames": 0,
+      "eye|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|forklift_yaw_available_frames": 0
+     },
+     "frame_stride": 1,
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 1,
+       "median_m": 0.2058744727385204,
+       "present": 84,
+       "rmse_m": 0.2058744727385204
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 1,
+       "median_m": 0.2058744727385204,
+       "present": 84,
+       "rmse_m": 0.2058744727385204
+      },
+      "either|B-T24|forklift": {
+       "both": 0,
+       "ceiling": 0,
+       "either": 0,
+       "eye": 0,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 0,
+       "ceiling": 1,
+       "either": 1,
+       "eye": 0,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "eye|B-T24|person": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 56,
+       "rmse_m": null
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "eye|B-raw|person": {
+       "estimated": 6,
+       "median_m": 0.29471850116938514,
+       "present": 56,
+       "rmse_m": 0.29788356766310103
+      }
+     },
+     "timing": {
+      "mean_frame_s": 8.4014425,
+      "model_load_s": 1.03
+     }
+    },
+    "gd": {
+     "detection": {
+      "ceiling|forklift": {
+       "any_class_recall": 1.0,
+       "confused_as": {
+        "load": 1
+       },
+       "false_boxes": 1,
+       "median_px_detected": 25406.0,
+       "median_px_missed": 25406.0,
+       "present": 25,
+       "recall": 0.96,
+       "top_box_correct": 19
+      },
+      "ceiling|load": {
+       "any_class_recall": 1.0,
+       "confused_as": {},
+       "false_boxes": 48,
+       "median_px_detected": 9565.0,
+       "median_px_missed": null,
+       "present": 25,
+       "recall": 1.0,
+       "top_box_correct": 24
+      },
+      "ceiling|person": {
+       "any_class_recall": 0.5238095238095238,
+       "confused_as": {
+        "forklift": 1
+       },
+       "false_boxes": 0,
+       "median_px_detected": 1326.0,
+       "median_px_missed": 975.0,
+       "present": 21,
+       "recall": 0.47619047619047616,
+       "top_box_correct": 10
+      },
+      "eye|forklift": {
+       "any_class_recall": 0.0,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": 2617.0,
+       "present": 25,
+       "recall": 0.0,
+       "top_box_correct": 0
+      },
+      "eye|load": {
+       "any_class_recall": null,
+       "confused_as": {},
+       "false_boxes": 54,
+       "median_px_detected": null,
+       "median_px_missed": null,
+       "present": 0,
+       "recall": null,
+       "top_box_correct": 0
+      },
+      "eye|person": {
+       "any_class_recall": 0.6428571428571429,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 1243.0,
+       "median_px_missed": 253.0,
+       "present": 14,
+       "recall": 0.6428571428571429,
+       "top_box_correct": 9
+      }
+     },
+     "e2": {
+      "ceiling|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|forklift_yaw_available_frames": 0,
+      "ceiling|load_height_ref_xy": {
+       "bias_m": -1.6530204495987275,
+       "estimated": 25,
+       "rmse_m": 1.6607628416526363
+      },
+      "eye|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|forklift_yaw_available_frames": 0,
+      "eye|load_height_ref_xy": {
+       "bias_m": null,
+       "estimated": 0,
+       "rmse_m": null
+      }
+     },
+     "frame_stride": 4,
+     "landmarks": {
+      "ceiling|foot contact": {
+       "covered_by_box": 0,
+       "inferable_landmark_frames": 38,
+       "median_px_anchor_to_landmark": null
+      },
+      "ceiling|wheel contact": {
+       "covered_by_box": 44,
+       "inferable_landmark_frames": 100,
+       "median_px_anchor_to_landmark": 1.114846889918181
+      },
+      "eye|foot contact": {
+       "covered_by_box": 0,
+       "inferable_landmark_frames": 22,
+       "median_px_anchor_to_landmark": null
+      },
+      "eye|wheel contact": {
+       "covered_by_box": 48,
+       "inferable_landmark_frames": 73,
+       "median_px_anchor_to_landmark": 1.699135757868239
+      }
+     },
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 25,
+       "median_m": 1.1322972338448556,
+       "present": 25,
+       "rmse_m": 3.0834654889307056
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 10,
+       "median_m": 0.4512378777020425,
+       "present": 21,
+       "rmse_m": 0.4367315149309519
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 25,
+       "median_m": 0.8881094570268473,
+       "present": 25,
+       "rmse_m": 2.5625915392259593
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 10,
+       "median_m": 0.4512378777020425,
+       "present": 21,
+       "rmse_m": 0.4367315149309519
+      },
+      "either|B-T24|forklift": {
+       "both": 0,
+       "ceiling": 25,
+       "either": 25,
+       "eye": 0,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 0,
+       "ceiling": 10,
+       "either": 10,
+       "eye": 0,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 25,
+       "rmse_m": null
+      },
+      "eye|B-T24|person": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 14,
+       "rmse_m": null
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 25,
+       "median_m": 1.1999948829707912,
+       "present": 25,
+       "rmse_m": 1.368683603363565
+      },
+      "eye|B-raw|person": {
+       "estimated": 9,
+       "median_m": 0.10616996365771275,
+       "present": 14,
+       "rmse_m": 0.1435200473944846
+      }
+     },
+     "timing": {
+      "mean_frame_s": 16.453572,
+      "model_load_s": 2.73
+     },
+     "wheel_pose": {
+      "both|W|forklift": {
+       "estimated": 24,
+       "median_fit_residual_m": 0.054974918338500434,
+       "median_m": 0.040971363138961346,
+       "rmse_m": 0.04609796109627615
+      },
+      "both|W|load_rect": {
+       "estimated": 24,
+       "frames_fork_end_wrong": 13,
+       "mean_iou": 0.4364453127601404,
+       "mean_iou_if_fork_end_known (diagnostic, reference-chosen)": 0.9455185894384073,
+       "occupancy_frames_automated_worker_B-raw": {
+        "est_in": 0,
+        "est_out": 0,
+        "false_in": 0,
+        "ref_in": 9,
+        "unknown": 9
+       },
+       "with_ceiling_load_cue": {
+        "frames": 24,
+        "mean_iou": 0.9455185894384073
+       }
+      },
+      "ceiling|W|forklift": {
+       "estimated": 21,
+       "median_fit_residual_m": 0.032719492987169536,
+       "median_m": 1.120769434240404,
+       "rmse_m": 0.8480918385282196
+      },
+      "ceiling|W|load_rect": {
+       "estimated": 21,
+       "frames_fork_end_wrong": 1,
+       "mean_iou": 0.339946074646913,
+       "mean_iou_if_fork_end_known (diagnostic, reference-chosen)": 0.38238886051191334,
+       "occupancy_frames_automated_worker_B-raw": {
+        "est_in": 0,
+        "est_out": 0,
+        "false_in": 0,
+        "ref_in": 9,
+        "unknown": 9
+       },
+       "with_ceiling_load_cue": {
+        "frames": 21,
+        "mean_iou": 0.38238886051191334
+       }
+      },
+      "eye|W|forklift": {
+       "estimated": 23,
+       "median_fit_residual_m": 0.026961121653473037,
+       "median_m": 1.192052184330042,
+       "rmse_m": 0.9045508453969063
+      },
+      "eye|W|load_rect": {
+       "estimated": 23,
+       "frames_fork_end_wrong": 6,
+       "mean_iou": 0.12989792172389245,
+       "mean_iou_if_fork_end_known (diagnostic, reference-chosen)": 0.32347744288660696,
+       "occupancy_frames_automated_worker_B-raw": {
+        "est_in": 0,
+        "est_out": 0,
+        "false_in": 0,
+        "ref_in": 9,
+        "unknown": 9
+       },
+       "with_ceiling_load_cue": {
+        "frames": 22,
+        "mean_iou": 0.33818096301781636
+       }
+      }
+     }
+    },
+    "oracle": {
+     "e2": {
+      "ceiling|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 2,
+       "ref_in_est_out": 4,
+       "ref_in_unknown": 3,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 2,
+       "ref_in_est_out": 4,
+       "ref_in_unknown": 3,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|forklift_yaw_available_frames": 0,
+      "ceiling|load_height_ref_xy": {
+       "bias_m": -1.5442356159694535,
+       "estimated": 100,
+       "rmse_m": 1.5442356159694535
+      },
+      "eye|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|forklift_yaw_available_frames": 0,
+      "eye|load_height_ref_xy": {
+       "bias_m": null,
+       "estimated": 0,
+       "rmse_m": null
+      }
+     },
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 100,
+       "median_m": 0.857725660768884,
+       "present": 100,
+       "rmse_m": 0.8577256607688842
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 84,
+       "median_m": 0.4383329283647567,
+       "present": 84,
+       "rmse_m": 0.47561628347649887
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 100,
+       "median_m": 1.1707484665700238,
+       "present": 100,
+       "rmse_m": 1.1707484665700238
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 84,
+       "median_m": 0.4383329283647567,
+       "present": 84,
+       "rmse_m": 0.47561628347649887
+      },
+      "either|B-T24|forklift": {
+       "both": 0,
+       "ceiling": 100,
+       "either": 100,
+       "eye": 0,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 0,
+       "ceiling": 84,
+       "either": 84,
+       "eye": 0,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "eye|B-T24|person": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 56,
+       "rmse_m": null
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 100,
+       "median_m": 1.053452280338187,
+       "present": 100,
+       "rmse_m": 1.0535352344112991
+      },
+      "eye|B-raw|person": {
+       "estimated": 56,
+       "median_m": 0.1674699890948908,
+       "present": 56,
+       "rmse_m": 3.58058662471
+      }
+     }
+    },
+    "s2": {
+     "detection": {
+      "ceiling|forklift": {
+       "any_class_recall": 0.0,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": 25406.0,
+       "present": 100,
+       "recall": 0.0,
+       "top_box_correct": 0
+      },
+      "ceiling|person": {
+       "any_class_recall": 0.23809523809523808,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 1555.5,
+       "median_px_missed": 846.5,
+       "present": 84,
+       "recall": 0.23809523809523808,
+       "top_box_correct": 20
+      },
+      "eye|forklift": {
+       "any_class_recall": 0.0,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": 2617.0,
+       "present": 100,
+       "recall": 0.0,
+       "top_box_correct": 0
+      },
+      "eye|person": {
+       "any_class_recall": 0.3392857142857143,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 1245.0,
+       "median_px_missed": 1050.0,
+       "present": 56,
+       "recall": 0.3392857142857143,
+       "top_box_correct": 19
+      }
+     },
+     "e2": {
+      "ceiling|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|forklift_yaw_available_frames": 0,
+      "eye|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|forklift_yaw_available_frames": 0
+     },
+     "frame_stride": 1,
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 20,
+       "median_m": 0.4604414165953819,
+       "present": 84,
+       "rmse_m": 0.44819193573434324
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 20,
+       "median_m": 0.4604414165953819,
+       "present": 84,
+       "rmse_m": 0.44819193573434324
+      },
+      "either|B-T24|forklift": {
+       "both": 0,
+       "ceiling": 0,
+       "either": 0,
+       "eye": 0,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 0,
+       "ceiling": 20,
+       "either": 20,
+       "eye": 0,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "eye|B-T24|person": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 56,
+       "rmse_m": null
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "eye|B-raw|person": {
+       "estimated": 19,
+       "median_m": 0.25719817668479966,
+       "present": 56,
+       "rmse_m": 0.2973633463274747
+      }
+     },
+     "timing": {
+      "mean_frame_s": 0.333643,
+      "model_load_s": 9.52
+     },
+     "tracking": {
+      "cprime_fuse_score_off": {
+       "ceiling|forklift": {
+        "distinct_ids": 0,
+        "id_switches": 0,
+        "present": 100,
+        "tracked_and_matched": 0
+       },
+       "ceiling|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 84,
+        "tracked_and_matched": 19
+       },
+       "eye|forklift": {
+        "distinct_ids": 0,
+        "id_switches": 0,
+        "present": 100,
+        "tracked_and_matched": 0
+       },
+       "eye|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 56,
+        "tracked_and_matched": 18
+       }
+      },
+      "cprime_registered": {
+       "ceiling|forklift": {
+        "distinct_ids": 0,
+        "id_switches": 0,
+        "present": 100,
+        "tracked_and_matched": 0
+       },
+       "ceiling|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 84,
+        "tracked_and_matched": 19
+       },
+       "eye|forklift": {
+        "distinct_ids": 0,
+        "id_switches": 0,
+        "present": 100,
+        "tracked_and_matched": 0
+       },
+       "eye|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 56,
+        "tracked_and_matched": 16
+       }
+      },
+      "cprime_registered (in-run)": {
+       "ceiling|forklift": {
+        "distinct_ids": 0,
+        "id_switches": 0,
+        "present": 100,
+        "tracked_and_matched": 0
+       },
+       "ceiling|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 84,
+        "tracked_and_matched": 19
+       },
+       "eye|forklift": {
+        "distinct_ids": 0,
+        "id_switches": 0,
+        "present": 100,
+        "tracked_and_matched": 0
+       },
+       "eye|person": {
+        "distinct_ids": 1,
+        "id_switches": 0,
+        "present": 56,
+        "tracked_and_matched": 16
+       }
+      }
+     }
+    },
+    "ywx": {
+     "detection": {
+      "ceiling|forklift": {
+       "any_class_recall": 0.0,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": 25406.0,
+       "present": 100,
+       "recall": 0.0,
+       "top_box_correct": 0
+      },
+      "ceiling|load": {
+       "any_class_recall": 0.03,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 9565.0,
+       "median_px_missed": 9565.0,
+       "present": 100,
+       "recall": 0.03,
+       "top_box_correct": 3
+      },
+      "ceiling|person": {
+       "any_class_recall": 0.23809523809523808,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 1555.5,
+       "median_px_missed": 846.5,
+       "present": 84,
+       "recall": 0.23809523809523808,
+       "top_box_correct": 20
+      },
+      "eye|forklift": {
+       "any_class_recall": 0.0,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": 2617.0,
+       "present": 100,
+       "recall": 0.0,
+       "top_box_correct": 0
+      },
+      "eye|load": {
+       "any_class_recall": null,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": null,
+       "median_px_missed": null,
+       "present": 0,
+       "recall": null,
+       "top_box_correct": 0
+      },
+      "eye|person": {
+       "any_class_recall": 0.30357142857142855,
+       "confused_as": {},
+       "false_boxes": 0,
+       "median_px_detected": 1245.0,
+       "median_px_missed": 1062.0,
+       "present": 56,
+       "recall": 0.30357142857142855,
+       "top_box_correct": 17
+      }
+     },
+     "e2": {
+      "ceiling|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "ceiling|forklift_yaw_available_frames": 0,
+      "ceiling|load_height_ref_xy": {
+       "bias_m": -1.746612057102369,
+       "estimated": 3,
+       "rmse_m": 1.7466243345865227
+      },
+      "eye|B-T24|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|B-raw|worker_in_ref_load_rect": {
+       "ref_in": 9,
+       "ref_in_est_in": 0,
+       "ref_in_est_out": 0,
+       "ref_in_unknown": 9,
+       "ref_out": 91,
+       "ref_out_est_in": 0
+      },
+      "eye|forklift_yaw_available_frames": 0,
+      "eye|load_height_ref_xy": {
+       "bias_m": null,
+       "estimated": 0,
+       "rmse_m": null
+      }
+     },
+     "frame_stride": 1,
+     "landmarks": {
+      "ceiling|foot contact": {
+       "covered_by_box": 0,
+       "inferable_landmark_frames": 148,
+       "median_px_anchor_to_landmark": null
+      },
+      "ceiling|wheel contact": {
+       "covered_by_box": 0,
+       "inferable_landmark_frames": 400,
+       "median_px_anchor_to_landmark": null
+      },
+      "eye|foot contact": {
+       "covered_by_box": 0,
+       "inferable_landmark_frames": 91,
+       "median_px_anchor_to_landmark": null
+      },
+      "eye|wheel contact": {
+       "covered_by_box": 0,
+       "inferable_landmark_frames": 294,
+       "median_px_anchor_to_landmark": null
+      }
+     },
+     "measurement": {
+      "ceiling|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "ceiling|B-T24|person": {
+       "estimated": 20,
+       "median_m": 0.43889804419720085,
+       "present": 84,
+       "rmse_m": 0.4249002551651484
+      },
+      "ceiling|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "ceiling|B-raw|person": {
+       "estimated": 20,
+       "median_m": 0.43889804419720085,
+       "present": 84,
+       "rmse_m": 0.4249002551651484
+      },
+      "either|B-T24|forklift": {
+       "both": 0,
+       "ceiling": 0,
+       "either": 0,
+       "eye": 0,
+       "frames": 100
+      },
+      "either|B-T24|person": {
+       "both": 0,
+       "ceiling": 20,
+       "either": 20,
+       "eye": 0,
+       "frames": 100
+      },
+      "eye|B-T24|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-T24|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "eye|B-T24|person": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 56,
+       "rmse_m": null
+      },
+      "eye|B-raw|clearance": {
+       "below_d_p_frames": {
+        "both": 0,
+        "est": 0,
+        "est_unknown_when_ref_below": 63,
+        "ref": 63
+       },
+       "bias_m": null,
+       "est_min_m": null,
+       "pair_frames": 0,
+       "ref_min_m": 0.29999999999999943,
+       "rmse_m": null
+      },
+      "eye|B-raw|forklift": {
+       "estimated": 0,
+       "median_m": null,
+       "present": 100,
+       "rmse_m": null
+      },
+      "eye|B-raw|person": {
+       "estimated": 17,
+       "median_m": 0.17965701685000157,
+       "present": 56,
+       "rmse_m": 0.19110105773331174
+      }
+     },
+     "timing": {
+      "mean_frame_s": 0.358168,
+      "model_load_s": 6.19
+     },
+     "wheel_pose": {
+      "both|W|forklift": {
+       "estimated": 0,
+       "median_fit_residual_m": null,
+       "median_m": null,
+       "rmse_m": null
+      },
+      "both|W|load_rect": {
+       "estimated": 0,
+       "frames_fork_end_wrong": 0,
+       "mean_iou": null,
+       "mean_iou_if_fork_end_known (diagnostic, reference-chosen)": null,
+       "occupancy_frames_automated_worker_B-raw": {
+        "est_in": 0,
+        "est_out": 0,
+        "false_in": 0,
+        "ref_in": 9,
+        "unknown": 9
+       },
+       "with_ceiling_load_cue": {
+        "frames": 0,
+        "mean_iou": null
+       }
+      },
+      "ceiling|W|forklift": {
+       "estimated": 0,
+       "median_fit_residual_m": null,
+       "median_m": null,
+       "rmse_m": null
+      },
+      "ceiling|W|load_rect": {
+       "estimated": 0,
+       "frames_fork_end_wrong": 0,
+       "mean_iou": null,
+       "mean_iou_if_fork_end_known (diagnostic, reference-chosen)": null,
+       "occupancy_frames_automated_worker_B-raw": {
+        "est_in": 0,
+        "est_out": 0,
+        "false_in": 0,
+        "ref_in": 9,
+        "unknown": 9
+       },
+       "with_ceiling_load_cue": {
+        "frames": 0,
+        "mean_iou": null
+       }
+      },
+      "eye|W|forklift": {
+       "estimated": 0,
+       "median_fit_residual_m": null,
+       "median_m": null,
+       "rmse_m": null
+      },
+      "eye|W|load_rect": {
+       "estimated": 0,
+       "frames_fork_end_wrong": 0,
+       "mean_iou": null,
+       "mean_iou_if_fork_end_known (diagnostic, reference-chosen)": null,
+       "occupancy_frames_automated_worker_B-raw": {
+        "est_in": 0,
+        "est_out": 0,
+        "false_in": 0,
+        "ref_in": 9,
+        "unknown": 9
+       },
+       "with_ceiling_load_cue": {
+        "frames": 0,
+        "mean_iou": null
+       }
+      }
+     }
+    }
+   },
+   "kind": "worker_under",
+   "objective": "E2",
+   "staged_files_sha256": "51fa02237188d9d80564ba07b27f3108e3a55bdf5e0e696ee5768ba8fe50d52a"
+  }
+ },
+ "d_p_m": 3.0,
+ "iou_match": 0.5,
+ "min_pixels": 30,
+ "script": "research/m1c/p0_evaluate.py",
+ "thresholds": {
+  "bgs": {
+   "forklift": 0.5,
+   "person": 0.5
+  },
+  "frcnn": {
+   "forklift": 0.3,
+   "person": 0.3
+  },
+  "gd": {
+   "boot": 0.3,
+   "forklift": 0.3,
+   "load": 0.3,
+   "person": 0.3,
+   "wheel": 0.3
+  },
+  "s2": {
+   "forklift": 0.05,
+   "person": 0.2
+  },
+  "ywx": {
+   "boot": 0.2,
+   "forklift": 0.05,
+   "load": 0.2,
+   "person": 0.2,
+   "wheel": 0.2
+  }
+ }
+}

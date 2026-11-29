@@ -1,6 +1,6 @@
 {
- "code_commit": "09f4f56+uncommitted",
- "digest_sha256": "342d86f95b97f21d300ffce65a439fd05fcafe800295ae83c296de1fffe8ff3a",
+ "code_commit": "2e98e5e",
+ "digest_sha256": "cf26e986d594c209a0725202ef513d102251fcc057debe735bbcf0651cbc4133",
  "experiment": "M1c.1 X3 E2 occupancy counterexamples and alternatives",
  "population": [
   2001,

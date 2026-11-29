@@ -1370,3 +1370,23 @@ _(the agent appends entries here)_
 - Commit: this entry's commit (pushed to `m1c1-claude`).
 - Problems / CRs: D-70 hold continues (reconciliation draft awaiting Owner). CR-044 is still open for E2 definitions.
 - Next: finish P0 (Grounding DINO, E2 arms, Faster R-CNN), write `P0_record.md` and derive the rendering requirements.
+
+### 2026-11-28 — M1c.1 part 3 (Claude Code): P0 perception experiment on the R0 renders; D-72
+- Did: Ran the existing pipeline footage-only on E1_1001 and E2_2006 (`research/m1c/P0_record.md`). The input was an RGB-only staged tree, all detector arms ran under the offline launcher with local weights, and results were scored against the simulator reference.
+- Main findings:
+  - The registered S2 path recognises the procedural assets poorly (person recall 0.20–0.37, forklift 0.00–0.48). It produces no E1 clearance and no E2 occupancy.
+  - ByteTrack C' cannot confirm tracks for classes scoring below about 0.2, because of score fusion.
+  - The box anchor is wrong by up to 1.6 m even with oracle boxes.
+  - The frozen resolution gate removes the far views at 50 % render resolution.
+  - Grounding DINO recognises the assets (forklift 0.96 on the ceiling, person up to 0.86), but takes about 20 s per frame on this CPU.
+  - Its wheel boxes feed an automated unlabelled rigid fit: E1 forklift median error 0.11 m with views pooled (box anchor: 1.3 m). On E2 each single view is ambiguous (about 1.1 m) and pooling resolves it (0.04 m).
+  - A ceiling load-detection ray cue fixes the symmetric front/back ambiguity (load rectangle IoU 0.44 → 0.95). It was developed on the same clip, so it is development evidence only.
+  - Background subtraction finds 77–81 % of moving people regardless of appearance, but misses the stationary E2 forklift.
+- Tests: evaluation twice, byte-identical (`d669be0c…`). 10 tests in `tests/measure/test_p0_x3.py`. X3 re-run at `2e98e5e`: identical payload.
+- Commit: this entry's commit.
+- Problems / CRs: D-72 OPEN (asset realism; downloads need approval). CR-044 still governs E2 definitions.
+- Next:
+  - Higher-fidelity procedural assets and a sparse-frame appearance screen (D-72 a).
+  - Select the D-71.2 annotation frames (about 50) across direct, inferred and unidentifiable landmarks.
+  - Re-test the wheel and cue path on new scenes.
+  - Codex review of P0, X3, the D-70 draft and the D-71.4 port.

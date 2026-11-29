@@ -92,3 +92,27 @@ def test_ineligible_skip_is_reference_side():
     ref, _, x1u, reach = x2.occupancy_bounds([f], DT, 2.0)
     assert ref == pytest.approx(0.1) and x1u == 0.0 and reach == 0.0
     assert x3.alt_bounds([f], DT, 0.0, 2.0, 2.0, False) == (0.0, pytest.approx(0.1))
+
+
+def test_wheel_pose_recovers_unlabelled_layout_by_hand():
+    """Declared layout (+-0.80, +-0.565) at centre (2, 1), yaw 0: wheel contacts (2.8, 1.565), (1.2, 0.435), (2.8, 0.435),
+    given shuffled and unlabelled. The fit returns the centre with zero residual; yaw is 0 or pi (the symmetric layout)."""
+    import math
+    x, y, yaw, resid = pe.wheel_pose([(1.2, 0.435), (2.8, 1.565), (2.8, 0.435)])
+    assert (x, y) == (pytest.approx(2.0), pytest.approx(1.0)) and resid == pytest.approx(0.0, abs=1e-9)
+    assert min(abs(yaw), abs(abs(yaw) - math.pi)) == pytest.approx(0.0, abs=1e-9)
+    assert pe.wheel_pose([(0.0, 0.0)]) is None  # one point cannot fix a pose
+    assert pe.wheel_pose([(0.0, 0.0), (5.0, 0.0)]) is None  # 5 m apart: no assignment within the 0.5 m residual limit
+
+
+def test_ray_to_vertical_is_height_independent_by_hand():
+    """A vertical ray from (0, 0, 10) is 5 m from the vertical line through (3, 4). A slanted ray from (0, 0, 10) along
+    (1, 0, -1) passes over (2, 0) at height 8 and over (5, 0) at height 5: distance 0 to both lines, whatever the height.
+    Points behind the camera use the origin (t clipped at 0): (-3, 4) is 5 m away."""
+    import numpy as np
+    down = (np.array([0.0, 0.0, 10.0]), np.array([0.0, 0.0, -1.0]))
+    assert pe.ray_to_vertical(down, (3.0, 4.0)) == pytest.approx(5.0)
+    slant = (np.array([0.0, 0.0, 10.0]), np.array([1.0, 0.0, -1.0]) / np.sqrt(2))
+    assert pe.ray_to_vertical(slant, (2.0, 0.0)) == pytest.approx(0.0, abs=1e-12)
+    assert pe.ray_to_vertical(slant, (5.0, 0.0)) == pytest.approx(0.0, abs=1e-12)
+    assert pe.ray_to_vertical(slant, (-3.0, 4.0)) == pytest.approx(5.0)
