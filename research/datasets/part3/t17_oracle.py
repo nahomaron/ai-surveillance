@@ -13,6 +13,7 @@ and S0 input; otherwise the recording is decoded again. The S3 artifact names th
 Usage: PYTHONPATH=src python t17_oracle.py <data_root> <s0_out_dir> <out_dir> <counts.json> [<previous_counts.json> <previous_out_dir>]"""
 import collections
 import hashlib
+from functools import lru_cache
 import json
 import multiprocessing
 import os
@@ -49,19 +50,53 @@ def provenance():
     return commit, hashlib.sha256((ROOT / "requirements.lock").read_bytes()).hexdigest()
 
 
+@lru_cache(maxsize=1)
+def closed_runs() -> frozenset[str]:
+    with (ROOT / "docs/preregistration/freeze_record.json").open() as source:
+        return frozenset(json.load(source)["split"]["sdg_test_runs"])
+
+
+@lru_cache(maxsize=1)
+def closed_recordings() -> frozenset[str]:
+    """All 480 recordings of the closed runs, not only the 471 v2 test cameras (AR-76)."""
+    from rq1.custody import closed_lineage
+    v2 = ROOT / "docs/preregistration/freeze_record_v2.json"
+    if not v2.exists():  # v02-review-ui port (D-71.4): no v2 freeze here; the registry rule already covers all 480
+        return closed_lineage.closed_recordings()
+    with v2.open() as source:
+        rows = json.load(source)["references"]["test"]["per_camera"]
+    return frozenset(row["rec_id"] for row in rows) | closed_lineage.closed_recordings()
+
+
+def refuse_closed(entry: dict) -> None:
+    from rq1.custody import closed_lineage
+    if entry.get("run") in closed_runs() or entry.get("rec_id") in closed_recordings():
+        raise ContractError("ERR-LEAKAGE", "D-66 permanently closed the SDG final test")
+    for key in ("uri", "prefix"):
+        if entry.get(key):
+            closed_lineage.refuse_path(entry[key])
+
+
 def s1_worker(args):
     entry, data_root, commit, env = args
+    refuse_closed(entry)
     cfg = DecodeConfig(k_sup=V["k_sup"], f_untimed=V["f_untimed"], f_sub=V["f_sub"], rules_version=quality.RV2, declared={})
-    item = stage.S1Input(recording_id=entry["rec_id"], camera_id=entry["camera_id"], path=Path(data_root) / entry["uri"])
+    from rq1.custody import closed_lineage
+    path = Path(data_root) / entry["uri"]
+    closed_lineage.refuse_path(path)
+    item = stage.S1Input(recording_id=entry["rec_id"], camera_id=entry["camera_id"], path=path)
     return entry, stage.run_s1(entry["timeline"], [item], cfg, Spec("S1", CONTRACT, commit, env, (DCF,), (entry["s0"],), {}))
 
 
 def reuse_s1(entry, previous, previous_dir):
     """The verified S1 artifact of the previous run for this recording: (artifact id, frame rows, manifest spec), or None."""
+    refuse_closed(entry)
     art = previous.get(entry["rec_id"])
     directory = os.path.join(previous_dir or "", art or "")
     if art is None or not os.path.exists(os.path.join(directory, "manifest.json")):
         return None
+    from rq1.custody import closed_lineage
+    closed_lineage.refuse_path(directory)
     spec = json.load(open(os.path.join(directory, "manifest.json")))["spec"]
     if spec["stage"] != "S1" or spec["config_ids"] != [DCF] or spec["input_artifact_ids"] != [entry["s0"]]:
         return None
@@ -122,16 +157,26 @@ class Annotations:
         self.root, self.tars, self.scenes = data_root, {}, {}
 
     def lines(self, entry, suffix):
+        from rq1.custody import closed_lineage
+        refuse_closed(entry)
         name = f"{entry['prefix']}.{suffix}"
         if "dir" in entry["annotation"]:
             path = os.path.join(self.root, entry["annotation"]["dir"], name)
+            closed_lineage.refuse_path(path)
             return open(path).read().splitlines() if os.path.exists(path) else None
         rel = entry["annotation"]["tar"]
         if rel not in self.tars:
-            tf = tarfile.open(os.path.join(self.root, rel))
+            path = os.path.join(self.root, rel)
+            closed_lineage.refuse_path(path)
+            tf = tarfile.open(path)
             self.tars[rel] = (tf, {m.name: m for m in tf.getmembers()})
         tf, names = self.tars[rel]
-        return tf.extractfile(names[name]).read().decode().splitlines() if name in names else None
+        if name not in names:
+            return None
+        member = names[name]
+        if not member.isfile():
+            raise ContractError("ERR-LEAKAGE", "SDG annotations must be regular archive members")
+        return tf.extractfile(member).read().decode().splitlines()
 
     def scene(self, entry, n_frames):
         """Parsed SmartSpaces truth; scenes with byte-identical ground truth share one parse."""
@@ -184,6 +229,8 @@ def main():
     previous_path, previous_dir = (sys.argv[5], sys.argv[6]) if len(sys.argv) > 6 else (None, None)
     previous = {c["rec_id"]: c["s1"] for c in json.load(open(previous_path))["cameras"]} if previous_path else {}
     index = json.load(open(os.path.join(s0_dir, "index.json")))
+    for entry in index:
+        refuse_closed(entry)
     origin = {e["s0"]: json.load(open(os.path.join(s0_dir, e["s0"], "manifest.json")))["data_origin"] for e in index}
     commit, env = provenance()
     ann, cams = Annotations(data_root), []

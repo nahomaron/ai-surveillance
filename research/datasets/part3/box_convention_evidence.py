@@ -8,6 +8,8 @@ import json
 import os
 import sys
 
+from rq1.custody import closed_lineage  # D-66 (AR-76)
+
 W, H = 1920, 1080
 
 
@@ -38,7 +40,7 @@ def main():
     out_path, members, truths = sys.argv[1], sys.argv[2], sys.argv[3:]
     res = {}
     tallies = {"bounding_box_2d_tight_fast": Tally(), "bounding_box_2d_loose_fast": Tally()}
-    files = sorted(glob.glob(os.path.join(members, "*", "*.object_detection.jsonl")))
+    files = closed_lineage.admitted(sorted(glob.glob(os.path.join(members, "*", "*.object_detection.jsonl"))))[0]
     for f in files:
         for line in open(f):
             for agent in json.loads(line)["agents"].values():

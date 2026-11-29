@@ -15,6 +15,7 @@ import sys
 import numpy as np
 
 from rq1.adapters import sdg_truth, smartspaces
+from rq1.custody import closed_lineage  # D-66 (AR-76)
 
 STEP, FPS, V_MIN, TURN = 10, 30.0, 0.3, 5.0
 
@@ -65,7 +66,7 @@ def main():
     out_path, members, gt_path = sys.argv[1:4]
     res = {"step_frames": STEP, "v_min_mps": V_MIN, "turn_deg_per_s": TURN}
     total, runs = {"straight": ([], []), "turning": ([], [])}, 0
-    for f in sorted(glob.glob(os.path.join(members, "*", "*.ceiling_00.object_detection.jsonl"))):
+    for f in closed_lineage.admitted(sorted(glob.glob(os.path.join(members, "*", "*.ceiling_00.object_detection.jsonl"))))[0]:
         path = []
         for line in open(f):
             fk = [o for o in sdg_truth.parse_frame(line) if o.cls == "forklift"]

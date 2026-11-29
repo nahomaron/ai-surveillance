@@ -14,6 +14,7 @@ import os
 import sys
 
 from rq1.adapters import sdg_truth, smartspaces
+from rq1.custody import closed_lineage  # D-66 (AR-76)
 
 FPS, V_MIN, WINDOWS_S = 30.0, 0.3, (0.5, 1.0)
 EDGES = (1, 2, 5, 10, 15, 20, 30, 45, 60, 75, 90, 120)  # deg/s bin upper edges; the last bin is open
@@ -70,7 +71,7 @@ def main():
     out_path, members, gt_path = sys.argv[1:4]
     res = {"fps": FPS, "v_min_mps": V_MIN, "percentiles": "nearest-rank", "estimator": "T9.2 construction on the forklift yaw (see the script)"}
     sdg = []
-    for f in sorted(glob.glob(os.path.join(members, "*", "*.ceiling_00.object_detection.jsonl"))):
+    for f in closed_lineage.admitted(sorted(glob.glob(os.path.join(members, "*", "*.ceiling_00.object_detection.jsonl"))))[0]:
         path = []
         for line in open(f):
             fk = [o for o in sdg_truth.parse_frame(line) if o.cls == "forklift"]

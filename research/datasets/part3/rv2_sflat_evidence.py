@@ -7,6 +7,7 @@ import sys
 
 from rq1.decode import quality, timestamps, video
 from rq1.decode.timestamps import DecodeConfig
+from rq1.custody import closed_lineage  # D-66 (AR-76)
 
 RED_LIT = ("run_43_seed_631373023", "run_6_seed_1833142794")  # group (i)
 BLANK = ("run_18_seed_1313717419.eye_00", range(21, 103))  # group (ii): D-25 record, frames 21-102 (seq)
@@ -33,6 +34,7 @@ spread, per_rec = collections.defaultdict(list), []
 for r in check["recordings"]:
     if not r["flags"].get("black"):
         continue
+    closed_lineage.refuse_path(f"{sys.argv[2]}/{r['recording']}")  # D-66 (AR-76)
     packets, info = video.read_packets(f"{sys.argv[2]}/{r['recording']}", luma_stats=True)
     res = timestamps.resolve(packets, info.time_base, cfg, None)
     luma = {p.seq: p.luma for p in packets}
