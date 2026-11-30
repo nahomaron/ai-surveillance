@@ -1039,7 +1039,7 @@ _t("demo_manifest", None, "Val", "WF", "human", "", """
 demo_id id
 seed i64
 source_configuration str
-source_path enum{detector_path_pilot_d45,t21_oracle}
+source_path enum{detector_path_pilot_d45,t21_oracle,r0_render_detector_gd,r0_render_detector_s2,r0_render_oracle}
 source_root str
 runs list<struct{run:str,family:str,est_id:id,area_id:id,camera_rec_ids:list<id>,calendar_offset_s:f64,s5_artifact_ids:list<str>}>
 est_records list<struct{est_id:id,name:str,family:str}>

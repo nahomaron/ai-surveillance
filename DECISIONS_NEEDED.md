@@ -1214,3 +1214,26 @@ The Owner will receive an independently reviewed amendment and preregistration s
 - Preserve both agents' original commits and their authorship, and distinguish implementation, self-verification and independent review. Claude Code remains engineering and integration lead. The closed SDG final test, reserved evaluation data and D-68 approval gates retain their restrictions.
 
 **Six-question check.** The objectives, measurands and numerical criteria remain as approved. Inference and truth separation strengthens independence. The EV-M7 clarification restores the existing report definition. Execution is limited to authorized synthetic work. This is an Owner-approved execution and governance clarification.
+
+## D-72 (29–30 Nov 2026) — The 1 December demonstration (workstream B)        status: DECIDED (Owner final direction, 30 Nov 2026)
+
+**Record.** The Owner's D-72 prompt of 29 Nov (rulings R1–R11, steps 0–9) was followed by three Owner directions:
+1. the 29 Nov resume authorization;
+2. the 30 Nov conditional authorization, which led to the STEP 0 assessment (`research/workflow/D72_STEP0_INDEPENDENT_SAFEGUARD_AND_SOURCE_GATE_ASSESSMENT.md`, BLOCKED for the v2 tuning source);
+3. the 30 Nov final direction.
+
+The final direction:
+- accepts Codex's safeguard corrections as a secondary protection;
+- defers D-70 reconciliation and the custodian extract until after the demonstration;
+- does not use the v2 tuning artifacts;
+- preserves the reserved final-test partition;
+- approves a separately isolated synthetic demonstration source;
+- defers non-critical hardening;
+- sets the banner by execution mode (detector-based, oracle-perception or fixture);
+- classifies issues as P0/P1/P2.
+
+**Carve-out next to the deferral rule.** The D-67/D-69 deferral of "new review UI" (measurement plan §94) is lifted for this demonstration only (D-72 §2). Everything else it covers stays deferred.
+
+**Implementation (Claude Code).** `v02-review-ui` at `739e7a5` (STEP 1 merge) and the following commits. Source: the M1c.1 R0 renders through the implemented S0–S5 pipeline (`research/workflow/demo_render_build.py`). Representations: AR-78, AR-79, AR-80. Guide: `research/workflow/W-03_demo_guide.md`.
+
+**Numbering.** The asset-realism request opened as "D-72" on `m1c1-claude` becomes **D-73**, with its heading only changed. The next free number is D-74.

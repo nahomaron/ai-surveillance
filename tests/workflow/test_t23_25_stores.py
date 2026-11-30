@@ -131,5 +131,7 @@ def test_default_registry_lists_the_two_stores():
     path = ROOT / "out/review/registry.json"
     if not path.exists():
         pytest.skip("no registry on this computer")
+    if not (ROOT / "out/review/main").exists():  # D-72 isolated demo worktree: its registry lists only the demo stores
+        pytest.skip("the main and 19 Nov stores are not on this checkout")
     roots = StoreRegistry(path).roots()
     assert {(ROOT / "out/review/main").resolve(), (ROOT / "out/review/demo_20261119").resolve()} <= set(roots)

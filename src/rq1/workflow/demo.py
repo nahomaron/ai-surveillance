@@ -168,8 +168,10 @@ class SdgDemoSource:
                 "q_state": ps.get("q_state"), "q_reasons": ps.get("q_reasons") or [], "prov_class": None, "s4_artifact_id": s4}
 
 
-def draw_demo(store: Any, source: Any, seed: int, flag_minimums: dict[str, int] | None = None) -> dict[str, Any]:
-    """T23.11 (a), (b). Refused (ERR-SPEC, nothing written) if the store already has a demo manifest, or if any recording
+def draw_demo(store: Any, source: Any, seed: int, flag_minimums: dict[str, int] | None = None,
+              runs_per_family: int | None = RUNS_PER_FAMILY) -> dict[str, Any]:
+    """T23.11 (a), (b). `runs_per_family=None` (AR-79, D-72 render source only) takes every run of each family in sorted
+    order instead of drawing 3; the seeded calendar offsets are drawn as before. Refused (ERR-SPEC, nothing written) if the store already has a demo manifest, or if any recording
     of a drawn run already has a target in a T22 batch of this store."""
     if type(seed) is not int or seed < 0:
         raise _spec("the demo seed is a non-negative integer")
@@ -179,9 +181,12 @@ def draw_demo(store: Any, source: Any, seed: int, flag_minimums: dict[str, int] 
     families = source.runs_by_family()
     drawn: list[tuple[str, str]] = []
     for fam, runs in families.items():
-        if len(runs) < RUNS_PER_FAMILY:
-            raise _spec(f"family {fam} has fewer than {RUNS_PER_FAMILY} validation runs")
-        drawn += [(fam, runs[i]) for i in sorted(rng.choice(len(runs), size=RUNS_PER_FAMILY, replace=False).tolist())]
+        if runs_per_family is None:
+            drawn += [(fam, run) for run in runs]
+            continue
+        if len(runs) < runs_per_family:
+            raise _spec(f"family {fam} has fewer than {runs_per_family} validation runs")
+        drawn += [(fam, runs[i]) for i in sorted(rng.choice(len(runs), size=runs_per_family, replace=False).tolist())]
     offsets = [float(x) for x in rng.integers(0, CALENDAR_DAYS * 86400 - 3600, size=len(drawn)).tolist()]
     recs = {run: source.recordings(run) for _, run in drawn}
     clash = sorted(set(r for v in recs.values() for r in v) & store.batch_recordings())
@@ -201,7 +206,7 @@ def draw_demo(store: Any, source: Any, seed: int, flag_minimums: dict[str, int] 
             ests[fam] = store.add_establishment(EST_NAMES[k % len(EST_NAMES)], demo=True)
         for n, ((fam, run), offset) in enumerate(zip(drawn, offsets), 1):
             cams = cameras[run]
-            area = store.add_area(ests[fam]["est_id"], f"Area {n} (simulated run {run.split('_run_')[0][:6]})", [c["camera_id"] for c in cams])
+            area = store.add_area(ests[fam]["est_id"], f"Area {n} (simulated run {run.split('_run_')[0][:6] if '_run_' in run else run})", [c["camera_id"] for c in cams])
             areas.append({"area_id": area["area_id"], "est_id": area["est_id"], "name": area["name"], "run": run})
             episodes = []
             for c in cams:

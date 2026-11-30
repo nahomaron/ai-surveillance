@@ -59,9 +59,17 @@ document.getElementById('back').onclick=()=>{ v.pause(); v.currentTime=Math.max(
 document.getElementById('fwd').onclick=()=>{ v.pause(); v.currentTime=Math.min(e, v.currentTime+1/fps); };
 bar.oninput=()=>{ v.currentTime=s+(+bar.value); };
 document.getElementById('rate').onchange=(ev)=>{ v.playbackRate=+ev.target.value; };
+// D-72 R7: the displayed frame's media time from requestVideoFrameCallback; currentTime only as a marked fallback.
+let mt=null; const rvfc=('requestVideoFrameCallback' in HTMLVideoElement.prototype);
+if(rvfc){ const cb=(now,meta)=>{ mt=meta.mediaTime; v.requestVideoFrameCallback(cb); }; v.requestVideoFrameCallback(cb); }
+const tog=document.getElementById('showboxes'), note=document.getElementById('approx');
+if(note && !rvfc && outlines.length) note.hidden=false;
 function draw(){ const g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height); g.lineWidth=4;
-  for(const o of outlines){ let best=null; for(const b of o.boxes){ if(Math.abs(b[0]-v.currentTime)<=0.5/fps){ best=b; break; } }
-    if(best){ g.strokeStyle=o.colour; g.strokeRect(best[1],best[2],best[3]-best[1],best[4]-best[2]); } }
+  const now=(mt===null||v.seeking)?v.currentTime:mt;
+  if(!tog || tog.checked){ for(const o of outlines){ let best=null, d=0.5/fps;
+    for(const b of o.boxes){ const x=Math.abs(b[0]-now); if(x<=d){ best=b; d=x; } }
+    if(best){ g.strokeStyle=o.colour; g.strokeRect(best[1],best[2],best[3]-best[1],best[4]-best[2]);
+      if(o.label){ g.font='bold 18px sans-serif'; g.fillStyle=o.colour; g.fillText(o.label,best[1],Math.max(18,best[2]-6)); } } } }
   requestAnimationFrame(draw); }
 requestAnimationFrame(draw);
 })();
@@ -419,7 +427,10 @@ class Handler(BaseHTTPRequestHandler):
                 '<div class="controls"><button type="button" id="play">Play / pause</button><button type="button" id="restart">Restart</button>'
                 '<button type="button" id="back">◀ frame</button><button type="button" id="fwd">frame ▶</button>'
                 '<input type="range" id="seek"><span id="t" class="muted"></span>'
-                '<select id="rate"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></div>'
+                '<select id="rate"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>'
+                + ('<label><input type="checkbox" id="showboxes" checked> Show AI boxes</label>'
+                   '<span id="approx" class="muted" hidden> overlay timing approximate</span>' if clip["outlines"] and any(o.get("label") for o in clip["outlines"]) else "")
+                + '</div>'
                 f'<script type="application/json" id="outlines">{outlines}</script><script>{PLAYER_JS}</script></div>')
 
     def get_review_next(self, batch_id: str) -> None:

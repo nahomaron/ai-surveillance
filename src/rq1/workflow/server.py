@@ -21,6 +21,8 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from rq1.review.server import HOST, Handler, ReviewServer, esc, page
 from rq1.schema.errors import ContractError
 from rq1.workflow import rules as R
+from rq1.workflow.render_demo import banner as render_banner
+from rq1.workflow.render_demo import outlines as render_outlines
 from rq1.workflow.store import OWNER, SYSTEM, WorkflowStore
 
 WF_BANNER = "Reporting workflow (research prototype). Manager decisions are records of what managers decided, not references."
@@ -78,7 +80,9 @@ class WorkflowHandler(Handler):
     # --- plumbing ----------------------------------------------------------------------------------------------------
 
     def wsend(self, title: str, body: str, who: dict[str, Any], alerts: bool = True) -> None:
-        top = (f'<div class="card"><strong>{esc(WF_BANNER)}</strong> <a href="/wf">Workflow home</a>'
+        mode = render_banner(((self.wstore.demo_manifest() or {}).get("source_path")))
+        top = (f'<div class="card"><div class="source-banner"><strong>{esc(mode)}</strong></div></div>' if mode else "")
+        top += (f'<div class="card"><strong>{esc(WF_BANNER)}</strong> <a href="/wf">Workflow home</a>'
                f'<p class="muted">{esc(R.DEMO_DATA_NOTE)}</p></div>')
         if alerts:
             top += f'<div class="card">{self.wstore.banner_block()}</div>'
@@ -259,7 +263,20 @@ class WorkflowHandler(Handler):
         token = secrets.token_urlsafe(18)
         with self.server.lock:
             self.server.wf_clips[token] = (ep["video"], who["profile_id"])
-        return {"clip": f"/wf/clip/{token}", "start_s": ep["clip_start_s"], "end_s": ep["clip_end_s"], "fps": ep["fps"], "outlines": []}
+        return {"clip": f"/wf/clip/{token}", "start_s": ep["clip_start_s"], "end_s": ep["clip_end_s"], "fps": ep["fps"],
+                "outlines": self._overlay(ep)}
+
+    def _overlay(self, ep: dict[str, Any]) -> list[dict[str, Any]]:
+        """D-72 R7: the stitched track boxes the rules used, from the store's overlay file (render stores only)."""
+        path = self.wstore._path("overlay", f"{ep['recording_id']}.json")
+        if not path.is_file():
+            return []
+        source = (self.wstore.demo_manifest() or {}).get("source_path") or ""
+        suffix = "(oracle box)" if source.endswith("oracle") else "(AI)"
+        out = render_outlines(json.loads(path.read_text(encoding="utf-8")), ep["clip_start_s"], ep["clip_end_s"])
+        for o in out:
+            o["label"] = o["label"].replace("(AI)", suffix)
+        return out
 
     def wf_clip(self, token: str) -> None:
         who, entry = self.who(), self.server.wf_clips.get(token)

@@ -41,6 +41,8 @@ def main(argv: list[str] | None = None) -> None:
     demo.add_argument("--store", required=True)
     demo.add_argument("--root", default=".")
     demo.add_argument("--seed", type=int, required=True)
+    demo.add_argument("--source", choices=("sdg", "render"), default="sdg",
+                      help="render: the D-72 R0 render source built by research/workflow/demo_render_build.py (--root = its output folder)")
     summ = sub.add_parser("summary", help="print the demo manifest summary")
     summ.add_argument("--store", required=True)
     args = parser.parse_args(argv)
@@ -49,7 +51,15 @@ def main(argv: list[str] | None = None) -> None:
             raise SystemExit("The demo runs on a NEW store; this folder is not empty.")
         StoreRegistry.default().register(Path(args.store))
         store = WorkflowStore(Path(args.store))
-        draw_demo(store, SdgDemoSource(args.root), args.seed)
+        if args.source == "render":
+            from rq1.workflow.render_demo import RenderDemoSource
+            source = RenderDemoSource(args.root)
+            draw_demo(store, source, args.seed, runs_per_family=None)
+            (store.root / "overlay").mkdir()
+            for rec in source.cameras:  # the evidence overlay travels with the store (D-72 R7)
+                (store.root / "overlay" / f"{rec}.json").write_text(json.dumps(source.overlay(rec), sort_keys=True))
+        else:
+            draw_demo(store, SdgDemoSource(args.root), args.seed)
     else:
         store = WorkflowStore(Path(args.store))
     print(json.dumps(summary(store), indent=1))
