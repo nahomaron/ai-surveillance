@@ -169,7 +169,7 @@
   "P": "oracle landmark input (reference source only): an input and coverage diagnostic, never accuracy evidence"
  },
  "evaluation_code_sha256": {
-  "research/m1c/x4/x4_stage2.py": "926c1ec88c0fb1c64508c71690fd586befe230eeaa0b3448ab3e1d0cea2224c9",
+  "research/m1c/x4/x4_stage2.py": "eb7442d8e1a95058b81a63c6776e87945720ecc75ca9fade132bee80c9341234",
   "research/m1c/x4/x4_s2_core.py": "fe53de51d91963af0487a81085e154604e882714b297aa4de1afab9bfdd3c2e1",
   "research/m1c/x4/x4_s2_validate.py": "2a71c6110808a599cfdaa52133285199a3aafd83df35f89772cc1eca9e2758a6",
   "research/m1c/x4/x4_stage2_seeds.json": "90e346a585974d7f4f3b292c42a703f8e6503d451708f412e1cf2a16d5cc274f",

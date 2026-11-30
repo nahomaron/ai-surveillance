@@ -348,7 +348,8 @@ def m_diagnostics(rows: list) -> dict:
 
 def git_state() -> dict:
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "research/m1c"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "research/m1c", ":(exclude)research/m1c/x4/stage2"], cwd=ROOT,
+                           capture_output=True, text=True).stdout.strip()  # the evaluator's own output folder is excluded
     return {"commit": head, "worktree_clean_for_src_and_research_m1c": not dirty}
 
 
