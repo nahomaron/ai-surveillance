@@ -678,3 +678,539 @@ Owner decision (21 Nov 2026; pasting it = approval):
 - STEP 2 (main folder, `m0-implementation`): the same test change, suite twice, commit, push. Then merge `m0-implementation` into `v02-review-ui` (no rebase), suite twice, push.
 - STOP. No other work; reference sampling stays on hold. Mains power.
 - **Amendment (21 Nov 2026; pasting it = approval):** the agent reported that git refuses any path beyond a symbolic link, relative or absolute (exit 128), so the STEP 1 wording would still fail. **Option (a):** compare resolved paths; run `git check-ignore` on the deepest part of the path that lies inside the working tree: the settings path itself where `out/` is a real folder, `out` where `out/` is a symlink. Test-only change, no other file. Then STEP 1 and STEP 2 as written, on mains power.
+## D-53 (2026-11-23) — Pre-freeze diagnostics D1, D2 and D5 for the v2 rules (CR-007, CR-026)        status: DECIDED (23 Nov 2026)
+Source: Owner, 23 Nov 2026; the Architect's v2 draft part 1 (diagnostics section), checked against E-1.2.24 on 23 Nov 2026 (pasting it = approval of the steps).
+Decision (summary): evidence only, on `m0-implementation`. Step 0 camera sets (tuning 116 / reporting 110); step 1 D1 (and D3) on the stored column B S4; step 2 D2 (B-tune, B-sim-F, B-sim-P; oracle boxes, BL-6, N4, G1; labelled diagnostic); step 3 D4 on stored S2 detections; step 4 D5 split by camera set; step 5 report and STOP at D-54. Fix 1 (anchor offset) and Fix 2 (resolution gate) are not implemented. Hard limits: no contract change, no new parameter, no rule in `src/rq1/`; scripts in `research/m1b/` only; nothing on the test partition; the 110 reporting cameras only in the descriptive D5 table; no new detection, tracker run or pilot column; no stored record changed; CR-033 for anything undefined.
+Carried out: see D-54 and the Progress log entry of 23 Nov 2026. CR-033 was not needed.
+
+## D-54 (2026-11-23) — STOP after the D-53 diagnostics: results for the Owner        status: DECIDED (23 Nov 2026)
+Task: D-53 (pre-freeze diagnostics)   Blocking: pre-registration v2 values and rule forms for CR-007 (anchor) and CR-026 (resolution); no other task
+Question: the diagnostic results are in `research/m1b/v2_diagnostics_report.md` (diagnostic, tuning subset, not a reported result). Results only:
+- **D1 (oracle boxes, 116 tuning cameras, 33,707 forklift frames).** Signed along-sight error by θ bin, 0–15° to 75–90°: −1.35, −1.32, −1.20, −0.97, −0.73, −0.58 m; median h(θ) 1.58 to 0.73 m. Candidate d = 1.00 m (median |along| 0.987 m). Residual after a constant d: median 0.15–0.42 m and P95 0.48–0.91 m by bin; all frames median 0.33, P95 0.64 m.
+- **D3.** Estimate within 2 m of the camera: eye-level 12.9 %, ceiling 0.0 %.
+- **D2 (BL-6, G1, 135 assessable references).** EV-M1 / EV-M2: B-tune 0.793 / 0.505; B-sim-F 0.904 / 0.567; B-sim-P 0.852 / 0.646; A 1.000 / 0.944. B-sim-F recovers 15 of the 28 references B misses; B-sim-P recovers 8. B-tune equals the stored column B on all 116 cameras (S4 payload hash). Only position and covariance were substituted; the simulator yaw was not.
+- **D4 (detector boxes, 96 tuning cameras; 20 probe cameras have no stored S2).** 16,374 matched forklift frames: signed median −0.84 m, P95 −0.44 m. Paired with the oracle box on the same frames: median difference −0.05 m overall, −0.08 to −0.03 m in every viewpoint × θ bin.
+- **D5.** At s_max 0.05 / 0.1 / 0.2 / 0.5 m/px, share flagged: tuning 3.2 / 0.6 / 0.5 / 0.4 %, reporting 2.2 / 0.5 / 0.4 / 0.4 %. Errors > 10 m caught: tuning 100 / 94 / 85 / 72 %, reporting 100 / 100 / 93 / 85 %. SmartSpaces copied unchanged.
+Options: for the Architect and the Owner. Values and rule forms (d, a θ-dependent offset, a range or sensitivity gate) are chosen in pre-registration v2; none was implemented.
+Agent's recommendation: none; the Owner decides.
+Owner decision (D-54, 23 Nov 2026): rulings on the D-53 diagnostics. T24 (forklift anchor shift and floor-resolution gate) is adopted as contract **E-1.2.25** and implemented opt-in. A person-position diagnostic is authorised; a combined detector-path diagnostic on the tuning cameras is also authorised. Source: the Architect's draft part 1 (`v2_architect_package_part1_CR007_CR026_DRAFT.md`), as corrected after the Architect checked it against E-1.2.24 on 23 Nov 2026; `research/m1b/v2_diagnostics_report.md`; `research/m1b/v2_tracker_report.md`. Pasting it = Owner approval of the rulings and of the steps.
+1. **Fix 1 (CR-007 / D-8) adopted as T24.1:** a constant shift d away from the camera, for forklifts on the `full_camera` tier only. v2 candidate values d = 1.00 m and r_taper = 2.0 m for the SDG prior; the SmartSpaces prior uses d × 0.923 (scaled, not fitted); recorded in v2_notes as **selected, not frozen**. The residual is reported, never hidden (D1: median 0.33 m, P95 0.64 m). Detector boxes and oracle boxes use the same d (D4: paired difference about −0.05 m).
+2. **Fix 2 (CR-026) adopted as T24.2:** one global s_max, v2 candidate value 0.1 m/px (D5 on the tuning cameras: 94.2 % of errors above 10 m caught, 0.0 % of good points lost); **selected, not frozen**. A gated position reuses the existing codes: position null reason `not_observable`, clearance_state `unmeasurable_geometry_failure`. The marker is a stored sensitivity value (T24.2 (c)). No new null-reason value.
+3. **Persons:** the D2 finding (with simulator person positions, unmatched events fall from 105 to 63) is investigated (STEP 4) before any person rule is written.
+4. CR-007 and CR-026 are closed as superseded by T24.
+5. **Iteration is allowed.** Every diagnostic re-run uses the 116 tuning cameras only. The 110 reporting cameras are evaluated once, after v2 is frozen. The test partition stays reserved under D-37.
+Steps: 0 state check; 1 records (this entry, CRs, Appendix T T24, CLAUDE.md, v2_notes); 2 T24 implementation, tests first (T24.4); 3 B-v2 on the tuning cameras (oracle boxes; B-T24.2, B-T24.1, both); 3b C-pkg and C-v2 on the tuning cameras (detector path; runtime estimate, stop above 3 h); 4 person-position diagnostic; 5 report and STOP. Hard limits: nothing on the 110 reporting cameras or the test partition; pilot columns A, B, C, C′ and their stored artifacts unchanged; no new detection; no tracker change beyond the D-56 package; no stored record deleted, rewritten or reordered; no force-push; undefined points that change a count, a state or a statistic go to the next free CR.
+
+## D-55 (2026-11-23) — Select the v2 detector + tracker package on the tuning subset        status: DECIDED (23 Nov 2026)
+Source: Owner, 23 Nov 2026; Architect draft `v2_architect_package_part2_tracker_DRAFT.md` (T1 ByteTrack retuned, T2 BoT-SORT comparator; grid and selection rule as drafted), approved by the Owner (pasting it = approval of the steps).
+Decision (summary): on `m0-implementation`, tracking measures only, on the 116 tuning cameras. Step 1 S2 for the 20 probe cameras (pilot S2 configuration, licence rows per D-47 item 5); step 2 BoT-SORT adapter (ReID off, camera-motion compensation off, NumPy assignment) and `tracker_id` in the S3 run configuration (column C unchanged); step 3 runtime estimate (stop above 6 h); step 4 grid of 36 forklift configurations per tracker; step 5 selection by the fixed rule; step 6 fragmentation check; step 7 report and STOP. Hard limits: no S4, S5, S8 or EV metric; nothing on the 110 reporting cameras or the test partition; columns A, B, C, C′ unchanged; detector as D-45; no contract change. The winner is selected, not frozen. D-54 stays open.
+Carried out: see D-56 and the Progress log entry of 23 Nov 2026. CR-033 opened (readings; `tracker_id` for column C); AR-66 proposed.
+
+## D-56 (2026-11-23) — STOP after the D-55 tracker selection: result for the Owner        status: DECIDED (23 Nov 2026)
+Task: D-55 (tracker selection)   Blocking: freezing the v2 package in pre-registration v2; no other task (D-54 independent)
+Question: the selection result is in `research/m1b/v2_tracker_report.md` (tuning subset, synthetic SDG, selection evidence, not a reported result). Result only:
+- **Selected package:** `trc_7flfpx52d2siiljxkqwcorr7nz`, T1 ByteTrack. Forklift: track_high 0.05, new_track 0.05, track_low 0.05, fuse_score false, track_buffer 90, match 0.8; person: column C ByteTrack defaults.
+- **Against column C settings (116 cameras):** forklift IDF1 0.250 → 0.774; forklift coverage by tracked points 0.160 → 0.593; point precision 1.000 → 0.979; person IDF1 0.846 in both (same person tracker).
+- **T2 BoT-SORT winner** `trc_iwm5ndlac27qun2gouwrtoroun` (the same grid point): IDF1 0.775, inside the 0.01 band. The package was decided at the first tie-break, coverage: 19,981 against 19,980 matched forklift references of 33,677 (one reference frame). Under the secondary reading of CR-033 item 2 (tracked and predicted points) the same rule selects the BoT-SORT configuration instead.
+- **Guards:** all 72 configurations passed (precision ≥ 0.95; person IDF1 equal by construction). fuse_score false was decisive: every fuse_score true configuration has IDF1 ≤ 0.36.
+- **Fragmentation (tracking level):** package 112 of 116 forklift identities covered, 7 by two or more tracks (median 1, P90 1, max 2); column C 66 covered, 26 by two or more (median 1, P90 2, max 4). Longest bridged gap 15 frames (= g_max) in both.
+- **Readings to confirm (CR-033):** items 2–4 (tracked point = state `tracked`; fragments definition; inclusive band; `gmc_method` counted as a changed parameter, which did not decide anything here).
+Options: confirm the package for pre-registration v2; or change a CR-033 reading (item 2(b) would select the BoT-SORT configuration); or another instruction.
+Agent's recommendation: none; the Owner decides.
+Owner decision (D-56, 23 Nov 2026): Source: the Architect's draft part 1 (`v2_architect_package_part1_CR007_CR026_DRAFT.md`), as corrected after the Architect checked it against E-1.2.24 on 23 Nov 2026; `research/m1b/v2_diagnostics_report.md`; `research/m1b/v2_tracker_report.md`. Pasting it = Owner approval of the rulings and of the steps.
+- The package `trc_7flfpx52d2siiljxkqwcorr7nz` (T1 ByteTrack; forklift track_high, new_track and track_low 0.05, fuse_score false, track_buffer 90, match 0.8; person = column C ByteTrack defaults) is **confirmed for pre-registration v2. It is selected, not frozen.**
+- CR-033 items 1 to 4 are confirmed **as applied** (primary reading). A reading is never changed after the result is known. CR-033 is closed.
+- Reports state that the T1 and T2 winners are indistinguishable on the tuning cameras: IDF1 0.774 vs 0.775; coverage 19,981 vs 19,980 of 33,677 reference frames.
+- Standing caveat for every report using the package: it accepts forklift detections down to score 0.05. Point precision 0.979 was measured on synthetic SDG data only and is not known for real footage.
+- AR-66 is accepted as written (Architect: representation and engineering only).
+
+## D-57 (2026-11-23) — STOP after the D-54 diagnostics: T24 on the tuning cameras, person positions        status: DECIDED (24 Nov 2026)
+Task: D-54 STEPS 2–5   Blocking: freezing pre-registration v2 (T24 values, person rule, if any); any run on the reporting cameras; no other task
+Question: the results are in `research/m1b/d54_report.md` (diagnostic, tuning subset, not a reported result). Results only:
+- **T24 implemented opt-in (E-1.2.25).** All T24.4 checks are tests. With the parameters absent, stored S4 of M1a A, M1a B and pilot C is byte-identical on 96 tuning cameras, and the 12 M0 IDs are reproduced at e6072ef.
+- **B-v2 (oracle boxes, BL-6, 116 cameras), EV-M1 / EV-M2:**
+  - B-tune 0.793 / 0.505;
+  - B-T24.2 0.793 / 0.510;
+  - B-T24.1 0.926 / 0.568;
+  - B-both 0.926 / 0.571;
+  - A 1.000 / 0.944.
+  - Forklift error median 1.06 → 0.40 m, P95 1.48 → 1.09 m; share > 2 m 0.1 % → 0.9 %.
+  - The gate nulls 366 person frames (eye level) and no forklift frame.
+- **Detector path (116 cameras), EV-M1 / EV-M2 / CM-03 detected:**
+  - C-pkg 0.526 / 0.333 / 0.51;
+  - C-v2 0.578 / 0.329 / 0.51.
+  - Ceiling C-v2 0.781 / 0.368; eye level 0.394 / 0.277.
+  - On the 96 pilot cameras, column C gives 0.096 / 0.172 / 0.11.
+  - C-v2 unmatched events: 159 of 237 (149 with same-pair overlap); 69 references covered by ≥ 2 episodes; 15 of 237 episodes carry `continuation_of_nk`.
+  - The gate puts 110 forklift and 158 person frames at the resolution limit, all eye level.
+- **Persons (column B):**
+  - median error 0.19 m; along median −0.13 m; box half-depth median 0.38 m;
+  - 296 frames at r ≥ 20 m have median error 76 m.
+  - Unmatched B-tune events with no B-sim-P counterpart: 15 (reading 1) or 50 (reading 2). B alone is below d_pc more often than below d_p.
+  - The 8 references B-sim-P recovers: in 3, the B-sim-P clearance is below d_p and B's is not (1 of these is also below d_pc); 5 are on the same side of both thresholds.
+- **Readings to decide:**
+  - CR-034 (T24.2 on `lost` points): no effect on these data.
+  - CR-035 (STEP 4 (c) counterpart).
+  - AR-67 (representation of T24).
+Options: for the Owner and the Architect: freeze the T24 values as selected, change them, add a person rule, or another instruction.
+Agent's recommendation: none; the Owner decides.
+Owner decision (D-57, 24 Nov 2026): Source: `research/m1b/d54_report.md`, reviewed by the Architect (24 Nov 2026) and approved by the Owner. Pasting it = Owner approval of the rulings and of the steps.
+Rulings:
+1. **T24 values are kept as selected:** s_max 0.1 m/px; forklift prior `anchor = box_bottom_centre`, d 1.00 m, r_taper 2.0 m; SmartSpaces d × 0.923. They are frozen together with pre-registration v2, not now.
+2. **No person rule.** The person error has no systematic offset (median along-sight error −0.13 m, against a box half-depth of 0.38 m). The large person errors are at r ≥ 20 m, which T24.2 addresses.
+3. **CR-034: reading (a) is confirmed.** The gate applies where E-1.2.24 forms a camera floor point (`tracked`, `predicted`). For `lost` points, `floor_resolution_m_per_px` is null (`not_applicable`). CR-034 is closed.
+4. **CR-035:** a diagnostic-only question. Both readings stay reported side by side; none is chosen, and no reported value depends on it. CR-035 is closed.
+5. **AR-67 is accepted as written** (Architect: representation and engineering only, with regression evidence).
+6. **Next lever: split episodes.** In C-v2, 149 of 159 unmatched events overlap a reference of the same pair, and 69 references are covered by two or more episodes. This step diagnoses why episodes split, and sweeps the existing lifecycle parameter m_gap.
+   - **N4 matching is unchanged.** The way events are scored against references never changes to fit the output.
+   - **This is a value change, not a rule change.** m_gap already exists (`rule_configuration.lifecycle.m_gap_frames`, T9.7). Joining across POWs or across tracks would need new contract text: it is **not** authorised here.
+7. **Fine-tuning stays after 1 Dec** (T-24 remains blocked for this submission).
+8. All of this stays on the **116 tuning cameras**. Nothing runs on the 110 reporting cameras or on the test partition (D-37).
+Steps (summary): STEP 0 state check (clean, level with origin, mains power); STEP 1 records; STEP 2 split diagnosis on the stored D-54 outputs of C-v2 and B-both (mechanism (i) same POW, (ii) different POWs of the same tracks, (iii) different tracks of the same identities; gap; for (i) T = 0 / unknown share, last flag, clearance against d_p and d_pc, Q state) → `research/m1b/d57_split_diagnosis.json`; STEP 3 m_gap sweep {5, 15, 30, 60} frames, S5 onward on the stored D-54 S4 artifacts, for C-v2, B-both and A, with the pre-declared selection rule on C-v2 (EV-M1 ≥ EV-M1(5) − 0.02; highest EV-M2; tie within 0.005 → smaller m_gap; "selected under D-57, not frozen"; checked against item C7 before the v2 freeze); runtime estimate on 2 cameras, STOP above 2 h → `research/m1b/d57_mgap_sweep.json`; STEP 4 `research/m1b/d57_report.md`, full suite twice, next free D number, STOP.
+Hard limits: nothing on the 110 reporting cameras or the test partition; pilot columns A, B, C, C′ and the stored D-54 artifacts unchanged; no new detection, no tracker change, no change to N4, the label rules or any contract text; no stored record deleted, rewritten or reordered; anything undefined that changes a count, a state or a statistic → next free CR, skip the item, continue.
+
+## D-58 (2026-11-24) — STOP after the D-57 diagnostics: why episodes split, and the m_gap sweep        status: DECIDED (24 Nov 2026)
+Task: D-57 STEPS 2–4   Blocking: freezing m_gap for pre-registration v2; any rule that joins episodes across POWs or tracks; any run on the reporting cameras; no other task
+Question: the results are in `research/m1b/d57_report.md` (diagnostic, tuning subset, not a reported result). Results only:
+- **Why episodes split (stored D-54 outputs; a split = two consecutive episodes covering the same reference):**
+  - C-v2: 115 splits. (i) same POW 43; (ii) other POW, same tracks 30; (iii) other tracks 42. **(ii) + (iii) = 72 of 115 (63 %): most splits on the detector path are not lifecycle splits, and m_gap cannot fix them.** Joining them would need a contract rule (not drafted).
+  - B-both: 87 splits. (i) 81; (ii) 6; (iii) 0.
+  - (i) gaps, C-v2: median 10 frames (0.33 s), P75 15, P90 26.8, max 41. B-both: median 14, P75 27, P90 41, max 63 (30 fps).
+  - In (i) gaps, T is 0 on 97 % (C-v2) and 93 % (B-both) of frames: the clearance is at or above d_p, not unknown. Before the gap, P (mostly with X) is true at a clearance between d_pc and d_p.
+- **m_gap sweep, EV-M1 / EV-M2 at 5, 15, 30, 60:**
+  - C-v2: 0.578 / 0.329, 0.607 / 0.410, 0.630 / 0.459, 0.622 / 0.462.
+  - B-both: 0.926 / 0.571, 0.889 / 0.702, 0.867 / 0.848, 0.859 / 0.943.
+  - A: 1.000 / 0.944, 0.933 / 0.947, 0.933 / 0.947, 0.874 / 0.944.
+  - The pre-declared rule selects **m_gap = 30 frames (about 1.0 s): selected under D-57, not frozen**, to be checked against item C7.
+- **The oracle check is not clean.** At 30, EV-M1 falls on B-both (0.926 → 0.867) and on A (1.000 → 0.933), while EV-M2 rises.
+  - The references are built once at m_gap 5 and stay fixed (T21.1, T21.4). A joined episode can span two references and match only one.
+  - On A, all 9 lost references share an episode with another reference.
+- **Checks:** at m_gap 5 the rebuilt S5 equals the stored S5 payload on 116 of 116 cameras for each configuration, and the EV values equal D-54.
+- **AR-68** proposed (representation and engineering).
+Options: for the Owner and the Architect: carry m_gap 30 to the C7 check; or keep m_gap 5; or address the reference lifecycle (T21.4) or a cross-POW / cross-track join rule in contract text; or another instruction.
+Agent's recommendation: none; the Owner decides.
+Owner decision (D-58, 24 Nov 2026): rulings on the D-57 diagnostics. m_gap becomes part of the event definition, stated in seconds. A rule for joining split events across POW breaks and track fragments is adopted as contract E-1.2.26 (T25), implemented opt-in and checked on the tuning cameras. Source: `research/m1b/d57_report.md`, reviewed by the Architect on 24 Nov 2026 and approved by the Owner. Pasting it = Owner approval of the rulings and of the steps.
+Rulings:
+1. **(a) m_gap defines an event; it is not a tuning knob.** It is stated in seconds (`m_gap_s`, T25.3) and applies to the system and the references alike. Its v2 value comes from the literature (item C7) or a stated design choice, never from an event score. The D-57 sweep value (30 frames) is **not** a v2 candidate; the D-57 sweep is kept as a sensitivity study only. At the v2 freeze, references are rebuilt once with the frozen `m_gap_s` (T21.4 then applies to the new reference set).
+2. **(b) Splits are tackled now** with T25: T25.1 joins track fragments of one physical object (a tracking-level rule, selected by tracking measures, like D-55); T25.2 joins episodes of the same pair across a POW break. Justification, from the reference definition and not from a score: references are built from complete simulator truth on every eligible frame, whatever the visibility (T21.1), so a reference interaction does not break when the camera loses an object. A system split caused only by lost observation or a new track ID is a measurement artefact; a split where the pair was observed apart remains a real split.
+3. **N4 matching, the label rules and EV definitions are unchanged.** Joining happens before matching, never inside it.
+4. **(c)** After this task: v2 freeze with the literature values, then one run on the reporting cameras, then the demo build.
+Six-question check (master instruction §10): 1 objective unchanged; 2 **yes**, the event count unit changes (one physical interaction observed in pieces is counted once); 3 no leakage (tuning cameras only; values chosen by tracking measures or from the event definition); 4 joined events are reported as joined, with their unobserved time; 5 within E1 instrument quality, E2 not affected; 6 scientific, hence this Owner decision.
+Contract text: T25 appended verbatim to Appendix T (contract E-1.2.26).
+Steps (summary): STEP 0 state check, incl. which S5 row N4 matches in single-camera runs (candidate_event: continue; episode: CR and STOP before STEP 3); STEP 1 records; STEP 2 T25.4 tests then code, full suite twice, M0 determinism and T25.4 regression; STEP 3 stitching grid on the 116 tuning cameras (T_s {1, 2, 3, 5} s × r_g {0.5, 1, 2} m, v_max person 2.5 / forklift 4.0 m/s, k_img 1.0, plus off; guard point precision per class ≥ 0.95; objective forklift + person IDF1; within 0.01 of best, then fewer forklift fragments per identity, then smaller T_s, then smaller r_g; selected, not frozen) → `research/m1b/d58_stitch_grid.json`; STEP 4 event check (C-v2, C-v2+T25, B-both+T25, A+T25; (α) m_gap 5 frames with the stored base references, (β) m_gap_s 1.0 with a diagnostic reference set rebuilt with m_gap_s 1.0, "diagnostic, not the v2 reference"; 1.0 s is a placeholder, not a v2 candidate; estimate on 2 cameras, STOP above 3 h) → `research/m1b/d58_events_tune.json`; STEP 5 `research/m1b/d58_report.md`, full suite twice, next free D number, STOP.
+Hard limits: nothing on the 110 reporting cameras or the test partition (D-37); pilot columns and stored D-54/D-57 artifacts unchanged and never overwritten; no new detection; no change to N4, the label rules, the EV definitions or the stored base references (the β reference set is a separate diagnostic set); no stored record deleted, rewritten or reordered; no force-push; anything undefined that changes a count, a state or a statistic → next free CR, skip the item, continue.
+
+## D-59 (2026-11-24) — Owner instruction: raise the download cap to 60 GB and add non-duplicate data        status: DECIDED (24 Nov 2026)
+Owner instruction (24 Nov 2026, in session): "raise the cap up 60GB and download whatever unique data set you can get … update the plan for testing and maybe tuning with that extra data set … give me [a] report so that i could show it to the architect".
+Applied as: WORKPLAN §0 row D-59 (60 GB in total, synthetic `MTMC_Tracking_2026` scenes with ground truth, no re-render, no depth maps, pinned revision `d38193b`); selection, screen and draw in `research/datasets/qualification.md` Part 5, written before download; CR-036 opened for how the new scenes join the frozen split. The testing and tuning plan is a proposal for the Architect (D-60), not applied.
+
+## D-60 (2026-11-24) — STOP after the D-59 download: how the new SmartSpaces scenes are used        status: DECIDED (25 Nov 2026)
+Task: T-26d   Blocking: T-26r, T-26s, T-26e (anything on the D-59 scenes beyond the checks already done); not D-58, not the v2 work
+Question: the results and the proposal are in `research/datasets/part5/d59_report.md` (implemented: downloaded, hash-checked, screened; no system output). Results only:
+- 11 scenes, 118 cameras, 300 s each (022: 309 s), SHA-256 equal for every file. Tier 1: 010, 011, 016, 017, 018, 019, 022 (45 cameras, 6 layouts not held before). Tier 2: 002, 004, 006, 020 (73 cameras, the layout of `Warehouse_000`).
+- Screen rejected 008, 009, 012, 013, 014, 015 (no forklift). Held 51.45 GB of 60 GB.
+Points to decide:
+1. CR-036 main question: separate frozen addendum, test-only, tuning-only, or re-freeze.
+2. CR-036 items 1–2: `layout_id` (scene asset or map identity) and `generation_batch` (val folder).
+3. Roles of tier 1 and tier 2 (the agent's proposal: tier 1 held-out-layout test only; tier 2 option T2-b, a seeded 2 / 2 tuning / test draw).
+4. Compute for the detector path (about 100 h in full; options in report §6).
+5. Whether to qualify a further source within the 8.05 GB of headroom (report §7).
+Agent's recommendation: report §6 (a proposal; the Architect and the Owner decide).
+Owner decision (D-60, 25 Nov 2026): roles of the D-59 scenes (CR-036), their registration and split addendum, and a Colab GPU detection job for the held-out-layout scenes. Source: `research/datasets/part5/d59_report.md`, reviewed by the Architect on 25 Nov 2026 and approved by the Owner. Pasting it = Owner approval of the rulings and of the steps below. Recorded verbatim:
+
+**When:** after the D-58 task has reached its STOP. One agent at a time on the laptop. Run on mains power.
+**Where:** main folder, branch m0-implementation.
+
+Rulings:
+1. **Tier 1 is a held-out-layout test, and nothing else.** Tier 1 = scenes 010, 011, 016, 017, 018, 019 and 022 (45 cameras, 6 layouts never held before).
+   - It is never used for tuning, threshold choice, diagnostics or demo material.
+   - It is evaluated **once**, with the frozen v2 package, after the v2 reporting run.
+   - It is reported per scene and per layout, descriptively, beside the X0b test result.
+   - The claim it permits: "held-out synthetic warehouse layouts". Real-world generalisation is not claimed.
+2. **Tier 2 is reserve.** Tier 2 = scenes 002, 004, 006 and 020 (73 cameras, `Warehouse_000` layout).
+   - These scenes are registered, but assigned to no partition and used for nothing until a later Owner decision (planned: v3 tuning after 1 Dec).
+   - Options T2-a, T2-b and T2-c stay open.
+3. **CR-036 is resolved as a split addendum.** A new split version, `X0b-A1`, records the D-59 scenes **without changing any X0b assignment**: tier 1 → partition `test_layout_holdout`; tier 2 → `reserve`. It is frozen, like X0b (hash, freeze time), before any system output exists on these scenes (R-4: metadata only). Warehouse_001 still joins X0b later as planned (AR-57 note); it is not part of this task.
+4. **CR-036 items 1 and 2:** `layout_id` = the SHA-256 of the scene's `map.png` (Git-LFS hash, as in Part 5). `generation_batch` = the dataset's `val` folder name and revision, `MTMC_Tracking_2026@d38193b`. Both are metadata, recorded in S0. They are leakage-group keys: every camera of a layout is in the same group.
+5. **Colab GPU detection is approved** for the tier-1 videos only (S2 detection; nothing downstream of S2 runs on Colab).
+   - **Cloud upload approved:** the Owner uploads the 45 tier-1 videos to the Owner's own Google Drive (synthetic, CC BY 4.0; no real footage, no worker data). This is the one exception to WORKPLAN §0 "never pre-approved: cloud upload", and it covers these files only.
+   - The detector is the frozen D-45 detector: YOLO-World v2-s, the same weights, prompts and thresholds (person 0.20, forklift 0.05).
+   - **Before** any tier-1 detection is used, an equivalence check (STEP 4) must pass.
+   - Detection on tier 1 may run before the v2 freeze, because it produces no evaluation. **Before the single post-freeze evaluation, no one looks at tier-1 outputs beyond the integrity checks below**: no metrics, no images with boxes, no per-camera counts beyond the totals needed for integrity.
+6. **Compute for tier 2:** not now.
+
+Six-question check: (1) the objective is unchanged; (2) no measurement definition changes; (3) strengthens independence: a new held-out layout, assigned before any output exists; (4) adds one permitted claim, "held-out synthetic layout", with its limit stated; (5) adds a GPU job, but it saves CPU time; E2 is not affected; (6) scientific (partition roles), so this is an Owner decision.
+
+Steps:
+- **STEP 0: state check.** D-58 is at its STOP. The tree is clean and level with origin. Mains power is connected.
+- **STEP 1: records.** Mark D-60 DECIDED with this text. Resolve CR-036 per rulings 3–4. Add to WORKPLAN §0: "D-60: cloud upload of the 45 tier-1 D-59 videos to the Owner's Google Drive; Colab GPU for S2 on those videos only." Commit and push.
+- **STEP 2: registration (S0) of all 11 D-59 scenes.** Metadata only: `synthetic_rendered`, with `layout_id` and `generation_batch` per ruling 4, the calibration, and coverage. Same S0 procedure as the earlier SmartSpaces scenes. No decoding of frames beyond what S0/S1 already require. Commit and push.
+- **STEP 3: split addendum `X0b-A1`.** Leakage groups use `layout_id` (one group per layout). Tier 1 → `test_layout_holdout`; tier 2 → `reserve`. X0b assignments stay unchanged (a test checks this). Freeze with the event time stored as in X0b (`frozen_utc`, outside the hashes, AR-7). The X0c audit passes. Commit and push.
+- **STEP 4: Colab detection package and equivalence check.** (a) `research/colab/s2_detect.ipynb` and a small installable runner: installs pinned versions (the same Ultralytics version as `.venv-det`, 8.4.215; torch and CUDA as Colab provides, recorded); checks the SHA-256 of the model weights and of every input video against a manifest; decodes frames with the same PyAV path and frame eligibility as S1, using the same prompts and thresholds; writes per-camera raw detection files in the same format as `out/m1b/pilot/s2raw/`, plus a manifest with SHA-256 per file, device name, versions, wall time and frame counts; is resumable per camera (skips cameras already finished in Drive). (b) `research/colab/tier1_manifest.json`: the 45 video files with paths, sizes, SHA-256, and the total size the Owner must upload. (c) Equivalence check, before tier 1: the Owner runs the notebook on 2 tuning cameras that already have CPU S2 (one ceiling and one eye-level camera, the lowest camera ID in each; their videos are uploaded too; they are synthetic tuning data). The agent compares the Colab output with the stored CPU S2. Pass criteria: every CPU detection with score ≥ threshold + 0.02 has a Colab detection of the same class with IoU ≥ 0.95; the score difference of matched pairs has P99 ≤ 0.02; detection counts per class differ by ≤ 2 %. Report the result. If it fails: STOP and report. Do not loosen the criteria. (d) `research/colab/HOWTO.md` for the Owner, in plain steps (upload; open the notebook from GitHub in Colab, GPU runtime, mount Drive; run the 2-camera check and send the output folder back; run tier 1 and re-run after any disconnect; download the output folder to the stated path). Commit and push. Then STOP for the Owner to run the 2-camera check. Open the next free D number with the HOWTO path and the upload size.
+- **STEP 5: after the Owner returns the outputs (next session, on the Owner's word).** Verify every file against the Colab manifest, and every input hash. If the equivalence check passed and the tier-1 run is complete: build S2 artifacts for the 45 tier-1 cameras. The execution record carries the device, the versions and the Colab manifest hash. The S2 configuration is the D-45 one; if the device must enter the configuration ID, record it under an AR and say so. Integrity checks only: every eligible frame has a detection record (possibly empty), there is no missing camera, and there are no duplicate frames. Report totals only. Commit and push. Open the next free D number. STOP.
+
+Hard limits: tier-1 data: no tuning, no metric, no diagnostic, no image or clip with system output, and no demo use before the single post-freeze evaluation. Tier-2 data: registration and split assignment only. Nothing on the 110 reporting cameras or the X0b test partition (D-37). No change to the frozen detector, the tracker package or any contract value. Never delete, rewrite or reorder a stored record. No force-push. If something is undefined that changes a count, a state, a partition or a statistic: open the next free CR, skip that item, continue.
+
+
+## D-61 (2026-11-25) — STOP after the D-58 T25 check: stitching selection and event-level results        status: DECIDED (26 Nov 2026)
+Task: T-27 (D-58 STEPS 2–5)   Blocking: the v2 freeze (T25 values; m_gap_s from item C7); any run on the reporting cameras; the demo build; no other task (independent of D-60)
+Question: the results are in `research/m1b/d58_report.md` (diagnostic, tuning subset, not a reported result). Results only:
+- **T25 implemented opt-in (E-1.2.26).** Every T25.4 check is a test. With the parameters absent, the stored D-54 S4 / S5 and D-57 m_gap 5 S5 of C-v2, B-both and A are byte-identical on 116 of 116 tuning cameras, and the 12 M0 IDs are reproduced (W-02, AR-69 item 11).
+- **Stitching (T25.1), tracking measures only:** the pre-declared rule selects **T_s 5 s, r_g 0.5 m (selected, not frozen)**. That is the largest T_s of the grid.
+  - Person IDF1 0.846 → 0.919; forklift 0.774 → 0.780.
+  - Fragments per identity: person 1.72 → 1.17; forklift 1.06 → 1.02.
+  - Point precision unchanged (0.979 / 0.995). 77 links: 71 person, 6 forklift.
+- **Event check, EV-M1 / EV-M2 (G1, N4 unchanged):**
+  - α (m_gap 5 frames): C-v2 0.578 / 0.329; C-v2+T25 0.600 / 0.411; B-both+T25 0.926 / 0.571; A+T25 1.000 / 0.944.
+  - Under α, T25.2 joins nothing on any path. The join limit (5 frames) is below the shortest POW-break gap (g_max + 1 = 16 frames). The α gain comes from stitching alone.
+  - β (m_gap_s 1.0 s for the system and a diagnostic reference set rebuilt with 1.0 s): C-v2 0.653 / 0.438; C-v2+T25 0.677 / 0.525; B-both 0.935 / 0.841; B-both+T25 0.935 / 0.847; A 1.000 / 0.932; A+T25 1.000 / 0.961.
+  - Joined events under β: C-v2+T25 21 (15.6 s unobserved); B-both+T25 1; A+T25 4.
+  - The oracle check is clean under β: A keeps EV-M1 1.000; B-both 0.935, against 0.926 under α.
+- **Splits remaining** (D-57 mechanisms (i) / (ii) / (iii), on events): C-v2 under α 43 / 30 / 42; C-v2+T25 under α 11 / 53 / 16; under β 0 / 36 / 16. A+T25 under β 0 / 5 / 0.
+- **Open for review:** CR-037 (contact state, IE and A5.2 pair of a joined event; primary readings applied). The two pair readings agree on every event here. AR-69 proposed (representation of T25).
+Agent's recommendation: none; the Owner decides.
+Owner decision (D-61, 26 Nov 2026): pre-registration v2 values, T25 selection, freeze. Source: the value-by-value review between the Owner and the Architect, 25–26 Nov 2026, of the decision register `PwP_Consolidated_Decisions_For_Claude_2026-11-24.md` (items C1–C13, D3, F1–F3) and the literature-review questions (`architecture/decisions_for_literature_review_2026-11-21.md` §C). The repository state was checked at `m0-implementation` 8d254b6. Pasting it = Owner approval of the rulings and the steps.
+- **§1 Rulings** (1.1 two kinds of numbers; 1.2 the 1.5 s anchor; 1.3 v2 base values; 1.4 sensitivity grids; 1.5 engineering selections; 1.6 criteria and headline; 1.7 references and reporting order; 1.8 six-question check) are recorded **verbatim** in `docs/preregistration/v2_notes.md`, section "Owner decision D-61". In short: definition numbers are never chosen by an event score; instrument numbers only by tracking measures on the 116 tuning cameras. Changed from v1: pet_max 1.5 s, d_p 3.0 m, m_gap_s 1.5 s, w_post 1.5 s, e_dec 1.0 m/s², k_c 1.5 m/s², g_max 45 frames (1.5 s), clearance band edge 3 m added; iou_m 0.5 and 0.7 reported beside 0.3.
+
+§2–§4, verbatim (headings demoted one level to sit inside this entry):
+
+#### 2. Steps for the agent
+
+**Hard limits for the whole task:**
+- No S2 or later system stage on the 110 reporting cameras or the test partition. The only exceptions are reference building from truth (STEP 5) and the X0c audit (STEP 6).
+- No change to N4, the label rules, the EV definitions or any v1 record.
+- No stored artifact deleted, rewritten or reordered.
+- No force-push.
+- Anything undefined that changes a count, a state or a statistic: open the next free CR, skip the item and continue.
+
+**STEP 0 — state check.**
+- Report the HEAD commit and whether D-58 STEP 2 (T25 tests and code) is done.
+- Confirm all held data is 30 fps (δ_nom = 1/30 s), so that m_gap_s 1.5 → 45 frames and g_max 45 frames ↔ 1.5 s.
+- Report whether `speed_sigma_mps`, `σ_c` and `minclr_sigma_m` are ever non-null on the detector path. These decide whether k_σ and the borderline flags can fire.
+- Report which labels and states route an episode to manager review in T23, and confirm that an O episode is routed only in the OI-1 case.
+- Report only; change nothing.
+
+**STEP 1 — records.**
+- Add D-61 to `DECISIONS_NEEDED.md` as DECIDED.
+- Append §1 of this prompt to `docs/preregistration/v2_notes.md`, verbatim.
+
+**STEP 2 — D-58 STEP 2** (T25.4 tests, then code; full suite twice; M0 determinism; T25.4 regression), as written in D-58, if not already done.
+
+**STEP 3 — D-58 STEP 3**, the stitching grid on the 116 tuning cameras, exactly as written in D-58:
+- T_s {1, 2, 3, 5} s × r_g {0.5, 1, 2} m;
+- v_max person 2.5 m/s, forklift 4.0 m/s; k_img 1.0; plus off;
+- guard: point precision per class ≥ 0.95;
+- objective: forklift + person IDF1;
+- tie rule: within 0.01 of best, then fewer forklift fragments per identity, then smaller T_s, then smaller r_g.
+- Output: `research/m1b/d58_stitch_grid.json`.
+
+**STEP 4 — replaces D-58 STEP 4.**
+- The (α)/(β) design and the 1.0 s placeholder are dropped.
+- Run one diagnostic event check on the 116 tuning cameras only, for C-v2+T25 and A+T25, at the v2 base values (§1.3) with the STEP 3 stitching selection.
+- Score it against a tuning-camera reference set built with the v2 base values. That reference set is labelled diagnostic and stored separately from the STEP 5 references.
+- Report EV-M1, EV-M2, n_members, unobserved_gap_s, and the IE share caused by the new g_max.
+- This check selects nothing. First estimate the runtime on 2 cameras; STOP if the estimate is above 3 h.
+- Output: `research/m1b/d61_events_tune.json`.
+
+**STEP 5 — freeze.**
+- Write `docs/preregistration_v2_FROZEN.md`: v1's structure, with §4 replaced by §1.3–1.5 of this prompt (values, grids and the basis text).
+- Build the v2 freeze record: contract version, analysis commit, `requirements.lock` SHA-256, all configuration IDs (detector, tracker package with T25.1, substrate, rules, evaluation), criteria records, `frozen_utc`. Build it twice; the two must be identical.
+- Build the v2 reference sets for tuning, reporting and test from simulator truth (T21.1), and record their IDs and hashes in the freeze record.
+- Copy the §1.6 and §1.7 text into the pre-registration.
+
+**STEP 6 — test readiness. Prepare only; run no test.**
+- Run the X0c leakage audit (R-2).
+- Prepare the reference-window lock (`locked_utc`, `lock_sha256`) for the Architect's review.
+- Record a pass/fail table for each item:
+  - X0c complete;
+  - windows lockable;
+  - freeze record reproducible;
+  - test run IDs and hashes match X0b v1 (48 runs, 471 cameras);
+  - detector and tracker weights hashed;
+  - SDG licence row present for every component used;
+  - Colab runtime estimate for S2 on 471 cameras.
+- Then run the full suite twice and STOP with the next free D number for the Owner.
+
+**Wording in every output:** "candidate", "experimental", "synthetic-data evaluation"; tuning results are "diagnostic, not reported results"; never "validated".
+
+---
+
+#### 3. Register traceability (A1–I4 → this decision)
+
+| Register | Where handled |
+|---|---|
+| A1–A5, B1–B12 | Not affected. RQ1-only; MSHA excluded; E2 measurement-only |
+| C1–C13 | §1.3–1.6 (values revised from the register's "retain" where the review found a reason) |
+| D1, D2 | §1.3 T24 row |
+| D3 | §1.5 (ByteTrack; OC-SORT not compared) |
+| D4 | STEP 3–4 (stitching chosen by tracking measures; N4 unchanged) |
+| D5–D8 | Unchanged deferrals |
+| E1–E6 | Not in v2; fine-tuning after 1 Dec. **E2 data roles remain UNDECIDED** (Owner withdrawal stands); the partner memo is a separate document |
+| F1–F3 | §1.6–1.7 |
+| G1–G3, H1–H4 | Deferred; not test blockers |
+| I1–I4 | Wording rules above. The report names which camera set each pilot number uses (0.11 / 0.22 = all pilot cameras, 282 references; 0.10 / 0.17 = 96 tuning cameras) |
+
+#### 4. Limitations to carry into the paper (from this review)
+
+1. The 1.5 s anchor and the walking-pace braking figure come from road traffic and vehicle inspection rules. They are not validated for warehouses.
+2. SDG forklifts move at ≤ about 0.75 m/s. e_dec and the forklift side of the contact cue cannot fire, and R4 adds little beyond R3.
+3. Speed error (about 0.5 m/s, P5–P95) is larger than v_min, so the H/O split is unreliable on camera footage.
+4. Position error is about the size of d_nm, so NM-by-distance on camera footage is noisy.
+5. k_σ and the borderline flags are inert while σ is not estimated (to be confirmed in STEP 0).
+6. e_turn also fires on routine corner turns.
+7. GV-04 is circular. The footprints may exclude forks; carried loads are excluded.
+8. OC-SORT was not compared. Tracker precision is known on SDG only.
+9. No NM, UD or CT references exist on synthetic data, so those labels are demo-workflow output, not measured accuracy.
+10. NM, UD and CT labels can only be checked by managers, and that check has not been validated (G1–G3 deferred).
+
+## D-62 (2026-11-25) — STOP after D-60 STEP 4: the Owner runs the Colab equivalence check        status: DECIDED (26 Nov 2026): equivalence PASS; tier-1 run skipped (D-63 ruling 5)
+Task: T-26c (D-60 STEPS 0–4)   Blocking: T-26g (STEP 5) and every use of tier-1 detections; nothing else (independent of D-61)
+Question: the Colab package is ready. Please run it as described in **`research/colab/HOWTO.md`**.
+- **Upload size:** **5.94 GB** in total.
+  - Equivalence check: 2 tuning videos, 34,708,143 bytes (0.03 GB), list in `research/colab/equivalence_manifest.json`.
+  - Tier 1: 45 videos, 5,908,702,565 bytes (5.91 GB), list in `research/colab/tier1_manifest.json`.
+  - The notebook also downloads the two weight files (0.38 GB) once into Drive.
+- **Order:**
+  1. Run the 2-camera equivalence check first, and send back `out/colab/equivalence/`.
+  2. The agent compares it with the stored CPU S2 against C1–C3 (D-60 STEP 4 (c), not loosened) and reports pass or fail.
+  3. Only after a pass, run tier 1 and send back `out/colab/tier1/`.
+- **Done so far:**
+  - S0/S1 of the 11 D-59 scenes: 118 recordings, all calibrated, every frame eligible.
+  - X0b-A1 frozen: art_xu3yvoyvpsukx257kmo5p37zxs, test_layout_holdout 45 recordings / 6 groups, reserve 73 / 1; X0b unchanged.
+  - X0c: 0 violations.
+- **For review:** AR-70 (D-60 representation). In particular:
+  - item 3: the per-layout grouping, stricter than T14.1;
+  - item 5: an R-2 gate for `test_layout_holdout` is needed before T-26e;
+  - item 6: the equivalence readings.
+- **One order deviation:** STEP 3 was frozen before the S1 decode of STEP 2 finished. The freeze reads S0 only.
+Agent's recommendation: none; the Owner runs the check.
+Owner decision (26 Nov 2026): the Owner ran the 2-camera equivalence job on Colab and placed `out/colab/equivalence/` on the laptop. The tier-1 run (order 3) is skipped before 1 Dec 2026 (D-63 ruling 5, CR-039 DEFERRED).
+**Result (D-63 STEP 4): PASS** on every reading of C1–C3 (D-60 STEP 4 (c), AR-70 item 6, not loosened); `research/colab/equivalence_result.json`.
+- Integrity: the job-manifest SHA-256 equals the one the Colab manifest records. Both output files equal their manifest and `.done.json` SHA-256, and both input-video SHA-256 equal the job manifest. Tesla T4, CUDA 13.0, torch 2.14.1+cu130, ultralytics 8.4.215, av 19.0.2, runner commit 713448e.
+- Frames: the CPU and Colab files list the same 300 eligible frames on each camera.
+- C1: every CPU box with score ≥ threshold + 0.02 has a one-to-one Colab partner of the same class with IoU ≥ 0.95. There are 0 unmatched boxes, per camera and class.
+- C2: the largest P99 of |Δscore| over the matched pairs is 1.43 × 10⁻⁵ (forklift, both cameras, ≥ threshold + 0.02); for person it is 3.0 × 10⁻⁶. The limit is 0.02.
+- C3: counts ≥ threshold are equal on every camera and class. Person: 243 / 243 (ceiling) and 302 / 302 (eye level). Forklift: 225 / 225 and 92 / 92. Both cameras together: 545 / 545 and 317 / 317.
+- Timing: 27.9 s for 600 frames, so 0.047 s per frame including decoding.
+
+
+
+## D-63 (2026-11-26) — STOP after D-61 STEPS 4–6: pre-registration v2 frozen; test readiness prepared        status: DECIDED (26 Nov 2026)
+Task: T-28e, T-28f, T-28t (D-61 STEPS 4–6)   Blocking: the reporting-camera run (D-61 §1.7 order 1), the X0b test run (order 2, before 1 Dec 2026), the window lock; nothing else (independent of D-62)
+Question: pre-registration v2 is frozen (`docs/preregistration_v2_FROZEN.md`, `docs/preregistration/freeze_record_v2.json`, frozen_utc 2026-11-26T14:29:25Z, analysis commit 226ea7b). Results only. Status: candidate, experimental, synthetic-data evaluation; tuning results are diagnostic, not reported results.
+- **STEP 0 findings (details in the Progress log, 26 Nov):**
+  1. Not all held data is 30 fps. The Mendeley clips run at about 25 fps. Every v2 recording is 30 fps, but g_max in frames is ambiguous off 30 fps: **CR-038**.
+  2. `speed_sigma_mps` is non-null on the detector path, so `speed_near_v_min` fires (313 of 450 C-v2 episodes). σ_c and minclr σ are null, so `clearance_within_k_sigma` never fires. Limitation 5 is corrected in the pre-registration.
+  3. Under `review_route`, an O episode is routed in the OI-1 case **and whenever it carries IE**. In T23, O episodes never reach a manager.
+- **STEP 4 (116 tuning cameras; diagnostic v2 references; selects nothing):**
+  - C-v2+T25: EV-M1 / EV-M2 **0.733 / 0.620** (ceiling 1.000 / 0.771, eye level 0.500 / 0.463).
+  - A+T25: **1.000 / 0.975**.
+  - **No event was joined** (n_members 1 everywhere, unobserved_gap_s 0). With g_max 45 a POW break needs a gap of at least 46 frames (1.53 s), which exceeds m_gap_s 1.5 s, so **T25.2 can never join under v2**. Same-unit splits across POWs remain: 12 on the detector path, 3 on A.
+  - IE share caused by g_max 45: detector path +0.065 (0.788 against 0.723 at g_max 15); A +0.000.
+- **STEP 5:**
+  - v2 references from simulator truth: tuning 116, reporting 110, test 471 cameras (473 references). Built twice, identical on 697 of 697.
+  - The freeze record was built twice and is byte-identical.
+  - **SmartSpaces references are not built (CR-039).** The T21 amendment promised for v2 (D-40 item 3) does not exist, so the tier-1 evaluation is blocked.
+- **STEP 6 readiness** (`docs/preregistration/test_readiness_v2.json`):
+  - pass: X0c (art_2wiixxn5…, 0 violations); windows lockable; freeze record reproducible; test run IDs and hashes equal X0b v1 (48 runs, 471 cameras); weights hashed; licence rows present;
+  - **open:** Colab estimate for S2 on 471 cameras. CPU ≈ 15.2 h; GPU time unknown until D-62 returns.
+- **For decision or review:**
+  1. The definition of `lock_sha256`, proposed in AR-71 item 11 (`window_lock_proposal_v2.json`). Then the lock time.
+  2. Whether T25.2 being structurally inert under v2 is intended (both values are the Owner's; the agent changed nothing).
+  3. The T25.1 values were selected at g_max 15 (D-58 STEP 3 as written).
+  4. CR-038, CR-039, AR-71.
+  5. Go-ahead for the reporting-camera run. It needs S2 on the 110 reporting cameras: about 3.6 h CPU (33,000 frames × 0.388 s), or Colab after D-62.
+Agent's recommendation: none; the Owner and the Architect decide.
+Owner decision (D-63, 26 Nov 2026): rulings on the v2 freeze stop; rationale addendum; window lock; reporting run; test detections. Source: the Owner and Architect review of the D-63 stop (commit 309408d), 26 Nov 2026, and the literature report `reports/v2_parameter_rationale_2026-11-26.md` (project document). Pasting it = Owner approval of the rulings and the steps. Nothing in this decision changes a frozen number; `docs/preregistration_v2_FROZEN.md` and `freeze_record_v2.json` stay byte-identical. §1 verbatim (headings demoted to sit inside this entry); the §3 addendum text is in `docs/preregistration/v2_rationale_addendum_D63.md`:
+
+#### 1. Rulings
+
+1. **Window lock: AR-71 item 11 is accepted as the definition of `lock_sha256`.** For each window of V0 `m1a-sdg-test`, the hash is the SHA-256 of the JCS form of:
+   - the window's natural key and bounds;
+   - the reference-set label;
+   - the camera's v2 reference S5 (ID and payload hash);
+   - the reference entries overlapping [t_start, t_guard_end).
+
+   The lock is applied in STEP 3, before any S3 or later stage on test.
+
+2. **T25.2 is inert by design under v2.**
+   - With g_max = m_gap_s = 1.5 s, a POW break needs a gap above 1.5 s, while a join needs one ≤ 1.5 s, so no join can occur.
+   - A track that changes ID after a gap is handled by T25.1 stitching, after which the gap is bridged. Every gap ≤ 1.5 s is bridged; every longer gap separates two encounters by definition (D-61 §1.3).
+   - Values are unchanged. The code stays; `join_across_pow` stays true in the configuration. Record T25.2 as "inert under v2" in the limitations and the methods text.
+
+3. **The T25.1 stitching selection stands.** It was selected by IDF1 on S3 points (`d58_stitch_grid.json`: "IDF1 at iou_cm 0.5 over every S3 point"). g_max acts only after tracking, so the selection does not depend on it.
+   - Limitation to state: the selected T_s = 5 s is the top of the grid, so longer gaps were not tried.
+
+4. **CR-038: reading (b).** g_max means 1.5 s and is converted per recording as ⌊1.5 / δ_nom + 1e-9⌋, as m_gap_s is.
+   - At 30 fps this equals 45 frames. Every v2 recording is 30 fps, so no v2 configuration ID, artifact or result changes.
+   - The seconds-valued representation is implemented only before the first S4 on a recording that is not 30 fps, under its own CR. **Do not change any v2 configuration now.**
+   - CR-038 status: DECIDED (reading b; implementation deferred).
+
+5. **CR-039: tier 1 is deferred past 1 Dec 2026.**
+   - The T21 jointly-visible amendment for SmartSpaces is not written for this submission.
+   - SmartSpaces event-level results are explicitly excluded from the submission, with the reason stated (register D6).
+   - The tier-1 Colab run (D-62 order 3) is not needed before 1 Dec; skip it.
+   - CR-039 status: DEFERRED.
+   - The D-60 tier-1 manifest, X0b-A1 and the reserve stay frozen and untouched.
+
+6. **AR-71 items 1–10 are accepted.** Item 11 is accepted under ruling 1.
+
+7. **Reporting cameras: go-ahead.** Run once, on the frozen v2 configuration (D-61 §1.7, order 1), after the D-62 equivalence check passes.
+
+8. **Test detections may run early.** S2 (detection only) on the 471 test cameras may run on Colab in the same session as the reporting S2.
+   - The test S2 output is hashed on arrival and otherwise left untouched: not opened, counted, plotted or summarised.
+   - No S3 or later stage runs on test before:
+     - the reporting run has finished (STEP 5);
+     - the window lock is applied (STEP 3).
+   - This reorders compute only; the order in which results are produced and seen stays reporting → test.
+
+9. **The rationale addendum** (STEP 2) corrects the stated *reasons* for twelve v2 values, using the literature report. It changes no value, grid, rule or criterion. It is recorded before any reporting or test result exists. The frozen file is not edited.
+
+##### Six-question check (master instruction §10)
+
+1. **Research objective:** no change.
+2. **Meaning of measurements:** no change. Rulings 2–4 change no value. CR-038 keeps the meaning "1.5 s". Ruling 5 removes a result set from the submission, and that is stated, not hidden.
+3. **Validation independence:** strengthened. The lock is applied before test S3. Test S2 output is sealed until after the reporting run. Every result is produced once.
+4. **Permitted claims:** wording becomes more cautious (addendum). No SmartSpaces event-level claim.
+5. **Scope:** reduced (tier 1 deferred).
+6. **Type of decision:** scientific (rulings 1, 2, 4, 5, 8, 9) and representation (rulings 3, 6). **E2 is not affected.**
+
+
+## D-64 (2026-11-26) — STOP after D-63 STEP 4: the Owner runs the Colab job `reporting_test`; reporting S2 already exists        status: DECIDED (26 Nov 2026): option (a)
+Task: T-29q (D-63 STEPS 0–4)   Blocking: T-29p (STEP 5, reporting run), T-29h (STEP 6), T-29t (STEP 7)
+Question: D-63 STEPS 0–4 are done. The Colab job is ready (**`research/colab/HOWTO.md`, section "D-63"**). **But first, a correction to my D-63 stop report.**
+
+**Correction (item 5 of the D-63 stop was wrong).** I wrote that the reporting run "needs S2 on the 110 reporting cameras: about 3.6 h CPU". In fact, **stored CPU S2 already exists for all 110 reporting cameras.** It comes from the T-25p pilot of 19 Nov, which covered the 206 SDG validation cameras outside the probe, so every reporting camera.
+- Its S2 configuration IDs are exactly the frozen v2 detector IDs, `inf_cetfxtbdg72cqgfm6teibcxsyd` and `mdl_ty3jrnwz5jjdv56nwtkcos4yqs` (110 of 110), the IDs `freeze_record_v2.json` lists.
+- Its frame lists equal the S1 eligible frames (110 of 110).
+- The 116 tuning cameras use the same pilot S2 lineage.
+- The v1 pilot also ran S3–S5 on these cameras before the D-53 tuning/reporting split. Those pilot numbers were reported over all pilot cameras, and that is already disclosed (register I1–I4).
+- Ruling 7 and STEP 4 rest on my wrong figure, so I have not started the reporting run. The choice is yours.
+
+**Done in this session (D-63 STEPS 0–4):**
+- STEP 1: records (D-63 DECIDED; CR-038 DECIDED (b), deferred; CR-039 DEFERRED; AR-71 ACCEPTED). Limitations 16–19 are in the Progress log and in `research/v2/reporting_plan.md`.
+- STEP 2: addendum `docs/preregistration/v2_rationale_addendum_D63.md` (SHA-256 43e937e5…, commit e70f28b, 2026-11-26T15:43:35Z); record `v2_addendum_record.json`. The frozen files are byte-identical.
+- STEP 3: window lock. 471 of 471 windows of V0 `m1a-sdg-test` are locked in the new artifact **art_venollyxzeuqvumbo7jow2vtjt** (locked_utc 2026-11-26T15:47:13Z). It was built twice, and the ID, payload and files are identical. Every lock_sha256 equals the D-61 proposal. V0 is unchanged, and VR-E-054 now passes. Record: `docs/preregistration/window_lock_v2.json`. Representation: AR-72 (proposed).
+- STEP 4: D-62 DECIDED, **PASS** (details there). Colab job `reporting_test`, `research/colab/reporting_test_manifest.json`:
+  - **581 videos, 9.51 GB upload**: reporting 110 (1.81 GB), test 471 (7.70 GB, of which 30 are under `data/derived/sdg_rgb_sample/`, as S0 registers them);
+  - **Drive space about 9.9 GB** (15.8 GB if the tier-1 videos are also in Drive: remove them first on a 15 GB plan);
+  - **runtime about 2.3 h on a T4** (0.4 h reporting, 1.8 h test), from the equivalence timing.
+  - The upload links are already staged under `out/colab_upload/rq1_colab/data/` (upload `raw/sdg` and `derived` only).
+  - The tier-1 skip note is in the HOWTO.
+
+**Options for the reporting S2:**
+- **(a) Use the stored CPU S2 for the reporting run.** It has the frozen v2 S2 IDs and the same lineage as the tuning results. STEP 5 can start at once on your word, with no upload for it. Colab then runs **test only**: 471 videos, 7.70 GB, about 1.8 h. I would add a test-only manifest (`test_manifest.json`, same cameras and format) before you upload.
+- **(b) As ordered.** Colab S2 for all 581. The reporting run uses the new GPU S2, which is equivalent under D-62 but not byte-identical to the stored S2. The stored reporting S2 stays unused.
+- (A CPU re-run of the reporting S2 is not needed under either option.)
+
+Agent's recommendation: (a). The frozen v2 package was specified on this S2 lineage. A second S2 adds no independence, because detection does not depend on anything seen. It also leaves two S2 sets for the same cameras. You decide.
+Owner decision (D-64, 26 Nov 2026): "D-64: option (a), add the test-only manifest".
+- The reporting run (D-63 STEP 5) uses the stored CPU S2 of the 110 reporting cameras (T-25p pilot; frozen v2 S2 IDs `inf_cetfxtbdg72cqgfm6teibcxsyd` / `mdl_ty3jrnwz5jjdv56nwtkcos4yqs`). No Colab S2 is made for the reporting cameras.
+- Colab runs the 471 test cameras only: job `test`, `research/colab/test_manifest.json` (471 videos, 7,703,586,524 bytes, 141,190 frames; entry for entry the test set of `reporting_test_manifest.json`, same detector block). Staged in the new folder `out/colab_upload_test/rq1_colab/data/` (441 `raw/sdg`, 30 `derived/sdg_rgb_sample`). HOWTO section "D-64": Drive space about 8.1 GB, about 1.8 h on a T4.
+- `reporting_test` is kept as the D-63 STEP 4 record and marked "do not run". The D-63 upload approval (WORKPLAN §0) covers the test videos, a subset of it.
+
+## D-65 (2026-11-27) — STOP in D-63 STEP 5: the reporting run ran once, but its detector-path numbers are defective (CR-042)        status: DECIDED (27 Nov 2026): option (a)
+Task: T-29p (D-63 STEP 5)   Blocking: T-29p (a usable reporting result for column C), T-29t (STEP 7: the test run comes after the reporting run; deadline 1 Dec 2026)   Independent: nothing else open on this branch
+Question: the reporting run (110 cameras, commit d20fb82, frozen v2 configuration) ran once and is recorded as produced (`research/v2/reporting_results.json`, `research/v2/reporting_report.md` with a defect banner). While checking an unexpected flag count I found a code defect that makes **every detector-path number** (column C, the headline) unusable. How should STEP 5 proceed?
+
+**The defect (CR-042).** With T25.1 on, S4 pairs carry stitched identities (`sti_…`) but object states keep track IDs (`trk_…`). The S5 providers look up object states by the pair's ID, so on the detector path they find none: 0 of 19,750 reporting pair-frames. On column C, M is unknown on every frame, R4 has no speeds, and R5 and the contact cue have no input. P and R3 work. Columns A (oracle) and B (oracle boxes, full_camera) do not stitch and are correct. The D-58 and D-61 tuning diagnostics had the same defect; the tuning verification agreed with them because it shares the code. The pre-registration values and configuration IDs are unchanged; this is code, not a definition.
+
+**What the run gives that is not affected:**
+- Checks: configuration IDs equal the freeze record 110 / 110; references equal 110 / 110; person tracker log reproduced 110 / 110; MR-01 = 1.0 (110 / 110 repeats identical): **C1-MR-01 met**.
+- Columns A and B (BL-6, iou_m 0.3): A EV-M1 0.991, EV-M2 0.991; B EV-M1 0.982, EV-M2 0.973.
+- GV-01 (B, full_camera): RMSE ceiling 0.468 m [0.407, 0.524], eye_level 0.573 m [0.518, 0.631]; GV-07 (B) 0.817 m/s [0.656, 0.968]; GV-04 bias 0.000 (circular). All criteria rows are "not the registered decision" here (registered slice: test; CR-041) and not_assessable (11 leakage groups < 20).
+- The GV on detector boxes (C) uses S4 object states directly and is not affected by the S5 lookup.
+
+**Options:**
+- **(a) Fix and re-run the reporting partition once.** Fix per CR-042 option (a) (S5 reads a stitched identity's states from its member tracks; S4 unchanged), with a contract test and a new run check that every detector-path pair-frame finds both objects' states. Verify on the 116 tuning cameras (diagnostic), then run the 110 reporting cameras once from the fix commit. The defective run stays recorded and is disclosed: its column C numbers were seen, with M, R4 and R5 inert.
+- **(b) As (a), but re-run column C only** and keep A and B of this run. Fewer moving parts in the comparison; the two parts then carry different code commits.
+- **(c) Report this run as produced,** with column C marked defective, and fix only for the test run. The headline (BL-6, detector path) would then have no reporting-partition value.
+- In every option the test run (STEP 7) uses the fixed code, because it has not run.
+
+Agent's recommendation: **(a)**. The fix is code only and changes no frozen value. A clean re-run keeps one code commit for the whole reporting result, and the defect and the seen numbers are disclosed. Time: the fix, the tuning check and the re-run take about 1 h of compute here, so the test run can still finish before 1 Dec. CR-042 also needs your reading (or the Architect's): (a) union of member-track states, or (b) per-identity states in S4. These differ only near stitch links (72 links on the reporting cameras).
+
+Six-question check: 1 objective: no change. 2 meaning: no definition changes; the fix makes the detector path compute the defined flags. 3 independence: the reporting cameras would be scored twice on column C; the first was defective and is disclosed (option c avoids this but leaves no headline). 4 claims: no change. 5 scope: no change. 6 type: scientific (re-running a once-only partition), so this is your decision.
+Owner decision (D-65) and Architect ruling (CR-042), 27 Nov 2026 (pasting = Owner approval):
+- CR-042 reading 1: on stitched identities, M, R4, R5 and the contact cue read each member track's stored S4 state for its own frames. Nothing is combined or recomputed across a stitch gap (T8.1). S4 and every frozen v2 value and configuration stay unchanged. CR-042 DECIDED.
+- Tests and guard: a unit test that fails if a stitched pair-frame with member state present gets a null M input; a run check that STOPs the run if, on any path, M inputs are missing on more than 5 % of pair-frames where both objects have state.
+- Verify on the 116 tuning cameras only: the run check passes; re-produce the D-61 STEP 4 diagnostic with the fix (diagnostic, selects nothing); mark `d58_events_tune.json` and `d61_events_tune.json` superseded as defective (CR-042), files kept.
+- Option (a): re-run S5–S8 on all 110 reporting cameras once, at a single commit, for every path and column (S5 re-runs the event rules; S4 does not change). The defective run stays on record with its warning. The new report states that the first run was defective and why, and that the oracle and full_camera numbers were seen before the re-run.
+- Then T-29t (the test run) under D-63, on the fixed commit. Test outputs stay sealed until then.
+- Six-question check: objective, measurement meaning, partitions and permitted claims unchanged (the fix restores the contract's meaning; no rule changes). Validation: the re-run is a disclosed defect correction, not tuning. Scientific decision: Owner. E2 not affected.
+
+## D-66 (2026-11-27) — STOP after D-63 STEP 7: the test run ran once; results recorded as produced        status: DECIDED (27 Nov 2026): option (a)
+Task: T-29t (D-63 STEP 7)   Blocking: everything after STEP 7 (write-up, submission text, any further run)   Independent: nothing open on this branch
+Question: the test partition ran once (471 cameras, 48 leakage groups, commit f5e7d28, frozen v2 configuration, through the D-63 STEP 7 gate). The results are in `research/v2/test_results.json` and `research/v2/test_report.md` and are recorded as produced. What comes next?
+
+**What the run gives** (synthetic-data evaluation; experimental; automated outputs are candidate events):
+- Checks: configuration IDs equal the freeze record 471 / 471; references equal 471 / 471; M-input guard 0 missing on every column; MR-01 = 1.0 (471 / 471 repeats identical); aggregation byte-identical on two runs.
+- Headline (BL-6, detector path, N4, G1, iou_m 0.3): EV-M1 0.752, Target B [0.689, 0.806]; EV-M2 0.619 [0.577, 0.660]. Ceiling 0.932 / 0.725; eye_level 0.572 / 0.500. At iou_m 0.5: 0.571 / 0.470; at 0.7: 0.414 / 0.341. Descriptive only; no threshold is set (C12).
+- Decomposition: A|BL-6 (oracle path) 0.989 / 0.957; B|BL-6 (oracle boxes, full_camera) 0.983 / 0.935.
+- Registered criteria (registered slice test; 48 groups ≥ n_min 20, so all are decisions):
+
+  | Criterion | Target | Value | Target B | Decision |
+  |---|---|---|---|---|
+  | C1-MR-01 | 1.0 | 1.000 | — | met |
+  | C2-GV-01 ceiling | ≤ 0.25 m | 0.434 m | [0.407, 0.463] | not_met |
+  | C2-GV-01 eye_level | ≤ 0.25 m | 0.775 m | [0.685, 0.862] | not_met |
+  | C3-GV-07 | ≤ 0.15 m/s | 0.939 m/s | [0.826, 1.041] | not_met |
+  | C4-GV-04 | abs bias ≤ 0.10 m | 0.000 | [0.000, 0.000] | met (circular, never evidence) |
+
+  The three geometry criteria fail and are reported as failed; no target is moved.
+- Paired comparisons (no decision rule, CR-041 item 2), iou_m 0.3: BL-2 − BL-3 EV-M1 −0.246 (oracle), −0.410 (detector); BL-3 − BL-6 0.000 on both paths.
+
+**Still open for review:** CR-041 (three report-presentation items; the report already follows the agent's reading), AR-73 (S5 reads the stitch membership from the S3), AR-74 (the inference ID names the device; the test S2 ran on Colab T4).
+
+**Options:**
+- **(a) Accept the test result as produced** and move to the write-up (the claims section states the three not_met criteria and the synthetic-data scope), with CR-041 and the two ARs ruled first.
+- **(b) As (a), and also order a diagnostic analysis** of the GV-01 / GV-07 failures (for example by class and viewpoint, already in the report tables), labelled post hoc and selecting nothing.
+- The test partition is not run again in either option (D-63: every result once).
+
+Agent's recommendation: (a). The tables already break GV-01 and GV-07 down by viewpoint and class (person speed error at eye level is the largest component, 1.81 m/s); anything further is post hoc and should be scoped by you.
+
+Six-question check: 1 objective: no change. 2 meaning: no change. 3 independence: test was opened once, through the gate, after the reporting run and the window lock. 4 claims: the failed criteria bound what may be claimed. 5 scope: no change. 6 type: scientific (what follows the once-only test), so this is your decision.
+Owner decision (D-66, 27 Nov 2026; pasting = Owner approval):
+- Option (a): the test result is accepted as produced. The test partition is never run or re-opened again.
+- CR-041: readings (a), (a), (a), as applied. No speed outlier cut is chosen after seeing the data. AR-73 and AR-74: accepted.
+- One post-hoc diagnostic, on the 116 tuning cameras only: for every IE event on the oracle path (A) and the detector path (C), report which rule input was undetermined (M, R4, R5, contact cue, coverage). Labelled diagnostic and post hoc; it selects nothing. No test data is used.
+- Write-up claims: use the test values above, including the three failed criteria and false alerts per hour. State the scope: synthetic data only, BL-3 = BL-6 on SDG, the defective first reporting run disclosed, and the reporting set described as "held out from v2 tuning". Use the wording "candidate", "experimental" and "synthetic-data evaluation".
+- Six-question check: objective, measurement meaning, independence unchanged (the test is closed; the diagnostic uses tuning data only). Claims bounded by the failed criteria. Scope: one small diagnostic. Decision type: scientific (Owner). E2 not affected.
+
+## D-67 (2026-11-27) — Post-audit measurement phase and agent governance
+
+**Status:** DECIDED by the Research Owner in the post-audit and supplementary directives. **Task:** T-30 through T-35. **Records:** [plan](docs/plan/Measurement_Improvement_and_Scientific_Validation_Plan.md), [CR-043 and CR-044](docs/CHANGE_REQUESTS.md#cr-043-2026-11-27--enforce-d-66-closure-and-correct-experimental-integrity), and [Appendix T26](docs/contract/RQ1_Contract_Appendix_T_E-1.2.3.md#t26-post-audit-scope-closure-and-governance-d-67).
+
+| Owner ruling | Approved direction |
+|---|---|
+| D1 C | Retain E1, E2 and automated candidate near-miss identification with independent human review where feasible. Record objective-specific scope and negative or inconclusive results. |
+| D2 C | Compare ceiling and eye-level views. Derive restrictions empirically from viewpoint, resolution, angle, distance, occlusion and calibration. |
+| D3 C | Compare existing and improved boxes, physical landmarks/keypoints, segmentation, rigid pose and multi-view methods. Start with manual or simulator landmarks. Make the quantitative comparison, unsuccessful approaches and selection rationale academic deliverables. |
+| D4 C | Retain YOLO-World and ByteTrack as baselines and benchmark a bounded set using downstream measurement, completeness, tracking, alert burden and computational cost. Record methodology and selection evidence. |
+| D5 A | Synthetic development and evaluation only. Real-world measurement validity, readiness and natural alert frequencies are outside the claim scope. Real-world validation is future work and real-world-dependent fitness remains ineligible. |
+| D6 C | Run E1 and E2 in parallel with shared measurement infrastructure. Evaluate E2 height, footprint, worker relationship and duration independently, using controlled synthetic reference data where needed. E2 remains measurement-only pending separate taxonomy approval. |
+| D7 C | Preserve historical criteria and outcomes. Justify future criteria independently, secure approval, and preregister before accessing any new confirmatory population. Preserve the rationale and consequences of both sets of criteria. |
+| D8 C | Make the audit corrections a prerequisite for affected experiments. Technical research, design and data qualification may proceed independently. Maintain both verification environments. |
+| D9 C | Claude Code owns the detailed data strategy. Existing reservations remain in force pending formal amendment and approval. No reporting reassignment was approved. The closed 48-run SDG test is permanently sealed. |
+| D10 C | Claude Code leads architecture, experiments, delegation, verification, integration and reporting within scope. Owner retains approval of expenditure, significant licensing, material scope changes, scientific definitions and criteria, reserved reallocation, and initiation of final confirmatory evaluation. |
+
+The deliverable is a technically credible Master's engineering prototype and academic report. Use proportionate experiments and documentation. Claude Code leads engineering and continuity. Codex contributes independent audit and review, and may implement assigned or authorized work. Attribute all new commits using `[CLAUDE]` or `[CODEX]` and suitable non-Owner metadata. Log material contributions and audit findings in the [agent contribution register](docs/AGENT_CONTRIBUTIONS.md), distinguish review from implementation, isolate concurrent branches and send material scientific or scope disputes to the Owner. Historical records and prior attribution remain intact.
+
+**Six-question check.** (1) E1/E2 and candidate review remain in scope. (2) Scientific measurands and thresholds require a separate amendment. (3) Historical closure and reservations remain binding and any new confirmatory population requires independent controls. (4) Claims are limited to evidence under tested synthetic conditions. (5) Phase execution excludes physical validation and adds controlled comparisons and a prototype. (6) The Owner approved the program direction and governance, with scientific and resource decisions reserved as above.
+
+## D-68 (2026-11-27) — Future criteria and confirmatory evaluation
+
+**Status:** OPEN for a future submission when exploratory evidence is ready. **Task:** T-35 / WP-26. **Blocks:** new confirmatory population access and execution, and adoption of revised scientific definitions or criteria.
+
+The Owner will receive an independently reviewed amendment and preregistration specifying measurands, error and completeness criteria, precision/group support, reference independence, data manifest and analysis version. Approve or return these for revision before new confirmatory access, then issue a separate authorization to start the run. Until then, exploration within approved allocations and the academic prototype may proceed. Submit separate requests if the team proposes reserved dataset reallocation, significant licensing, expenditure, substantial training-data allocation, E2 taxonomy or a material objective change. The closed SDG lineage is permanently excluded from this request.
+
+## D-69 (2026-11-27) — Accept the M1c plan and authorize integrity work
+
+**Status:** DECIDED by the Research Owner in the plan review, execution authorization and preservation clarification. **Applies to:** T-31 through T-35, CR-043, and Appendix T26. **Accepted contribution:** Codex commit `0392e82`, preserved in the implementation history.
+
+- Proceed with M1c.0 corrections and independent development activities whose integrity dependencies are satisfied. Keep all approved scientific decisions and existing safeguards, verification, architecture, evidence and successful capabilities. The Master's deadline determines execution priority. Record the evidence, limits and continuation path for unfinished objectives.
+- Deliver reproducible computer vision for E1 and E2. Ordinary inference consumes synthetic footage and disclosed deployment-equivalent inputs such as camera calibration. Keep simulator object truth, privileged annotations and oracle measurements in separate development and evaluation paths. Verify the prototype using a clean run with those inputs and precomputed oracle outputs inaccessible.
+- Compare baseline and challenger detector and geometry individually and together on the same authorized footage, holding other settings fixed for the main comparison. Include exposure and candidate output quality, measurement error, completeness and resource cost. Consider justified domain-specific training. Any training-data allocation and resource commitments retain their existing approval requirements.
+- Use the historical EV-M7 definition of false and duplicate candidates per usable synthetic camera-hour. Preserve published numbers and report the terminology correction. Maintain comparison evidence and unsuccessful approaches alongside implementation.
+- Preserve both agents' original commits and their authorship, and distinguish implementation, self-verification and independent review. Claude Code remains engineering and integration lead. The closed SDG final test, reserved evaluation data and D-68 approval gates retain their restrictions.
+
+**Six-question check.** The objectives, measurands and numerical criteria remain as approved. Inference and truth separation strengthens independence. The EV-M7 clarification restores the existing report definition. Execution is limited to authorized synthetic work. This is an Owner-approved execution and governance clarification.

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from rq1.ids.artifact import Artifact, Spec, build_artifact
+from rq1.schema.errors import ContractError
 
 from . import activity, durations, evidence, geometry, kinematics, pows, surrogate
 
@@ -27,11 +28,24 @@ class SubstrateConfig:
     prior_ids: dict[str, str]
     band_schemes: dict[str, list[tuple[float | None, float | None]]]
     v_part: float
+    s_max: float | None = None  # T24.2 (b): geometry_config `s_max_m_per_px`; None = the gate is off (T24.0)
 
 
 def track_ids(built: Artifact) -> dict[int, str]:
     """Local track number to track ID for an S4 artifact built here (test convenience)."""
     return _TRACK_IDS[built.artifact_id]
+
+
+def anchor_params(prior: Row) -> tuple[float, float] | None:
+    """T24.1 (b): (d, r_taper) of a footprint prior, or None when both are absent; one alone, d < 0 or r_taper <= 0 is ERR-SPEC."""
+    d, r = prior.get("anchor_offset_m"), prior.get("anchor_taper_m")
+    if d is None and r is None:
+        return None
+    if d is None or r is None:
+        raise ContractError("ERR-SPEC", f"footprint prior {prior.get('class')}: anchor_offset_m and anchor_taper_m are both present or both absent (T24.1 b)")
+    if d < 0 or r <= 0:
+        raise ContractError("ERR-SPEC", f"footprint prior {prior.get('class')}: anchor_offset_m >= 0 and anchor_taper_m > 0 required (T24.1 b)")
+    return float(d), float(r)
 
 
 def _null(row: Row, name: str, value: Any, reason: str) -> None:
@@ -61,6 +75,10 @@ class SubstrateBuilder:
                 if p["state"] == "tracked":
                     tracked_classes[i].add(tracks[l]["class"])
         frame_order = sorted(frames)
+        for prior in cfg.priors.values():
+            anchor_params(prior)
+            if calibration is not None and prior.get("anchor") == "rear_axle":
+                raise ContractError("ERR-SPEC", f"footprint prior {prior.get('class')}: anchor rear_axle with a camera-derived floor point (T24.1 a)")
         states_rows: dict[tuple[str, int], Row] = {}
         object_rows = []
         for local, track in sorted(tracks.items()):
@@ -69,10 +87,11 @@ class SubstrateBuilder:
             states_rows.update({(track["trk_id"], r["frame_index"]): r for r in rows})
         _TRACK_IDS_PENDING = {local: t["trk_id"] for local, t in tracks.items()}
         pow_rows, pair_rows, profiles = [], [], []
-        persons = [t for t in tracks.values() if t["class"] == "person"]
-        forklifts = [t for t in tracks.values() if t["class"] in cfg.pair_classes]
-        for person in sorted(persons, key=lambda t: t["track_local_id"]):
-            for fork in sorted(forklifts, key=lambda t: t["track_local_id"]):
+        units, points = stitched_units(tracks, points, state_by_track, states_rows)  # T25.1 (e); unchanged without stitch_id
+        persons = [t for t in units.values() if t["class"] == "person"]
+        forklifts = [t for t in units.values() if t["class"] in cfg.pair_classes]
+        for person in sorted(persons, key=lambda t: t["_order"]):
+            for fork in sorted(forklifts, key=lambda t: t["_order"]):
                 pstate = dict(state_by_track.get(person["track_local_id"], {}))
                 fstate = dict(state_by_track.get(fork["track_local_id"], {}))
                 for window in pows.build(pstate, fstate, frames, coverage, cfg.g_max):
@@ -88,6 +107,7 @@ class SubstrateBuilder:
         activity_rows = activity.build(coverage, frames_all, detections, cfg.pair_classes, s3.artifact_id)
         for row in object_rows:
             row.pop("_v", None)
+            row.pop("_gf", None)
         built = build_artifact(spec, {"object_state": object_rows, "pow": pow_rows, "pair_series": pair_rows, "exposure_profile": profiles,
                                       "activity_segment": activity_rows})
         _TRACK_IDS[built.artifact_id] = _TRACK_IDS_PENDING
@@ -97,6 +117,9 @@ class SubstrateBuilder:
                        coverage: list[Row], size: tuple[int, int], cfg: SubstrateConfig) -> list[Row]:
         cls = track["class"]
         prior = cfg.priors[cls]
+        shift = anchor_params(prior) if prior.get("anchor") == "box_bottom_centre" else None  # T24.1 (a)
+        cam_c = geometry.camera_floor_centre(calibration) if (shift and calibration is not None and calibration["calibration_tier"] == "full_camera") else None
+        gate = cfg.s_max is not None
         rows, located = [], []
         for i in sorted(frames):
             point = points.get((local, i))
@@ -108,6 +131,7 @@ class SubstrateBuilder:
             _null(row, "visibility_frac", None, "not_computed_by_config")
             _null(row, "yaw_sigma_rad", None, "not_computed_by_config" if cls != "person" else "not_applicable")
             xy, cov, reason = None, None, "not_observable"
+            resolution = (None, "not_applicable")  # T24.2: (s, null reason); stored only with the gate on
             if truth is not None:
                 row["geometry_method"] = "simulator_truth"
                 xy, cov = truth["xy"], truth.get("cov")
@@ -121,14 +145,24 @@ class SubstrateBuilder:
                 if point["state"] in ("tracked", "predicted"):
                     foot = tuple(point["foot_point_px"])
                     xy = geometry.full_camera_to_floor(calibration, foot) if tier == "full_camera" else geometry.homography_to_floor(calibration["homography_img_to_floor"], foot)
+                    if gate:  # T24.3: g(p) -> T24.2 -> T24.1
+                        s = geometry.floor_resolution(calibration, foot) if xy is not None else None
+                        resolution = (s, "not_observable")
+                        if xy is None or geometry.resolution_gated(s, cfg.s_max):
+                            xy, row["_gf"] = None, True
+                    if cam_c is not None:
+                        xy = geometry.anchor_centre(xy, cam_c, *shift)
                 reason = "not_observable"
             else:
                 row["geometry_method"] = "image_only"
                 _null(row, "calibration_id", None, "uncalibrated")
                 _null(row, "world_frame_id", None, "uncalibrated")
                 reason = "uncalibrated"
+                resolution = (None, "uncalibrated")
             if point["state"] == "lost":
                 xy = None
+            if gate:
+                _null(row, "floor_resolution_m_per_px", resolution[0], resolution[1])
             _null(row, "x_m", None if xy is None else float(xy[0]), reason)
             _null(row, "y_m", None if xy is None else float(xy[1]), reason)
             _null(row, "pos_cov_m2", list(cov) if (cov is not None and xy is not None) else None, reason if xy is None else "not_supplied")
@@ -198,8 +232,9 @@ class SubstrateBuilder:
             row["clearance_state"], row["footprint_overlap"] = "measured", geometry.footprint_overlap(value)
         else:
             uncal = (ps is not None and ps["geometry_method"] == "image_only") or (fs is not None and fs["geometry_method"] == "image_only")
+            gated = bool((ps is not None and ps.get("_gf")) or (fs is not None and fs.get("_gf")))  # T24.2 (c)
             _null(row, "clearance_m", None, "uncalibrated" if uncal else "not_observable")
-            row["clearance_state"] = "unmeasurable_uncalibrated" if uncal else "unmeasurable_occluded"
+            row["clearance_state"] = "unmeasurable_uncalibrated" if uncal else ("unmeasurable_geometry_failure" if gated else "unmeasurable_occluded")
             row["footprint_overlap"] = 2
         _null(row, "clearance_sigma_m", sigma, "not_supplied" if have else row["clearance_m_null_reason"])
         row["sigma_status"] = "uncalibrated_model" if sigma is not None else "not_estimated"
@@ -298,6 +333,49 @@ class SubstrateBuilder:
             tier = "calibrated_unvalidated" if positions else "uncalibrated"
         sigma = "uncalibrated_model" if any(r["sigma_status"] == "uncalibrated_model" for r in series) else "not_estimated"
         return {"subject_type": "pow", "subject_nk": key, "band_scheme_id": scheme_id, **out, "sigma_status": sigma, "calibration_tier": tier}
+
+
+def stitched_units(tracks: dict[int, Row], points: dict, state_by_track: dict, states_rows: dict) -> tuple[dict, dict]:
+    """T25.1 (e): S4 forms pairs from stitched identities. Without `stitch_id` on the track points the units are the tracks
+    (E-1.2.25 behaviour, same order). With it, every point carries one, each track has exactly one, and a unit is a chain:
+    its point on a frame is the member track's point there (members never overlap in time), its object state is the
+    member's, and `trk_id` holds the stitch_id (AR-69 item 3). Object states stay per original track. Frames between
+    members have no point, so T8.1 bridges them or breaks the POW; nothing is created or imputed.
+    `state_by_track` and `states_rows` gain the units' entries in place; the returned points map adds them."""
+    carried = [p for p in points.values() if "stitch_id" in p]
+    if not carried:
+        return {local: {**t, "_order": local} for local, t in tracks.items()}, points
+    if len(carried) != len(points):
+        raise ContractError("ERR-SPEC", "T25.1 (e): every track point carries stitch_id, or none does")
+    members: dict[str, list[int]] = {}
+    for (local, _), p in sorted(points.items()):
+        sid = p["stitch_id"]
+        if local not in members.setdefault(sid, []):
+            members[sid].append(local)
+    of_track = {}
+    for sid, locals_ in members.items():
+        for local in locals_:
+            if of_track.setdefault(local, sid) != sid:
+                raise ContractError("ERR-SPEC", f"T25.1 (e): track {local} carries two stitched identities")
+        if len({tracks[l]["class"] for l in locals_}) != 1:
+            raise ContractError("ERR-SPEC", f"T25.1: stitched identity {sid} mixes classes")
+    merged = dict(points)
+    units = {}
+    for sid, locals_ in members.items():
+        locals_ = sorted(locals_, key=lambda l: (tracks[l]["start_frame"], l))
+        frames_of: dict[int, str] = {}
+        for local in locals_:
+            for i, state in state_by_track.get(local, {}).items():
+                if i in frames_of:
+                    raise ContractError("ERR-SPEC", f"T25.1: members of {sid} overlap on frame {i}")
+                frames_of[i] = state
+                merged[(sid, i)] = points[(local, i)]
+                row = states_rows.get((tracks[local]["trk_id"], i))
+                if row is not None:
+                    states_rows[(sid, i)] = row
+        state_by_track[sid] = frames_of
+        units[sid] = {"trk_id": sid, "track_local_id": sid, "class": tracks[locals_[0]]["class"], "_order": (locals_[0],)}
+    return {k: {**u, "_order": u["_order"][0]} for k, u in units.items()}, merged
 
 
 def crosses_break(frames: dict[int, Row], coverage: list[Row], a: int, b: int) -> bool:
