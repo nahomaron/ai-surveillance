@@ -1408,3 +1408,33 @@ _(the agent appends entries here)_
 - **Next.**
   - Stage 2 (render 4 seeds; Grounding DINO at stride 2; `x4_stage2.py`) once the Owner confirms the D-72 rehearsal is done. It loads all CPU cores for about 5 h.
   - Then the X4 report and an evidence package for Codex.
+
+### 2026-11-30 — M1c X4 Stage 2 pre-execution corrections after the independent Stage 1 audit (Claude Code); STOP at D-75
+- **Authority.** The Owner directive on Codex's X4 Stage 1 audit (`b6a0f8c`, CONDITIONAL GO accepted), and D-74. Opus only; no Fable.
+- **Did.**
+  - X4-02: input gate `x4_s2_validate.py` and the frozen execution manifest `x4_stage2_manifest.json` (SHA-256 `1e46f3cb…eb66`).
+    - The gate checks clip identity (including scene against generator), timeline and timestamps, renderer, staged hashes, calibration, detector identity and records, and M and code hashes.
+    - The population comes from the declared timeline.
+  - X4-03: evaluator rewritten (`x4_stage2.py`, `x4_s2_core.py`).
+    - One frame-keyed row per clip, source, method, view and frame.
+    - Sources: reference box, matched detector, full detector.
+    - Metrics: own support, intersection support, coverage, per scene, per segment.
+    - Independent recompute: `x4_stage2_recompute.py`.
+  - X4-01: `B-T24` is renamed in reports to the X4 rectangular, motion-heading comparator. A `B-T24-S4` diagnostic uses the production `SubstrateBuilder._kinematics` and the disc fallback. Availability is decomposed.
+  - X4-04: pixel-edge convention. M receives the image extent as its clipping domain at the input boundary; `model_fit.py` is unchanged. M fit diagnostics are reported.
+  - X4-05/06/07 and temporal: `X4_record.md` and protocol §8 corrected. Seed erratum in the manifest. `p0_detect.py` records the detector identity.
+  - Disclosures: `x4_audit_disclosures.json`.
+- **Results.**
+  - **Stage 1 coverage (X4-01).** The Stage 1 ceiling clearance coverage gain (0.68 → 0.97) is a heading-rule effect. B-T24 had both positions on 0.974 of pair frames, and the production S4 rule on the same positions gives 0.974 (RMSE 1.53 m). This corrects the coverage statement in the Stage 1 entry above, whose text is kept as written.
+  - **Shape priors (X4-05).** The worst prior variant is 4.7-fold (×0.85 clearance, 0.344 vs 1.617 m), not ≥ 5-fold. This corrects "robust to … ±15 % dimensions" in that entry.
+  - **Adapter (X4-04).** M's numbers change near the border. E1_1001 aggregate RMSE changes by ≤ 0.032 m; single truncated forklift fits move by up to 1.3 m. Disclosed, pending verification.
+  - **E1_1001 qualification.** Run twice at `ba54b44`: byte-identical, digest `1301b53d…`. It reproduces the pre-audit B-T24 and M ceiling figures exactly. Recompute: 1,687 values, 0 mismatches.
+- **Tests.**
+  - 35 new tests (`tests/measure/test_x4_stage2.py`).
+  - Full suite at `f815c45`: 2,938 passed, 19 skipped.
+  - With the qualification results committed, run twice: see the commit message.
+- **Commits.** `f815c45`, `ba54b44`, and this entry's commit, on `m1c2-claude`.
+- **Problems / CRs.**
+  - None raised: no contract, measurand or criterion change.
+  - The X4-04 adapter is a disclosed numerical change to M's inputs, put to Codex in D-75.
+- **STOP.** D-75: targeted Codex verification, then the Owner releases the ≈ 5 h Stage 2 run. No rendering or detector inference until then.

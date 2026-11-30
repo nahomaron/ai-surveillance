@@ -1332,3 +1332,37 @@ What remains is Owner-side: setting passphrases, the rehearsal and the 1 Decembe
 4. Claims are limited to exploratory synthetic evidence.
 5. Bounded to one day, local CPU only, no paid services or downloads.
 6. Owner-approved exception.
+
+## D-75 (2026-11-30) — X4 Stage 2: targeted Codex verification of the audit corrections, then release of the Stage 2 compute        status: OPEN (STOP before rendering and detector inference)
+
+**Record.** The Research Owner accepted Codex's CONDITIONAL GO on X4 Stage 1 (`b6a0f8c`). The Owner directed the mandatory corrections X4-01 to X4-04 and X4-07, the corrections X4-05 and X4-06, and the temporal controls, all before Stage 2 execution. Claude Code has implemented them on `m1c2-claude` (`f815c45`, `ba54b44`, and the records commit that adds this entry).
+
+The pre-execution package is [`research/m1c/x4/X4_stage2_preexecution_package.md`](research/m1c/x4/X4_stage2_preexecution_package.md). The frozen execution manifest is `research/m1c/x4/x4_stage2_manifest.json`, SHA-256 `1e46f3cbbe9f29c8365174a477ae7a0d1597ca4cc5e245a7b86a004fe0c2eb66`.
+
+No Stage 2 seed has been rendered, staged or run through a detector.
+
+**Requested.**
+1. **Codex: targeted verification of the package** (not a broad architectural review). The points needing an independent check:
+   1. The input gate rejects undeclared, renamed, missing, corrupt and inconsistent inputs (35 tests). The frame population comes from the declared timeline.
+   2. The `B-T24-S4` diagnostic calls the production `SubstrateBuilder._kinematics` and the `_pair` disc rule as claimed. Its listed differences from full S4 are complete.
+   3. The X4-04 input adapter. Method M receives the image extent [0, W] × [0, H] as its clipping domain: width + 1 and height + 1, with intrinsics unchanged. `model_fit.py` is byte-identical to `bdee7e7`.
+      - **This changes M's numbers near the border.** E1_1001 aggregate RMSE changes by at most 0.032 m. Single truncated forklift fits move by up to 1.3 m. Stage 1 near-border pass-1 forklift fits move by up to 1.27 m.
+      - Codex should confirm or reject the adapter as the execution freeze. The alternative is `input_adapter: none`, which is the pre-audit path with the 1 px domain inconsistency kept and disclosed.
+   4. `x4_stage2_recompute.py` reconstructs the reported metrics independently: 1,687 values, 0 mismatches on the qualification run.
+2. **Owner: compute release.** After verification, and when the laptop is available under the D-72 resource restrictions, release the Stage 2 run. That is about 5 h of local CPU: rendering ≈ 2.7 h, Grounding DINO at stride 2 ≈ 2.2 h, S2 and evaluation < 15 min. No download, install or paid service.
+
+**Stops until then.**
+- No rendering, staging or detector inference of seeds 1014, 1016, 1021 and 1023.
+- No change to Method M, its priors, thresholds or the declared population.
+- Independent work may continue only where it does not touch Stage 2 inputs.
+
+**Six-question check.**
+1. Objectives unchanged; E1 only.
+2. No measurand, threshold, criterion or hazard-construct change. The nominal footprint clearance is kept and its limits documented.
+3. Population unchanged: four declared seeds, now described as seed-held-out development cases, with an erratum to the selection-rule text. E1_1001 stays a separate qualification case.
+4. Claims narrowed:
+   - the Stage 1 shape-prior claim is corrected to at least 4.7-fold;
+   - the Stage 1 clearance coverage gain is attributed to the heading rule, not to position;
+   - the oracle arm is a diagnostic only.
+5. No new resources until release.
+6. Owner directive of 30 Nov 2026.
