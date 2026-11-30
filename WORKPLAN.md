@@ -1028,3 +1028,15 @@ _(the agent appends entries here)_
 - Problems / CRs: none.
 - Next: **STOP.** Reference sampling stays on hold (D-51 item 13).
 
+
+### 2026-11-30 — D-72 STEP 0: independent review of the Codex safeguard corrections and the source gate; STOP (BLOCKED)
+- Did (read-only, under the Owner's conditional authorization of 30 Nov; no data file opened, no store built, nothing merged):
+  - Reviewed Codex `dee2278` (7 source files, tests) and `97de2cd` line by line in a detached disposable worktree `../ai-surveillance--d72-review` with no `data/`/`out/` links.
+  - Ran 12 adversarial probes on synthetic temporary files (`research/workflow/d72_guard_probes.py`), twice: 7 pass, 5 gaps. Two are defects: the check/open race (D1) and the unconfined `media_path` (D2). Three are inherent to a deny-by-name design: rename, copy, and unlisted derivative IDs (D4).
+  - Source gate: the committed names-only scan shows that the SDG S0 is two mixed artifacts covering 720 recordings, closed runs included. No committed record lists the per-camera post-CR-042 tuning artifact IDs or hashes. Both loaders still read the legacy `out/s0_sdg/index.json`.
+  - Merge simulation (`git merge-tree`, read-only) of `97de2cd` with `bcb8177`: six conflicts, which agree with Codex's report. `bcb8177` has no `src/rq1/custody/` module.
+- Tests: full suite twice under `tools/offline_tests.sh` on `97de2cd`: 2,797 passed, 24 skipped, 0 failed, identical skip lists.
+- Commit: this entry's commit on `claude/d72-step0-assessment` (pushed). `v02-review-ui` and `m0-implementation` are untouched.
+- Problems / CRs: none opened. The open decision (mixed S0 ancestry) is the Owner's; see the assessment §9.
+- Next: STOP. Owner decision on §9 items 1–3. Codex review of the assessment and of the manifest specification (§5).
+- Recommendation: guard corrections CONDITIONAL GO (defence in depth); v2 tuning source BLOCKED; STEP 1 BLOCKED. [Assessment](research/workflow/D72_STEP0_INDEPENDENT_SAFEGUARD_AND_SOURCE_GATE_ASSESSMENT.md).
