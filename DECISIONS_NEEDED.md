@@ -1265,7 +1265,7 @@ X1 (`research/m1c/X1_record.md`) has run at the reference-input level on paramet
 
 Additionally, Codex reviews `8ca6d83`, `ce19b5f`, `a692b9c`, AR-76, allocation v1 and the X1 method, with eight investigation priorities: dimension sensitivity, landmark feasibility, separate tilt and height errors, E2 footprint independence, occupancy bounds, frame rate, the shared speed estimator, and the network and commit safeguards. X1 stays exploratory reference-input evidence.
 
-## D-72 (2026-11-28) — Asset realism for the next rendered set        status: OPEN
+## D-73 (2026-11-28; opened as D-72, renumbered under D-72 of 29 Nov) — Asset realism for the next rendered set        status: OPEN
 
 **Task:** T-33 / T-34 (rendering and perception). **Blocking:** scaling the rendered dataset beyond appearance screening (Owner direction item 5: no large-scale rendering before the footage is suitable for computer-vision evaluation). **Not blocking:**
 - higher-fidelity procedural modelling and a short sparse-frame appearance screen;
