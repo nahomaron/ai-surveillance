@@ -1290,3 +1290,45 @@ The renders therefore do not yet measure the registered pipeline fairly. More cl
 - **(d)** (a) now, (b) once approved, then a sparse-frame appearance screen (about 20 frames per asset set, both views) before committing about 45 CPU-minutes per full clip.
 
 **Recommendation:** (d). Option (c) only if (a) and (b) do not close the gap, because (c) risks fitting the renderer rather than the task.
+
+## D-74 (2026-11-30) — Bounded M1c measurement-improvement experiment (X4): exception to the D-72 §2 workstream A pause        status: DECIDED (Owner, 30 Nov 2026)
+
+**Record.** The Research Owner authorised a one-day, bounded continuation of workstream A to improve E1 physical measurement (worker–forklift position, clearance, speed). It is a limited exception to the D-72 §2 workstream A pause (no rendering, detector runs or new X/P experiments until after the demonstration). D-72 itself is closed and unchanged; this entry does not repurpose it. All other governance stays in force: D-66 (closed SDG test), D-70 custody, reserved and protected populations (SDG reporting, SmartSpaces tiers, generated family C), frozen v2 configurations and results, hazard definitions, registered criteria and thresholds, E2 objectives (no new E2 experiments under D-74), and the separation from the demonstration application.
+
+**Owner decisions (direction of 30 Nov, as conveyed to Claude Code).**
+- Camera viewpoints: ceiling and eye level, ceiling first if resources are constrained.
+- Data acquisition: permitted where justified by a specific deficiency. Paid services, substantial compute and unresolved licensing still need Owner approval.
+- Claude Code's points accepted:
+  1. X1/X2 already hold the geometry-only comparison;
+  2. no agent-made manual landmarks;
+  3. the registered S2 detector cannot support an automated comparison on the current assets, so Grounding DINO is the shared detector and labelled as such;
+  4. no new asset acquisition today (D-73 stays open);
+  5. scene counts too small for event statistics.
+- Claude Code's point 6 was corrected by the Owner: D-72 §2 does pause workstream A, and D-74 is an exception to it.
+
+**X4 approved with amendments.**
+- (a) Stage 1 (controlled perception inputs on the X1 parametric scenes) may start now.
+- (b) Stage 2 rendering and Grounding DINO runs start only after the D-72 demonstration deliverables are complete and verified, with their status reported first. If incomplete, finish them first (D-72 priority order, one agent at a time).
+- (c) Shape-prior check for M: forklift with the SmartSpaces prior and ±15 % dimensions, and person height 1.6–1.9 m. Report M's error under each.
+- (d) No event-level metrics while CR-038 is open; a case table at most.
+- (e) Rendering: 4 new E1 seeds, declared and committed before rendering.
+- (f) Method B stays oracle-input. Manual landmark annotation is deferred until after the demonstration, with two annotators.
+
+**Implementation (Claude Code).** Protocol `research/m1c/x4/X4_protocol.md`; branch `m1c2-claude` (worktree `ai-surveillance--m1c2-claude`, from `m1c1-claude`).
+
+**D-72 status reported under (b), 30 Nov 2026.** Every agent-side deliverable is complete and verified:
+- the stores are built;
+- two builds give identical artifact IDs and video SHA-256;
+- the HTTP smoke and workflow checks pass;
+- the full suite passes twice (3,122 passed, 34 skipped);
+- the Owner approved the demonstration on 30 Nov.
+
+What remains is Owner-side: setting passphrases, the rehearsal and the 1 December live run.
+
+**Six-question check.**
+1. Objectives unchanged; E1 only, E2 untouched.
+2. No measurand, threshold or criterion changes. The 0.25 m / 0.15 m/s figures and the 30 % objective are descriptive.
+3. Development lineages only (allocation-v1 E1 1001–1012 and expansion seeds); no reserved population.
+4. Claims are limited to exploratory synthetic evidence.
+5. Bounded to one day, local CPU only, no paid services or downloads.
+6. Owner-approved exception.

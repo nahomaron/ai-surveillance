@@ -1390,3 +1390,21 @@ _(the agent appends entries here)_
   - Select the D-71.2 annotation frames (about 50) across direct, inferred and unidentifiable landmarks.
   - Re-test the wheel and cue path on new scenes.
   - Codex review of P0, X3, the D-70 draft and the D-71.4 port.
+
+### 2026-11-30 — M1c X4 Stage 1 (Claude Code, D-74): box-consistent shape fit M; Stage 2 prepared, held
+- **Authority.** D-74, a bounded one-day exception to the D-72 §2 workstream A pause, recorded with Owner amendments (a)–(f). D-72 status was reported under (b): agent-side complete and verified; the rehearsal and live run are Owner-side.
+- **Did.**
+  - Implemented method M (`src/rq1/measure/model_fit.py`) and ran Stage 1 on the X1 E1 scenes under three conditions, with the amendment (c) shape-prior check (`research/m1c/x4/X4_record.md`).
+  - Declared the 4 held-out Stage 2 seeds (`x4_stage2_seeds.json`: 1014, 1016, 1021, 1023). This commit freezes M.
+  - Wrote the Stage 2 evaluator and checked it on development clip E1_1001, using existing P0 outputs only.
+- **Results.**
+  - Ceiling, M vs B-T24, paired: worker 0.60 → 0.075 m, forklift 1.99 → 0.15 m, clearance 1.62 → 0.11 m. Clearance coverage rises from 0.68 to 0.97, and the result is robust to the SmartSpaces prior and ±15 % dimensions.
+  - Eye level is negative: worker unchanged, forklift and clearance worse (occlusion tails).
+  - On E1_1001 (rendered, development), the ceiling forklift error rises to 0.86 m because of real-shape mismatch.
+  - Method B on rendered clips is circular (0 m by construction) and is reported for coverage only.
+- **Tests.** 20 new tests (`test_model_fit.py`, `test_x4_metrics.py`). The X1 baseline is reproduced exactly in all three conditions. Stage 1 was run twice: identical digest `c1427e31…`.
+- **Commit.** This entry's commit, on `m1c2-claude`.
+- **Problems / CRs.** None raised: M is an exploratory method, not a contract change. CR-038 is open, so there are no event metrics.
+- **Next.**
+  - Stage 2 (render 4 seeds; Grounding DINO at stride 2; `x4_stage2.py`) once the Owner confirms the D-72 rehearsal is done. It loads all CPU cores for about 5 h.
+  - Then the X4 report and an evidence package for Codex.

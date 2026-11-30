@@ -1,0 +1,18 @@
+{
+ "experiment": "M1c X4 Stage 2 (held-out rendered E1 scenes)",
+ "authority": "D-74 amendment (e): 4 new E1 seeds, declared and committed before rendering",
+ "declared_by": "Claude Code",
+ "declared_on": "2026-11-30",
+ "generator": "rq1-m1c-parametric-v1",
+ "allocation": "allocation-v1 development_generated E1 expansion_seeds (families A and B); never used by X1, X2, X3, R0, P0 or X4 Stage 1",
+ "selection_rule": "From the 12 unused expansion seeds 1013-1024: one seed per family for each of the two worker-crossing interaction types that change forklift motion (crossing; braking in family A, turn in family B), plus the stationary-forklift type in family B because it defeats heading from motion. The lowest seed of each chosen (family, type) is taken. Chosen before any Stage 2 image or result exists.",
+ "seeds": [
+  {"seed": 1014, "family": "A", "kind": "crossing"},
+  {"seed": 1016, "family": "A", "kind": "braking"},
+  {"seed": 1021, "family": "B", "kind": "turn"},
+  {"seed": 1023, "family": "B", "kind": "stationary_forklift"}
+ ],
+ "render_settings": "as R0: Blender 4.5.17 LTS, Cycles CPU, 50 % resolution, 8 samples, 100 frames at 10 fps, ceiling and eye views, research/m1c/render/render_batch.sh unchanged",
+ "start_condition": "D-74 amendment (b): rendering and Grounding DINO runs start only after the D-72 demonstration deliverables are complete and verified, reported first",
+ "method_freeze": "Method M (src/rq1/measure/model_fit.py) is frozen at the commit that adds this file; Stage 2 runs it unchanged"
+}
