@@ -18,6 +18,15 @@ All stores are in the worktree `ai-surveillance--v02-demo` under `out/review/`. 
 - **Detector mode.** Boxes come from Grounding DINO tiny, an exploratory open-vocabulary detector, not the registered v2 detector. The registered YOLO-World detector was also run through the same pipeline. On these renders it produced only episodes that create no report (`H`, `PC`; T23.2), so there is nothing to review in that mode.
 - **Oracle mode.** Boxes come from the renderer's class masks. Say so whenever you show it.
 
+**What each store holds.** Each store has 1 simulated establishment with 2 areas (one per scene) and **2 pending candidate reports**. Both stores of one mode were built from one pipeline output with seed 2026112901.
+
+| Mode | Area 1: E1_1001 (forklift approaches a person) | Area 2: E2_2006 (worker under an elevated load) |
+|---|---|---|
+| Detector | 1 report, "candidate, undetermined", 3 members (both views) | 1 report, "candidate, undetermined", 1 member (ceiling) |
+| Oracle | 1 report, "candidate near miss", 2 members (both views) | 1 report, "candidate, undetermined", 1 member (ceiling) |
+
+With two reports, the walkthrough approves one and rejects the other; the safety manager then upholds or overturns that rejection. There is no third report for a second rejection.
+
 Nothing is ever deleted from a store. Rehearse only in a rehearsal store.
 
 ## 2. PyCharm set-up (once)

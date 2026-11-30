@@ -1454,3 +1454,43 @@ _(the agent appends entries here)_
 - On one allowlisted ceiling tuning camera with 10 s usable support, B scored 600 of 600 object-frames against position and speed references, and C scored 562 of 600 for each. At BL-6 and temporal IoU 0.3, C matched 1 of 1 rule references and emitted 1 candidate with zero false and duplicate candidates. These are isolation and reporting smoke checks with stored S2. They provide no comparative, human-judgment or scientific acceptance evidence.
 - Main suite passed twice with 2,808 passed and 17 detector-only skips on each run. The separate detector suite passed all 32 tests. Seven direct command checks, including the CPU detector launcher, refused unavailable partitions or recordings. The main suite uses independent replacements for the two sealed SDG content regression cases. The detector suite uses temporary Python 3.9-compatible pytest outside the detector environment and excludes the unrelated main-suite conftest. The archived v2 result data and both frozen registrations retain their original bytes.
 - T-31 remains in progress. Archive custody and inspection of other entry points and aliases, Claude Code's independent review, and the detailed development allocation remain open. Approval gates for training allocations, spending, definition changes, reserved datasets and confirmatory work remain in D-69 and D-68.
+
+### 2026-11-30 — D-72 demonstration built (Owner final direction); STOP for the Owner's rehearsal
+- **STEP 1.** Fresh detached worktree `../ai-surveillance--v02-demo`, fast-forwarded to the reviewed safeguards (`97de2cd`, `0b35781`), then merged `m0-implementation` with no rebase. The push to `v02-review-ui` was a fast-forward (`89aeba0 → 739e7a5`); conflict resolution is in that commit message.
+- **Source.** The M1c.1 R0 renders E1_1001 and E2_2006 run through the implemented S0–S5 pipeline (`research/workflow/demo_render_build.py`). An audit hook makes every SDG, v2, Colab and pilot path unreachable; the legacy S0 index is never opened.
+- **Perception modes on E1_1001:**
+
+  | Mode | Episodes | Reports (T23.2) |
+  |---|---|---|
+  | Registered YOLO-World S2 | H and PC | none |
+  | Grounding DINO (exploratory; E2 skipped frames completed after a reproduction check) | 3 UD (E1); 1 UD + 2 O (E2) | 1 + 1 |
+  | Oracle masks | 2 NM (E1); 1 UD (E2) | 1 + 1 |
+
+- **Determinism.** Two builds give identical artifact IDs and video SHA-256.
+- **Stores** (seed 2026112901, every run, AR-79):
+  - `out/review/demo_r0_{detector,oracle}_{rehearsal,live}_20261201`, 2 reports each;
+  - rehearsal and live manifests identical apart from IDs;
+  - no manager action taken in them.
+- **Provenance note.** The detector output and stores were built while `W-04_demo_evidence_brief.md` and `demo_workflow_check.py` were still uncommitted, so their artifact specs say `code_commit uncommitted`. The pipeline code was identical to `7ea7063`. The oracle output was built at `7ea7063`.
+- **Verified over HTTP on trial stores** (`out/review/trial_{oracle,detector}`, test passphrases):
+  - sign-in, inbox, report page, mode banner, overlay boxes and video range streaming (`demo_smoke.py`);
+  - approve → recorded; reject → safety-manager queue → uphold → closed_rejected; both chains intact (`demo_workflow_check.py`).
+- **Tests.** `tests/workflow/test_d72_render_demo.py` (19), covering:
+  - schema and draw;
+  - banners and the linter;
+  - frame and marker alignment;
+  - fail-closed source;
+  - SDG paths refused before open;
+  - serving without an SDG frame;
+  - role-play users.
+
+  Full suite: 3,122 passed and 34 skipped, twice, offline.
+- **ARs and decisions.** AR-78, AR-79, AR-80; D-72 recorded; the asset-realism entry was renumbered D-73 on `m1c1-claude` (`b6b0f16`).
+- **Role sentences.** Not replaced in CLAUDE.md; the D-72 §3 roles are recorded in DECISIONS_NEEDED D-72 by reference.
+- **Deferred (P2):**
+  - the R6 distance bands (pages show clearance with two decimals, the T23.24 e wording; the banner and pages say rough estimate, not verified measurement);
+  - R4 two-step Accept → details page (the existing T23 approve form is used);
+  - R11 Next alert;
+  - Codex review of the render source and overlay;
+  - D1 open-time binding in the general guard (the render source verifies artifact IDs and video SHA-256 itself).
+- **Next.** STOP. The Owner sets passphrases, rehearses and records a backup in a rehearsal store, then runs live. Guide: `research/workflow/W-03_demo_guide.md`. Brief: `W-04_demo_evidence_brief.md`.
