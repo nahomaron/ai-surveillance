@@ -1526,7 +1526,7 @@ Use a separate development output directory, a digest over consumed input bindin
 
 A file-exists cache and a second invocation of the same flag provider offer weaker evidence because they can accept stale results or reproduce the original lookup defect. The selected representation affects only diagnostics, development access and cache acceptance. It preserves the S5 inputs, rule truth tables, output schemas, denominators, and historical artifact identities. The optional hook and scoped caches can be replaced by any independently verified equivalent. Regression tests cover record tampering, stale inputs, unavailable rates, altered R4 and Q values and known sealed entry points.
 
-## AR-78 — D-72 render demonstration source: three `demo_manifest.source_path` values   status: PROPOSED (Claude Code, 30 Nov 2026)
+## AR-78 — D-72 render demonstration source: three `demo_manifest.source_path` values   status: ACCEPTED for the demonstration scope only (Owner, D-72 closure, 30 Nov 2026; not the methodology for formal evaluation)
 
 **Gap.** The T23.11 `demo_manifest` table enumerates `source_path` as `detector_path_pilot_d45 | t21_oracle`. The Owner's final D-72 direction (30 Nov 2026) approves an isolated synthetic demonstration source, so the store must record which one it used.
 **Options.** (a) Add enum values. (b) Reuse `t21_oracle`; rejected because it would misstate the source.
@@ -1535,14 +1535,14 @@ A file-exists cache and a second invocation of the same flag provider offer weak
 **Tests.** `tests/workflow/test_d72_render_demo.py::test_render_source_manifest_takes_every_run` (each value validates) and `::test_unknown_source_path_is_refused_by_the_schema`.
 **Reversal.** Remove the three values; no stored SDG store uses them.
 
-## AR-79 — D-72 render source: every run of the source instead of a draw of three per family   status: PROPOSED (Claude Code, 30 Nov 2026)
+## AR-79 — D-72 render source: every run of the source instead of a draw of three per family   status: ACCEPTED for the demonstration scope only (Owner, D-72 closure, 30 Nov 2026; not the methodology for formal evaluation)
 
 **Gap.** `draw_demo` (T23.11 a, AR-63 item 11) draws 3 runs per D-35 family. The render source has 2 clips in one family, so the draw cannot run.
 **Choice.** An optional argument `runs_per_family=None` takes every run in sorted order. The seeded calendar offsets, intake, grouping and manifest are unchanged. The SDG path keeps the default of 3, and its draws are byte-identical (`test_default_draw_still_draws_three_per_family`; FX-14i tests unchanged and passing).
 **Why meaning is unchanged.** It is workstream B demonstration sizing only. No count, statistic or workstream A population is touched.
 **Reversal.** Drop the argument.
 
-## AR-80 — D-72 render pipeline representations   status: PROPOSED (Claude Code, 30 Nov 2026)
+## AR-80 — D-72 render pipeline representations   status: ACCEPTED for the demonstration scope only (Owner, D-72 closure, 30 Nov 2026; not the methodology for formal evaluation)
 
 1. **R0 clip registration.** Each clip is registered as one `synthetic_rendered` session of its own dataset row `rq1-m1c1-r0-renders` (license row `project-generated`). Its cameras are the views, with the render calibration scaled to RGB pixels by `render_io`. This is not the SmartSpaces or SDG row, so no provenance is misstated.
 2. **Column C tracker base.** It is computed live as `run_pilot.tracker_config()` (ByteTrack defaults in `.venv-det`), because the stored pilot outputs are not opened. The build stops unless `d54_c_v2.package()` still finds the D-56 package `trc_7flfpx52d2siiljxkqwcorr7nz`, which it does.

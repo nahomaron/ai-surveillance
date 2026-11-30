@@ -1494,3 +1494,8 @@ _(the agent appends entries here)_
   - Codex review of the render source and overlay;
   - D1 open-time binding in the general guard (the render source verifies artifact IDs and video SHA-256 itself).
 - **Next.** STOP. The Owner sets passphrases, rehearses and records a backup in a rehearsal store, then runs live. Guide: `research/workflow/W-03_demo_guide.md`. Brief: `W-04_demo_evidence_brief.md`.
+
+### 2026-11-30 — D-72 closed: demonstration APPROVED (Owner)
+- **Decision.** D-72 closed; AR-78/79/80 accepted for the demonstration scope only (records only; no code, store or artifact changed).
+- **Carried forward.** CR-038 mandatory before formal evaluation; correct the `code_commit` provenance in the next research build; D-70 deferred.
+- **Next.** Owner rehearsal and the 1 December demonstration. Afterwards: measurement accuracy, detector performance, candidate-event classification reliability, experimental evaluation.

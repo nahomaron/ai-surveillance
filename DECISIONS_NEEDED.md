@@ -1215,7 +1215,7 @@ The Owner will receive an independently reviewed amendment and preregistration s
 
 **Six-question check.** The objectives, measurands and numerical criteria remain as approved. Inference and truth separation strengthens independence. The EV-M7 clarification restores the existing report definition. Execution is limited to authorized synthetic work. This is an Owner-approved execution and governance clarification.
 
-## D-72 (29–30 Nov 2026) — The 1 December demonstration (workstream B)        status: DECIDED (Owner final direction, 30 Nov 2026)
+## D-72 (29–30 Nov 2026) — The 1 December demonstration (workstream B)        status: CLOSED — APPROVED for 1 December (Owner, 30 Nov 2026)
 
 **Record.** The Owner's D-72 prompt of 29 Nov (rulings R1–R11, steps 0–9) was followed by three Owner directions:
 1. the 29 Nov resume authorization;
@@ -1237,3 +1237,15 @@ The final direction:
 **Implementation (Claude Code).** `v02-review-ui` at `739e7a5` (STEP 1 merge) and the following commits. Source: the M1c.1 R0 renders through the implemented S0–S5 pipeline (`research/workflow/demo_render_build.py`). Representations: AR-78, AR-79, AR-80. Guide: `research/workflow/W-03_demo_guide.md`.
 
 **Numbering.** The asset-realism request opened as "D-72" on `m1c1-claude` becomes **D-73**, with its heading only changed. The next free number is D-74.
+
+**Closure (Owner, 30 Nov 2026): APPROVED for the 1 December demonstration.**
+1. Detector-based mode (Grounding DINO) is the primary presentation; oracle perception is the backup.
+2. AR-78, AR-79 and AR-80 are accepted for the demonstration scope only. They do not set the methodology for formal experimental evaluation.
+3. The two-report walkthrough, the existing approval form, the distance display and the remaining UI limitations are accepted.
+4. CR-038 stays a mandatory correction before formal scientific evaluation: temporal thresholds must operate against the actual video timebase.
+5. The `code_commit: uncommitted` provenance issue is corrected in the next research build. The demonstration is not rebuilt for it.
+6. No further Codex approval cycle, architectural review or custody investigation is needed for the demonstration.
+7. The working demonstration and rehearsal stores are preserved; no unnecessary changes before the presentation.
+8. D-70 remains deferred.
+
+After the demonstration, priorities move to measurement accuracy, detector performance, candidate-event classification reliability, experimental evaluation and research deliverables (scientific validation of the instrument). No implementation before rehearsal unless a functional defect is found.
