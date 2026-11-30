@@ -77,3 +77,17 @@ No empirical, actual-store or detector verification is claimed from skipped test
 3. **Independent review and custody.** Claude Code must independently review the Codex changes and verify the authorized source and store boundary before any step depends on them. Review concurrent replacement and native reader behavior under the actual execution boundary. Re-run the applicable offline tests on the exact proposed integration head. Leave D-70 archival transfer on hold and keep closed inputs unreachable from the demonstration environment. Linux remains outside the verified execution scope.
 
 **STEP 1 may not proceed.** The review authorizes no demonstration implementation. The review branch carries the evidence and proposed corrections for Claude Code.
+
+## Follow-up on 2026-11-30
+
+After fetching `origin`, the published safeguards and M1c.1 branches still pointed to `9a4ac5e` and `a505a48`. The two corresponding local Claude Code worktrees had no tracked changes or untracked files in the inspected source, tests, docs, workflow and tools paths. No independent review of `dee2278` or approved isolated input handoff was visible in Git.
+
+Codex exercised `SdgFrame.describe` and `SdgDemoSource.camera` against the same disposable synthetic JSON and Parquet artifacts. The loaders agreed on the episode, video path and clip end. Replacing the synthetic S1 frame table with a symlink to a synthetic protected-name file caused both loaders to return `ERR-LEAKAGE`. The temporary probe was run twice from the Codex checkout. Both runs exited 0 with both checks passing. The probe performed no decoding, store actions or dataset access.
+
+```sh
+PYTHONPATH="$PWD/src" tools/offline_tests.sh "$(dirname "$PWD")/.venv/bin/python" /tmp/d72-followup-loader-probe.py
+```
+
+A read-only merge simulation of the corrected head `dee2278` into `bcb8177` exited 1. It reproduced the five conflicts listed above and identified an additional add/add conflict in `docs/AGENT_CONTRIBUTIONS.md`. Preserve attribution entries from both branches if that integration is later authorized.
+
+The synthetic probe is Codex self-verification. It leaves the independent review and isolated-input prerequisites open. STEP 1 remains blocked.
