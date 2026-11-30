@@ -4,9 +4,9 @@
 
 **Status.**
 - Stage 1: executed.
-- Stage 2: code ready; rendering and Grounding DINO runs are held under D-74 (b).
+- Stage 2: evaluator corrected after the independent audit (below); rendering and Grounding DINO runs are held until the corrections are independently verified and compute is released.
 
-This is exploratory synthetic evidence. Nothing is validated and no criterion is applied. It is self-verification only, with no independent review yet.
+This is exploratory synthetic evidence. Nothing is validated and no criterion is applied. Codex audited Stage 1 at `b6a0f8c`; the Research Owner accepted its CONDITIONAL GO verdict on 30 Nov 2026. The corrections are recorded in the "Corrections after the independent Stage 1 audit" section below, and the statements in this record are amended where the audit found them overstated.
 
 **Tables:** [`x4_stage1_report.md`](x4_stage1_report.md), generated from [`x4_stage1_results.json`](x4_stage1_results.json). Per-scene CSV: [`x4_stage1_scenes.csv`](x4_stage1_scenes.csv). Per-frame rows: `out/m1c/x4/stage1_frames.csv.gz` (git-ignored; SHA-256 of the uncompressed rows in the results).
 
@@ -40,6 +40,8 @@ This is exploratory synthetic evidence. Nothing is validated and no criterion is
 
 **Baseline check.** The baseline arms (B-raw, B-T24, P) reproduce `x1_results.json` in all three conditions.
 
+In this table, B-T24 is the X4 rectangular, motion-heading comparator (audit X4-01). P is an oracle-input diagnostic, not an automated or independent accuracy result (X4-06).
+
 | Quantity, view | B-T24 | M | P (oracle landmarks) | M vs B-T24 (paired) |
 |---|---|---|---|---|
 | Worker position, ceiling | 0.598 m (cov. 0.98) | **0.075 m** (0.98) | 0.046 m (0.83) | −88 %, CI of difference [−0.58, −0.47] |
@@ -53,7 +55,7 @@ This is exploratory synthetic evidence. Nothing is validated and no criterion is
   - forklift speed 0.725 → 0.240 m/s;
   - worker speed 0.284 → 0.098 m/s.
 
-  It also *raises* coverage: clearance pair-frames go from 0.68 to 0.97, because M needs neither visible wheels nor motion heading. Clearance bias is −0.01 m, against +1.46 m for B-T24, which understated hazards. Per-frame side agreement at 1.0 m and 3.0 m is 0.99 / 0.99, against 0.88 / 0.71. The tail stays: forklift p95 0.28 m, clearance p95 0.44 m. These come from occluded or truncated frames. P (oracle landmarks) is still about 4× better wherever it has coverage.
+  Clearance coverage is higher for M (0.97 against 0.68), but **this coverage gain is not a position effect** (audit X4-01, measured in `x4_audit_disclosures.json`). B-T24 already had both positions on 0.974 of the ceiling pair frames. Its 0.68 comes from the X4 comparator's clearance rule, which needs a motion heading: 321 of 1,077 pair frames are lost to it. With the production S4 rule on the same B-T24 positions (yaw carried forward and backfilled, then the circumscribed disc), coverage is 0.974 with RMSE 1.53 m. M's gain is in error, not in coverage. Clearance bias is −0.01 m, against +1.46 m for B-T24, which understated hazards. Per-frame side agreement at 1.0 m and 3.0 m is 0.99 / 0.99, against 0.88 / 0.71. The tail stays: forklift p95 0.28 m, clearance p95 0.44 m. These come from occluded or truncated frames. P (oracle landmarks) is still about 4× better wherever it has coverage.
 - **Eye level: negative.** M does not improve the worker and makes the forklift and clearance worse, with heavy tails (forklift p95 2.96 m). Occluded boxes at shallow incidence turn into depth error. The median (0.27 m) is better than B-T24's (0.58 m), but the tail dominates. Eye-level speed from M is worse in every class. **M should not replace B-T24 at eye level.**
 - **Calibration error** (tilt +0.5°, height ×1.02). Ceiling M: forklift 0.167 m, worker 0.114 m, clearance 0.305 m. Eye-level results degrade for every arm, as X2 found.
 - **Shape prior** (amendment c), ceiling:
@@ -61,7 +63,14 @@ This is exploratory synthetic evidence. Nothing is validated and no criterion is
   - ×0.85 / ×1.15 dimensions: forklift 0.234 / 0.295 m, clearance 0.344 / 0.326 m;
   - person height 1.60 / 1.90 m: worker 0.107 / 0.078 m.
 
-  Every variant stays below B-T24 by a factor of 5 or more on the ceiling. At eye level, ×1.15 worsens the forklift to 2.11 m.
+  **Corrected (audit X4-05).** Not every variant improves on B-T24 fivefold. The worst ceiling case is clearance with the ×0.85 prior: 0.344 m against 1.617 m, a 4.7-fold reduction on each arm's own support (5.8-fold on the 728 shared pair frames). ×1.15 gives 4.96-fold. Every other ceiling variant and quantity improves by more than 5-fold. At eye level, ×1.15 worsens the forklift to 2.11 m.
+
+  What the check does and does not show:
+  - Stage 1 is controlled, closely matched synthetic geometry, and M was designed and tuned on it (development-set tuning).
+  - The analytic forklift generator is a cuboid that closely matches M's cuboid prior.
+  - The worker generator and M's cylinder share nominal dimensions, but differ in shape representation.
+  - The check varies dimensions within closely related shape families. Changing the prior also changes the estimated footprint used for clearance.
+  - It is **not** evidence of generalisation to real forklift and worker designs.
 
 ## Development clip E1_1001 (rendered; already used in P0 and in M's design; not held-out)
 
@@ -73,13 +82,29 @@ Scored on the stride-2 paired frames with the existing P0 Grounding DINO output.
 
 ## What this establishes and what it does not
 
-- **Established (exploratory synthetic, controlled inputs).** On parametric ceiling views, using all four box edges with a declared shape removes most of the box-anchor error for both classes: about 88–93 % lower RMSE, higher coverage, and robustness to ±15 % shape error. The anchor, not the detector, was the binding error there. At eye level the box carries too little depth information under occlusion, and M is worse than the frozen anchor.
+- **Established (exploratory synthetic, controlled inputs, closely matched geometry, development-set tuning).** On parametric ceiling views, using all four box edges with a declared shape removes most of the box-anchor position error for both classes: about 88–93 % lower RMSE. The error reduction holds, at a smaller margin (at least 4.7-fold), for ±15 % dimension errors within the same shape families. The higher clearance coverage comes from the clearance yaw rule, not from position (X4-01). The anchor, not the detector, was the binding error there. At eye level the box carries too little depth information under occlusion, and M is worse than the frozen anchor.
 - **Not established.**
   - Performance on held-out rendered scenes (Stage 2).
   - Performance with real detector boxes beyond one development clip.
   - Real-shape mismatch beyond E1_1001, where the ceiling forklift error rose to 0.86 m.
   - Any real-footage or population claim.
   - Any event-level effect (CR-038 open; no event metrics).
+
+## Corrections after the independent Stage 1 audit (30 Nov 2026)
+
+Codex audited Stage 1 at `b6a0f8c` and gave a CONDITIONAL GO, which the Research Owner accepted. Stage 1 results and artifacts are kept as executed. Method M is not redesigned, tuned or re-parameterised. The full correction evidence is in [`X4_stage2_preexecution_package.md`](X4_stage2_preexecution_package.md).
+
+- **X4-01, comparator fidelity.** "B-T24" in X4 tables means the **X4 rectangular, motion-heading comparator**. It uses the frozen v2 positions, but its clearance needs a motion heading, which production S4 does not. Stage 2 adds a diagnostic `B-T24-S4` that uses the production yaw fill and circumscribed-disc fallback on the same positions (`SubstrateBuilder._kinematics`). The Stage 1 decomposition above shows that the clearance coverage gain is a heading-rule effect.
+- **X4-02, X4-03, X4-04.** These are corrections to the Stage 2 evaluator and the input boundary; see the package.
+  - X4-04 changes M's numbers near the image border through an input-boundary conversion; `model_fit.py` itself is unchanged.
+  - Stage 1 ran without that conversion. On Stage 1 boxes near the border, about 63 forklift pass-1 fits per condition move by more than 1 mm, by up to 1.27 m. Person fits move by at most 0.01 m. These shifts are not reflected in the Stage 1 tables (`x4_audit_disclosures.json`).
+- **X4-05.** The shape-prior statement is corrected above.
+- **X4-06, measurand and oracle limits.**
+  - The measurand is the nominal footprint clearance: the signed distance from a 0.30 m person disc to the declared 3.03 × 1.13 m rectangle. It is not the physical gap between a worker and every part of a real forklift. The rendered forklift's tines reach 1.20 m beyond the nominal footprint (`blender_build.py`, `fork_tine_*`). Zero nominal-footprint clearance error is therefore not zero physical clearance error.
+  - The rendered worker's foot landmarks follow the swinging legs. On E1_1001 they sit up to 0.054 m above the floor (mean 0.027 m over 400 landmark rows), while the oracle foot arm projects them to the floor plane.
+  - The oracle landmark arm P is an input and coverage diagnostic only. On rendered clips its forklift error is about 0 by construction: the landmark pixels are simulator projections inverted through the same calibration. This is not independent accuracy evidence.
+- **X4-07.** The Stage 2 seeds are four seed-held-out development cases within shared generator and layout families. They share assets, trajectory templates and camera rigs with the development seeds. The scene is the experimental unit. The selection-rule text in `x4_stage2_seeds.json` misdescribes the allocation; it is kept byte-identical and corrected by an erratum in `x4_stage2_manifest.json`.
+- **Temporal.** Stage 1 speed and motion heading use 5 samples at 10 Hz over 0.4 s. Stage 2 uses 3 samples at 5 Hz over 0.4 s. Production S4 uses a 0.5 s window that is shifted at run edges. The three are not temporally equivalent.
 
 ## Reproduce
 

@@ -108,6 +108,29 @@ def frcnn():
     return one
 
 
+def model_identity(arm):
+    """Detector identity recorded in the raw output (X4-02): weight files and their SHA-256, model revision, library
+    versions. Recording only; detection is unchanged."""
+    import importlib.metadata as md
+    libs = {}
+    for name in ("torch", "transformers", "ultralytics"):
+        try:
+            libs[name] = md.version(name)
+        except md.PackageNotFoundError:
+            libs[name] = None
+    if arm == "gd":
+        snap = zp.WEIGHTS / "hf/hub" / ("models--" + zp.GD_REPO.replace("/", "--")) / "snapshots" / zp.GD_REV
+        return {"repo": zp.GD_REPO, "revision": zp.GD_REV, "libraries": libs,
+                "weights_sha256": {f: zp.sha256(snap / f) for f in sorted(zp.GD_FILES) if (snap / f).exists()}}
+    if arm in ("s2", "ywx"):
+        clip_te = zp.YW_FILE.parent / "clip/ViT-B-32.pt"
+        w = {zp.YW_FILE.name: zp.sha256(zp.YW_FILE)}
+        if clip_te.exists():
+            w["clip/ViT-B-32.pt"] = zp.sha256(clip_te)
+        return {"repo": "ultralytics yolov8s-worldv2", "revision": None, "libraries": libs, "weights_sha256": w}
+    return {"repo": arm, "revision": None, "libraries": libs, "weights_sha256": None}
+
+
 def track(dets_by_view):
     from rq1.tracking import bytetrack
     params = bytetrack.cprime_params(bytetrack.default_config()["params"], S2_THRESHOLDS)
@@ -147,7 +170,7 @@ def main():
                 times[view].append(round(time.perf_counter() - t1, 4))
         res = {"arm": arm, "classes": list(zp.CLASSES if arm == "s2" else ("person", "truck") if arm == "frcnn" else EXT_CLASSES), "score_floor": zp.SCORE_MIN,
                "staged_manifest_sha256": json.loads((clip / "staged_manifest.json").read_text())["files_sha256"],
-               "python": platform.python_version(), "frame_stride": STRIDE.get(arm, 1), "model_load_s": round(load_s, 2), "frame_s": times, "detections": dets}
+               "python": platform.python_version(), "frame_stride": STRIDE.get(arm, 1), "model": model_identity(arm), "model_load_s": round(load_s, 2), "frame_s": times, "detections": dets}
         (RAW / clip.name / f"{arm}.json").write_text(json.dumps(res, sort_keys=True))
         if arm == "s2":
             res["tracking"] = track(dets)

@@ -1,0 +1,190 @@
+{
+ "manifest_version": "x4-stage2-execution-v1",
+ "experiment": "M1c X4 Stage 2: method M against the frozen box anchor on rendered E1 clips",
+ "authority": "D-74 (amendments b, e); Owner directive on the independent X4 Stage 1 audit (Codex, b6a0f8c), 30 Nov 2026: corrections X4-01 to X4-07",
+ "status": "frozen for execution after targeted Codex verification; rendering and detector runs not started",
+ "declared_by": "Claude Code",
+ "declared_on": "2026-11-30",
+ "seeds_declaration": {
+  "file": "research/m1c/x4/x4_stage2_seeds.json",
+  "committed_at": "bdee7e7",
+  "note": "Kept byte-identical as the pre-rendering declaration; its selection_rule text is corrected by the erratum below."
+ },
+ "population": {
+  "description": "Four seed-held-out development cases within the shared generator (rq1-m1c-parametric-v1) and layout families A and B. They share the asset set, the trajectory templates and the camera rigs with the development seeds; they are independent of nothing except the seed draw. The independent experimental unit is the scene: four scenes, each seen from two views over 50 frames, support case-level statements only. E1_1001 is a development and qualification clip (used in P0 and in M's design) and is never pooled with the held-out cases.",
+  "erratum_selection_rule": "x4_stage2_seeds.json says 'one seed per family for each of the two worker-crossing interaction types (crossing; braking in family A, turn in family B), plus the stationary-forklift type in family B'. The actual allocation is: family A crossing (1014), family A braking (1016), family B turn (1021), family B stationary forklift (1023). There is no family B crossing case and no family A turn case: crossing appears in family A only, braking in family A only, turn in family B only, and stationary forklift in family B only. In allocation-v1 each (family, scenario type) has exactly one expansion seed, so the 'lowest seed' clause selected nothing beyond the type choice.",
+  "prior_access": "No Stage 2 seed has been rendered, staged or run through a detector in this repository (checked 30 Nov 2026: out/m1c/render/clips holds only E1_1001 and E2_2006). Untracked previews outside the repository cannot be excluded by inspection; the analytic scenes of seeds 1013-1024 are generated in memory by the X1 generator and could have been viewed in development tooling, which was not logged.",
+  "clips": [
+   {
+    "clip": "E1_1014",
+    "role": "held_out_development",
+    "seed": 1014,
+    "family": "A",
+    "kind": "crossing",
+    "detector_stride": 2,
+    "detector_provenance": "recorded"
+   },
+   {
+    "clip": "E1_1016",
+    "role": "held_out_development",
+    "seed": 1016,
+    "family": "A",
+    "kind": "braking",
+    "detector_stride": 2,
+    "detector_provenance": "recorded"
+   },
+   {
+    "clip": "E1_1021",
+    "role": "held_out_development",
+    "seed": 1021,
+    "family": "B",
+    "kind": "turn",
+    "detector_stride": 2,
+    "detector_provenance": "recorded"
+   },
+   {
+    "clip": "E1_1023",
+    "role": "held_out_development",
+    "seed": 1023,
+    "family": "B",
+    "kind": "stationary_forklift",
+    "detector_stride": 2,
+    "detector_provenance": "recorded"
+   },
+   {
+    "clip": "E1_1001",
+    "role": "development_qualification",
+    "seed": 1001,
+    "family": "A",
+    "kind": "straight_approach",
+    "detector_stride": 1,
+    "detector_provenance": "legacy_p0_unrecorded"
+   }
+  ]
+ },
+ "timeline": {
+  "fps": 10,
+  "n_frames": 100,
+  "views": [
+   "ceiling",
+   "eye"
+  ],
+  "evaluation_stride": 2,
+  "evaluated_frames": "0, 2, ..., 98: 50 per view",
+  "evaluated_interval_s": 0.2,
+  "effective_rate_hz": 5,
+  "timestamp_tolerance_s": 1e-09,
+  "speed_window": "centred 3 evaluated samples spanning 0.4 s (+/-1 evaluated frame), no bridging of a missing expected observation; no interpolation",
+  "stage1_difference": "Stage 1 used 5 samples at 10 Hz over the same 0.4 s span (x1_screen.window_speed half=2)",
+  "s4_difference": "Production S4 uses the T9.1 window w_v = 0.5 s shifted inside the contiguous run (edge frames keep a window), >= 3 samples spanning >= 0.25 s, on every decoded frame; it is evaluated here only as the B-T24-S4 diagnostic"
+ },
+ "renderer": {
+  "blender_version": "4.5.17 LTS",
+  "engine": "CYCLES",
+  "samples": 8,
+  "resolution_percentage": 50,
+  "script_sha256": "a71f553745e318f05eeb152a9d89f17904f628d08ca238897b45f25c2c237835",
+  "generator": "rq1-m1c-parametric-v1",
+  "spec_version": "rq1-m1c-render-spec-v1",
+  "command": "research/m1c/render/render_batch.sh E1:1014 E1:1016 E1:1021 E1:1023"
+ },
+ "staging": {
+  "width": 960,
+  "height": 540,
+  "command": "PYTHONPATH=src .venv/bin/python research/m1c/p0_stage.py out/m1c/render/clips/E1_1014 out/m1c/render/clips/E1_1016 out/m1c/render/clips/E1_1021 out/m1c/render/clips/E1_1023"
+ },
+ "detector": {
+  "arm": "gd",
+  "name": "Grounding DINO tiny (exploratory shared detector; not the registered S2 path)",
+  "classes": [
+   "person",
+   "forklift",
+   "pallet",
+   "cardboard box",
+   "wheel",
+   "boot"
+  ],
+  "score_floor": 0.05,
+  "thresholds": {
+   "person": 0.3,
+   "forklift": 0.3,
+   "wheel": 0.3
+  },
+  "selection": "top-score box per class among thresholded detections (p0_evaluate.dets / best_box)",
+  "matching": "P0 rule: the top box is matched when IoU with the reference visible box >= 0.5",
+  "stride": 2,
+  "max_missing_records": 0,
+  "max_corrupt_records": 0,
+  "model": {
+   "repo": "IDEA-Research/grounding-dino-tiny",
+   "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+   "weights_sha256": {
+    "added_tokens.json": "909e96cb32d92ce728a01bc99850cbba26196d74115c17ebeb019275412588f2",
+    "config.json": "eec82c5ab66e16df12a9a212e68ac011779927c2536cf9078658e35d85f0c67a",
+    "model.safetensors": "1a2412ef99bd74bcd3c2a246fa1e48581f8889a1300c9051974741314fc042f3",
+    "preprocessor_config.json": "8454179ba95e2ad22947835aad7b45862a601fc0055ab88bf1ee70892d3aea60",
+    "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+    "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "tokenizer_config.json": "d40ab645b68211910b9170d22433d43186a6ec8ee6fd10ba170524b25bf4fb56",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+   }
+  },
+  "command": "tools/offline_tests.sh env HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 P0_GD_STRIDE=2 PYTHONPATH=src ../ai-surveillance/.venv-det/bin/python research/m1c/p0_detect.py out/m1c/p0/staged/<clip> gd s2"
+ },
+ "s2": {
+  "required": true,
+  "name": "registered S2 path (YOLO-World v2-s, person/forklift, thresholds 0.20/0.05); counts only, to show its limitation on these assets",
+  "classes": [
+   "person",
+   "forklift"
+  ],
+  "weights_sha256": {
+   "yolov8s-worldv2.pt": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
+   "clip/ViT-B-32.pt": "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af"
+  }
+ },
+ "method_m": {
+  "module": "src/rq1/measure/model_fit.py",
+  "module_sha256": "48da99bf0d31fe578fba034e24082a2bf5af39e79a0a42a67ae937c7838fe393",
+  "freeze_commit": "bdee7e7",
+  "person": {
+   "radius_m": 0.25,
+   "height_m": 1.75
+  },
+  "forklift": {
+   "length_m": 3.03,
+   "width_m": 1.13,
+   "height_m": 2.1
+  },
+  "heading_gate_mps": 0.3,
+  "two_pass": "pass 1 joint (x, y, yaw) with 6 yaw starts; pass 2 (x, y) refit at the motion heading of pass-1 positions (+/-1 evaluated frame) where speed >= 0.3 m/s; pass 1 kept if the refit fails",
+  "input_adapter": "image_extent_to_m_domain",
+  "input_adapter_note": "X4-04: input boxes are in continuous pixel-edge coordinates, image extent [0, W] x [0, H] (mask boxes have exclusive maxima; detector boxes are normalised output times W, H; K has principal point W/2, H/2). Frozen M reads the calibration width/height as a pixel count whose last edge is width - 1. At the input boundary M receives the same intrinsics and pose with width W + 1 and height H + 1, so it clips to [0, W] x [0, H], and the box clamped to [0, W] x [0, H]. model_fit.py is byte-identical to bdee7e7. This changes M's numbers near the image border relative to the pre-audit path; the effect is disclosed in x4_audit_disclosures.json and X4_stage2_preexecution_package.md and needs independent verification before this configuration is the execution freeze."
+ },
+ "comparators": {
+  "B-T24": "registered X4 comparator: the X4 rectangular, motion-heading comparator (frozen v2 box_t24 positions; rectangle at the centred-window motion heading, else clearance unavailable)",
+  "B-T24-S4": "diagnostic: same positions; production SubstrateBuilder._kinematics (shifted window, fill_yaw carry-forward and backfill) and the circumscribed-disc fallback of SubstrateBuilder._pair",
+  "B-raw": "diagnostic: v1 bottom-centre anchor",
+  "W, W2": "automated wheel layout (Grounding DINO full path), per view and pooled",
+  "P": "oracle landmark input (reference source only): an input and coverage diagnostic, never accuracy evidence"
+ },
+ "evaluation_code_sha256": {
+  "research/m1c/x4/x4_stage2.py": "926c1ec88c0fb1c64508c71690fd586befe230eeaa0b3448ab3e1d0cea2224c9",
+  "research/m1c/x4/x4_s2_core.py": "fe53de51d91963af0487a81085e154604e882714b297aa4de1afab9bfdd3c2e1",
+  "research/m1c/x4/x4_s2_validate.py": "2a71c6110808a599cfdaa52133285199a3aafd83df35f89772cc1eca9e2758a6",
+  "research/m1c/x4/x4_stage2_seeds.json": "90e346a585974d7f4f3b292c42a703f8e6503d451708f412e1cf2a16d5cc274f",
+  "research/m1c/p0_evaluate.py": "f1f6c53fdd32cef60df11a8a7c5db0a3840055887532290589d123e0a7403827",
+  "research/m1c/x1_screen.py": "94674d6fd0a21196b148f676841569fabf35addb8a1a5c2f4046cac45accc672",
+  "research/m1c/p0_detect.py": "8aa6df1072a7f70748b12d309a86f6afade82b4bdab1ee056e4601f6f71e1c5c",
+  "research/m1c/p0_stage.py": "459d776cdbef4bdff78a0f8917608f711d171f23fbb11fbfed8fbd6866dc23bf",
+  "research/m1c/render/blender_build.py": "a71f553745e318f05eeb152a9d89f17904f628d08ca238897b45f25c2c237835",
+  "research/m1c/render/export_spec.py": "037c5cf58ad2f3d100e2c3bd190d41278c7cfaf11a265ce85ff0e6c4275840fe",
+  "research/m1c/render/render_batch.sh": "b02a12a81ef646914cae7ea53af57a33a9a376a801750344d61d771e3d3d231d",
+  "src/rq1/measure/estimators.py": "3f80e01641b5e4170646bfc1be7e81703f4e55f9e7a8b5bcacbb996e8bdff368",
+  "src/rq1/measure/camera.py": "0a568b4952adc659e90fc187d3588822857f1cfb96f2d5ec19cf56aaaa1d7858",
+  "src/rq1/measure/render_io.py": "2ecf0e05ab8882aee035c94a7bb26a8933be60b54700702cb63f9cb1aadde797",
+  "src/rq1/substrate/geometry.py": "bf04277fc193f5db156d3e2ffc822df721a21bd033234327b76d9600290fad82",
+  "src/rq1/substrate/kinematics.py": "0220cac7bba5f01b4501fc52e420c298d76cfb948ede02989c773329b8bd5ff5",
+  "src/rq1/substrate/builder.py": "b555edec10ae6fe24a0c6f59241a853fcc0e04dc3713e5f47f7b2d72982f080b"
+ }
+}

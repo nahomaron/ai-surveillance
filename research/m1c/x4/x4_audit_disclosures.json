@@ -1,0 +1,576 @@
+{
+ "experiment": "X4 audit disclosures",
+ "m_input_adapter_effect_E1_1001": {
+  "detector_full|ceiling": {
+   "estimates_changed": {
+    "forklift": 3
+   },
+   "frames": 50,
+   "position_change_m": {
+    "forklift": {
+     "max": 0.004499243054897407,
+     "median": 0.0036443122874967094,
+     "n": 3
+    }
+   },
+   "status_changed": {}
+  },
+  "detector_full|eye": {
+   "estimates_changed": {
+    "forklift": 13
+   },
+   "frames": 50,
+   "position_change_m": {
+    "forklift": {
+     "max": 1.3026221314943773,
+     "median": 0.021703225043934123,
+     "n": 13
+    }
+   },
+   "status_changed": {}
+  },
+  "detector_matched|ceiling": {
+   "estimates_changed": {
+    "forklift": 3
+   },
+   "frames": 50,
+   "position_change_m": {
+    "forklift": {
+     "max": 0.004499243054897407,
+     "median": 0.0036443122874967094,
+     "n": 3
+    }
+   },
+   "status_changed": {}
+  },
+  "detector_matched|eye": {
+   "estimates_changed": {},
+   "frames": 50,
+   "position_change_m": {},
+   "status_changed": {}
+  },
+  "metric_change": {
+   "detector_full|M|ceiling|clearance": {
+    "image_extent_to_m_domain": {
+     "n": 17,
+     "rmse": 0.701701764831995
+    },
+    "none": {
+     "n": 17,
+     "rmse": 0.7018955589482352
+    }
+   },
+   "detector_full|M|ceiling|forklift_pos": {
+    "image_extent_to_m_domain": {
+     "n": 45,
+     "rmse": 1.3453435704050583
+    },
+    "none": {
+     "n": 45,
+     "rmse": 1.3453384574302727
+    }
+   },
+   "detector_full|M|ceiling|person_pos": {
+    "image_extent_to_m_domain": {
+     "n": 17,
+     "rmse": 0.4328581322321773
+    },
+    "none": {
+     "n": 17,
+     "rmse": 0.432858132237298
+    }
+   },
+   "detector_full|M|eye|clearance": {
+    "image_extent_to_m_domain": {
+     "n": 30,
+     "rmse": 1.1154594635257369
+    },
+    "none": {
+     "n": 30,
+     "rmse": 1.1154593449749204
+    }
+   },
+   "detector_full|M|eye|forklift_pos": {
+    "image_extent_to_m_domain": {
+     "n": 44,
+     "rmse": 4.764948431435141
+    },
+    "none": {
+     "n": 44,
+     "rmse": 4.796778492721813
+    }
+   },
+   "detector_full|M|eye|person_pos": {
+    "image_extent_to_m_domain": {
+     "n": 30,
+     "rmse": 0.16536779375377136
+    },
+    "none": {
+     "n": 30,
+     "rmse": 0.16536779375377136
+    }
+   },
+   "detector_matched|M|ceiling|clearance": {
+    "image_extent_to_m_domain": {
+     "n": 16,
+     "rmse": 0.7155846669838372
+    },
+    "none": {
+     "n": 16,
+     "rmse": 0.7157865778859791
+    }
+   },
+   "detector_matched|M|ceiling|forklift_pos": {
+    "image_extent_to_m_domain": {
+     "n": 44,
+     "rmse": 0.8154503027073436
+    },
+    "none": {
+     "n": 44,
+     "rmse": 0.8154416754913829
+    }
+   },
+   "detector_matched|M|ceiling|person_pos": {
+    "image_extent_to_m_domain": {
+     "n": 16,
+     "rmse": 0.1270305113968434
+    },
+    "none": {
+     "n": 16,
+     "rmse": 0.12703051141538294
+    }
+   },
+   "detector_matched|M|eye|clearance": {
+    "image_extent_to_m_domain": {
+     "n": 29,
+     "rmse": 0.9492138064366711
+    },
+    "none": {
+     "n": 29,
+     "rmse": 0.9492138064366711
+    }
+   },
+   "detector_matched|M|eye|forklift_pos": {
+    "image_extent_to_m_domain": {
+     "n": 32,
+     "rmse": 1.6629849731735096
+    },
+    "none": {
+     "n": 32,
+     "rmse": 1.6629849731735096
+    }
+   },
+   "detector_matched|M|eye|person_pos": {
+    "image_extent_to_m_domain": {
+     "n": 30,
+     "rmse": 0.16536779375377136
+    },
+    "none": {
+     "n": 30,
+     "rmse": 0.16536779375377136
+    }
+   },
+   "reference_box|M|ceiling|clearance": {
+    "image_extent_to_m_domain": {
+     "n": 30,
+     "rmse": 0.7790007819958374
+    },
+    "none": {
+     "n": 30,
+     "rmse": 0.7790699849255245
+    }
+   },
+   "reference_box|M|ceiling|forklift_pos": {
+    "image_extent_to_m_domain": {
+     "n": 44,
+     "rmse": 0.8568630639188611
+    },
+    "none": {
+     "n": 44,
+     "rmse": 0.8568630639122246
+    }
+   },
+   "reference_box|M|ceiling|person_pos": {
+    "image_extent_to_m_domain": {
+     "n": 32,
+     "rmse": 0.1573858589929091
+    },
+    "none": {
+     "n": 32,
+     "rmse": 0.15731144862782942
+    }
+   },
+   "reference_box|M|eye|clearance": {
+    "image_extent_to_m_domain": {
+     "n": 35,
+     "rmse": 1.500938688301794
+    },
+    "none": {
+     "n": 35,
+     "rmse": 1.500938688301794
+    }
+   },
+   "reference_box|M|eye|forklift_pos": {
+    "image_extent_to_m_domain": {
+     "n": 50,
+     "rmse": 1.9657110551233703
+    },
+    "none": {
+     "n": 50,
+     "rmse": 1.9604690505599682
+    }
+   },
+   "reference_box|M|eye|person_pos": {
+    "image_extent_to_m_domain": {
+     "n": 35,
+     "rmse": 0.2155432284596471
+    },
+    "none": {
+     "n": 35,
+     "rmse": 0.2155432284596471
+    }
+   }
+  },
+  "reference_box|ceiling": {
+   "estimates_changed": {
+    "person": 1
+   },
+   "frames": 50,
+   "position_change_m": {
+    "person": {
+     "max": 0.01211894365963735,
+     "median": 0.01211894365963735,
+     "n": 1
+    }
+   },
+   "status_changed": {}
+  },
+  "reference_box|eye": {
+   "estimates_changed": {
+    "forklift": 12
+   },
+   "frames": 50,
+   "position_change_m": {
+    "forklift": {
+     "max": 0.45890517411150383,
+     "median": 0.09175925473281014,
+     "n": 12
+    }
+   },
+   "status_changed": {}
+  }
+ },
+ "stage1": {
+  "b_t24_clearance_decomposition": {
+   "s0|ceiling": {
+    "coverage_position_limit": 0.9740018570102136,
+    "coverage_rect_motion": 0.6740947075208914,
+    "forklift_position_unavailable": 0,
+    "heading_unavailable": 323,
+    "pair_frames": 1077,
+    "person_position_unavailable": 28,
+    "rect_motion_available": 726,
+    "rect_motion_err": {
+     "bias": 1.4548787715794727,
+     "n": 726,
+     "p95_abs": 2.7853083043704263,
+     "rmse": 1.6156188304182897
+    },
+    "reproduces_stage1_b_t24": true,
+    "s4_available_disc": 191,
+    "s4_available_rectangle": 858,
+    "s4_disc_err": {
+     "bias": 0.8501400176540449,
+     "n": 191,
+     "p95_abs": 2.683512261629933,
+     "rmse": 1.3742098900282227
+    },
+    "s4_err": {
+     "bias": 1.2145195526361336,
+     "n": 1049,
+     "p95_abs": 2.684145418038225,
+     "rmse": 1.5258502133856566
+    },
+    "s4_err_on_heading_lost_frames": {
+     "bias": 0.6745400499261264,
+     "n": 323,
+     "p95_abs": 2.6570638168122964,
+     "rmse": 1.3021231419581831
+    },
+    "s4_rect_err": {
+     "bias": 1.2956343442230553,
+     "n": 858,
+     "p95_abs": 2.673061046605119,
+     "rmse": 1.5575992784629502
+    },
+    "stage1_m_coverage": 0.9740018570102136
+   },
+   "s0|eye": {
+    "coverage_position_limit": 0.5939130434782609,
+    "coverage_rect_motion": 0.38782608695652177,
+    "forklift_position_unavailable": 98,
+    "heading_unavailable": 237,
+    "pair_frames": 1150,
+    "person_position_unavailable": 369,
+    "rect_motion_available": 446,
+    "rect_motion_err": {
+     "bias": -0.017359645547733265,
+     "n": 446,
+     "p95_abs": 0.7857846343291084,
+     "rmse": 0.3618902928261993
+    },
+    "reproduces_stage1_b_t24": true,
+    "s4_available_disc": 119,
+    "s4_available_rectangle": 564,
+    "s4_disc_err": {
+     "bias": -0.6646280326650736,
+     "n": 119,
+     "p95_abs": 1.1132181234919947,
+     "rmse": 0.7253614252677829
+    },
+    "s4_err": {
+     "bias": -0.13602113627394308,
+     "n": 683,
+     "p95_abs": 1.0837554937779728,
+     "rmse": 0.45280723669906303
+    },
+    "s4_err_on_heading_lost_frames": {
+     "bias": -0.3581649380176122,
+     "n": 237,
+     "p95_abs": 1.1105251517206878,
+     "rmse": 0.5862873801152905
+    },
+    "s4_rect_err": {
+     "bias": -0.024488830120495315,
+     "n": 564,
+     "p95_abs": 0.7942980736465426,
+     "rmse": 0.37051511095345135
+    },
+    "stage1_m_coverage": 0.7791304347826087
+   },
+   "s2_cal|ceiling": {
+    "coverage_position_limit": 0.9740018570102136,
+    "coverage_rect_motion": 0.6740947075208914,
+    "forklift_position_unavailable": 0,
+    "heading_unavailable": 323,
+    "pair_frames": 1077,
+    "person_position_unavailable": 28,
+    "rect_motion_available": 726,
+    "rect_motion_err": {
+     "bias": 1.5807380284491037,
+     "n": 726,
+     "p95_abs": 2.939100992458295,
+     "rmse": 1.7373139868313239
+    },
+    "reproduces_stage1_b_t24": true,
+    "s4_available_disc": 191,
+    "s4_available_rectangle": 858,
+    "s4_disc_err": {
+     "bias": 0.9315208418823496,
+     "n": 191,
+     "p95_abs": 2.7896952164692257,
+     "rmse": 1.4386999196171186
+    },
+    "s4_err": {
+     "bias": 1.3250303896036253,
+     "n": 1049,
+     "p95_abs": 2.8251517784796794,
+     "rmse": 1.6334603631116202
+    },
+    "s4_err_on_heading_lost_frames": {
+     "bias": 0.7503914206834196,
+     "n": 323,
+     "p95_abs": 2.7650716265217268,
+     "rmse": 1.3719597260821204
+    },
+    "s4_rect_err": {
+     "bias": 1.412629834376077,
+     "n": 858,
+     "p95_abs": 2.8648681147430475,
+     "rmse": 1.6737349285846101
+    },
+    "stage1_m_coverage": 0.9740018570102136
+   },
+   "s2_cal|eye": {
+    "coverage_position_limit": 0.6478260869565218,
+    "coverage_rect_motion": 0.4956521739130435,
+    "forklift_position_unavailable": 71,
+    "heading_unavailable": 175,
+    "pair_frames": 1150,
+    "person_position_unavailable": 334,
+    "rect_motion_available": 570,
+    "rect_motion_err": {
+     "bias": -0.1991717471308274,
+     "n": 570,
+     "p95_abs": 1.0750537001249436,
+     "rmse": 0.46945266253844353
+    },
+    "reproduces_stage1_b_t24": true,
+    "s4_available_disc": 0,
+    "s4_available_rectangle": 745,
+    "s4_disc_err": {
+     "bias": null,
+     "n": 0,
+     "p95_abs": null,
+     "rmse": null
+    },
+    "s4_err": {
+     "bias": -0.20304095291126703,
+     "n": 745,
+     "p95_abs": 0.9735200445083908,
+     "rmse": 0.4636047494605228
+    },
+    "s4_err_on_heading_lost_frames": {
+     "bias": -0.21555147749056777,
+     "n": 175,
+     "p95_abs": 0.7179524671097489,
+     "rmse": 0.44559361028598765
+    },
+    "s4_rect_err": {
+     "bias": -0.20304095291126703,
+     "n": 745,
+     "p95_abs": 0.9735200445083908,
+     "rmse": 0.4636047494605228
+    },
+    "stage1_m_coverage": 0.7791304347826087
+   },
+   "s2|ceiling": {
+    "coverage_position_limit": 0.9740018570102136,
+    "coverage_rect_motion": 0.6759517177344475,
+    "forklift_position_unavailable": 0,
+    "heading_unavailable": 321,
+    "pair_frames": 1077,
+    "person_position_unavailable": 28,
+    "rect_motion_available": 728,
+    "rect_motion_err": {
+     "bias": 1.455308953694628,
+     "n": 728,
+     "p95_abs": 2.8195026171696256,
+     "rmse": 1.6167464877022084
+    },
+    "reproduces_stage1_b_t24": true,
+    "s4_available_disc": 191,
+    "s4_available_rectangle": 858,
+    "s4_disc_err": {
+     "bias": 0.8497534621393521,
+     "n": 191,
+     "p95_abs": 2.684399316643262,
+     "rmse": 1.377022566885539
+    },
+    "s4_err": {
+     "bias": 1.216674080179994,
+     "n": 1049,
+     "p95_abs": 2.6924654990047445,
+     "rmse": 1.5303549352153822
+    },
+    "s4_err_on_heading_lost_frames": {
+     "bias": 0.6757521038821457,
+     "n": 321,
+     "p95_abs": 2.655336536325995,
+     "rmse": 1.3138334572777706
+    },
+    "s4_rect_err": {
+     "bias": 1.2983545441027942,
+     "n": 858,
+     "p95_abs": 2.7184499932554527,
+     "rmse": 1.5624419964253893
+    },
+    "stage1_m_coverage": 0.9740018570102136
+   },
+   "s2|eye": {
+    "coverage_position_limit": 0.5860869565217391,
+    "coverage_rect_motion": 0.44521739130434784,
+    "forklift_position_unavailable": 103,
+    "heading_unavailable": 162,
+    "pair_frames": 1150,
+    "person_position_unavailable": 373,
+    "rect_motion_available": 512,
+    "rect_motion_err": {
+     "bias": -0.03580611321251076,
+     "n": 512,
+     "p95_abs": 0.7990572285178286,
+     "rmse": 0.4102052183134064
+    },
+    "reproduces_stage1_b_t24": true,
+    "s4_available_disc": 0,
+    "s4_available_rectangle": 674,
+    "s4_disc_err": {
+     "bias": null,
+     "n": 0,
+     "p95_abs": null,
+     "rmse": null
+    },
+    "s4_err": {
+     "bias": -0.06516903683686008,
+     "n": 674,
+     "p95_abs": 0.8013861203857743,
+     "rmse": 0.4147075537581077
+    },
+    "s4_err_on_heading_lost_frames": {
+     "bias": -0.1622179746879227,
+     "n": 162,
+     "p95_abs": 0.813526665463538,
+     "rmse": 0.4294949138371445
+    },
+    "s4_rect_err": {
+     "bias": -0.06516903683686008,
+     "n": 674,
+     "p95_abs": 0.8013861203857743,
+     "rmse": 0.4147075537581077
+    },
+    "stage1_m_coverage": 0.7791304347826087
+   }
+  },
+  "border_boxes": {
+   "s0": {
+    "boxes": 4273,
+    "forklift_pass1_change_m": {
+     "changed_over_1mm": 61,
+     "max": 0.5965635685895267,
+     "median": 0.0,
+     "near_border_fits": 203
+    },
+    "person_fit_change_m": {
+     "changed_over_1mm": 28,
+     "max": 0.004333328140554653,
+     "median": 0.0,
+     "near_border_fits": 123
+    },
+    "status_changed": 0
+   },
+   "s2": {
+    "boxes": 4273,
+    "forklift_pass1_change_m": {
+     "changed_over_1mm": 63,
+     "max": 1.2675309658822305,
+     "median": 1.341713212579679e-14,
+     "near_border_fits": 194
+    },
+    "person_fit_change_m": {
+     "changed_over_1mm": 23,
+     "max": 0.0051487896857406535,
+     "median": 2.0739935523134706e-11,
+     "near_border_fits": 95
+    },
+    "status_changed": 0
+   },
+   "s2_cal": {
+    "boxes": 4273,
+    "forklift_pass1_change_m": {
+     "changed_over_1mm": 68,
+     "max": 1.067323024533648,
+     "median": 1.6534497496617697e-14,
+     "near_border_fits": 187
+    },
+    "person_fit_change_m": {
+     "changed_over_1mm": 28,
+     "max": 0.009213039101318038,
+     "median": 1.4616994307007688e-09,
+     "near_border_fits": 93
+    },
+    "status_changed": 0
+   }
+  }
+ },
+ "status": "exploratory synthetic; nothing validated"
+}

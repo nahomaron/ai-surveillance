@@ -67,3 +67,73 @@ Paired comparison M vs B-T24 on frames both estimate, with a scene-cluster boots
 - Parametric solids in Stage 1. The rendered assets in Stage 2 are procedural and recognised poorly by S2 (D-73 open).
 - Four held-out rendered scenes support case-level, not population, statements.
 - Simulator reference only. No physical reference and no manual landmarks: these are deferred, with two annotators (amendment f).
+
+## 8. Stage 2 as corrected after the independent Stage 1 audit (30 Nov 2026)
+
+Codex audited Stage 1 at `b6a0f8c` (CONDITIONAL GO, accepted by the Research Owner). The corrections below concern experimental validity, input conventions, comparator fidelity, provenance and reporting. Sections 1–7 stand except where amended here. Method M, its priors and its parameters are unchanged. The execution configuration is the frozen manifest [`x4_stage2_manifest.json`](x4_stage2_manifest.json). The evidence is in [`X4_stage2_preexecution_package.md`](X4_stage2_preexecution_package.md).
+
+**Population (X4-07).**
+- Four seed-held-out development cases within the shared generator and layout families: 1014 A crossing, 1016 A braking, 1021 B turn, 1023 B stationary forklift.
+- They are not independent of the simulation distribution, the asset set or the trajectory templates.
+- The scene is the experimental unit. Two views and 50 frames per view do not make four scenes a large sample.
+- E1_1001 is the development and qualification clip. It is reported separately and never pooled with the held-out cases.
+
+**Input gate (X4-02).** `x4_s2_validate.py` enforces the manifest before any estimate. Any undeclared, missing or inconsistent input stops the run. It checks:
+- declared clip identities, and the scene against the generator for the declared seed;
+- seed, family and scenario type;
+- views, expected frames, physical timestamps (t = k / 10 s) and the 0.2 s evaluated interval (5 Hz);
+- renderer settings and script hash;
+- every staged-file hash and the staged digest;
+- calibration consistency;
+- detector arm, vocabulary, score floor, stride, model revision and weight hashes (recorded by the corrected `p0_detect.py`), with zero missing and zero corrupt records;
+- Method M module hash and parameters, and the hash of every evaluation code file.
+
+The eligible population is the declared timeline, not the detector's output keys.
+
+**Frame accounting (X4-02).** Each frame row separates these outcomes:
+- the object is unobservable (not eligible);
+- a valid detector record with no detection;
+- a P0-unmatched (wrong) detection;
+- a missing or corrupt detector record, which stays in the denominator;
+- an estimator rejection, with its reason:
+  - no floor intersection;
+  - resolution gate;
+  - M without an initial ray;
+  - M with too few informative edges;
+  - M solver failure or behind the camera;
+  - M physical-bound rejection.
+
+**Sources (X4-03).**
+- `reference_box`: the render-mask box. It is not an independent physical accuracy measurement: it carries shape mismatch, occlusion and truncation.
+- `detector_matched`: the top Grounding DINO box, only where it is P0-matched (IoU ≥ 0.5).
+- `detector_full`: the top box whatever its match. This is the full automated path, including misses and wrong detections.
+
+The difference between the reference and detector arms is not attributed only to detector localisation.
+
+**Comparators (X4-01).**
+- `B-T24`: the registered comparator, kept for continuity and named the X4 rectangular, motion-heading comparator.
+- `B-T24-S4` (diagnostic): the same positions, with the production `SubstrateBuilder._kinematics` yaw fill (carry-forward, backfill) and the circumscribed-disc fallback.
+- `B-raw` (diagnostic).
+- `W` and `W2`: the automated wheel path, Grounding DINO only.
+- `P`: oracle landmark input, a coverage diagnostic only.
+
+The remaining differences between `B-T24-S4` and full production S4 are listed in the results (`s4_diagnostic_differences`). Clearance availability is decomposed into position losses, heading losses and resolution-gate losses.
+
+**Pixel convention (X4-04).**
+- Boxes use continuous pixel-edge coordinates with image extent [0, W] × [0, H]; mask maxima are exclusive.
+- At the input boundary, M receives the image extent as its clipping domain: calibration width + 1 and height + 1, with intrinsics unchanged, and the box clamped to the extent.
+- `model_fit.py` is byte-identical to the freeze. This changes M's numbers near the border relative to the pre-audit path. The effect is disclosed, and this configuration becomes the execution freeze only after independent verification.
+- M fit diagnostics are reported descriptively: residual, informative and border edges, physical-bound ratio, pass, failure reasons by motion segment, and yaw error. No residual threshold, solver acceptance rule, occlusion correction or orientation estimator is added.
+
+**Metrics (X4-03).** For position, clearance and speed, reported per view and per scene, with motion segments for the forklift and for clearance:
+- RMSE, median, p95 and signed bias (bias for clearance and speed) on each method's own support;
+- the same on the intersection of each method pair's support;
+- coverage over the complete eligible population.
+
+Scene-cluster bootstrap intervals are descriptive: with four clusters they are unreliable. Every metric is computed from the frame-keyed CSV, and `x4_stage2_recompute.py` recomputes it independently.
+
+**Temporal controls.**
+- Stage 2 inference runs on every 2nd frame of the 10 fps recording, so the effective rate is 5 Hz. The speed window is 3 centred samples over 0.4 s.
+- Windows never bridge a missing expected observation, and no interpolation is used.
+- Stage 1 used 5 samples at 10 Hz. Production S4 uses a 0.5 s window that is shifted at run edges, which `B-T24-S4` reproduces.
+- No temporal equivalence is claimed between these implementations.

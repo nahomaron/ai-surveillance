@@ -1,274 +1,403 @@
-"""M1c X4 Stage 2: B-T24, M, W and oracle-landmark P on rendered E1 clips, with oracle mask boxes and Grounding DINO
-boxes on identical frames. Exploratory synthetic evidence (D-74). Nothing validated; no criterion applied.
+"""M1c X4 Stage 2 evaluator (corrected after the independent X4 Stage 1 audit, 30 Nov 2026; corrections X4-01 to X4-04,
+X4-07 and the temporal controls). Exploratory synthetic evidence (D-74). Nothing validated; no criterion applied.
 
-  PYTHONPATH=src .venv/bin/python research/m1c/x4/x4_stage2.py E1_1001 E1_1014 E1_1016 E1_1021 E1_1023
-    -> research/m1c/x4/x4_stage2_results.json, x4_stage2_frames.csv
+  PYTHONPATH=src .venv/bin/python research/m1c/x4/x4_stage2.py qualification   # E1_1001 only (development clip)
+  PYTHONPATH=src .venv/bin/python research/m1c/x4/x4_stage2.py held_out        # the four declared held-out seeds
+    -> research/m1c/x4/stage2/<population>/{x4_stage2_results.json, x4_stage2_frames.csv.gz}
 
-Prerequisites per clip (P0 tooling, unchanged): rendered clip in out/m1c/render/clips/<clip>; staged RGB-only tree
-(p0_stage.py); Grounding DINO raw output out/m1c/p0/raw/<clip>/gd.json (p0_detect.py with P0_GD_STRIDE=2) and the
-registered S2 output s2.json. E1_1001 is a development clip (used in P0 and in M's design), reported separately from
-the held-out seeds declared in x4_stage2_seeds.json.
+The population comes from the frozen execution manifest (`x4_stage2_manifest.json`) by role; no clip list is accepted
+on the command line, so an arbitrary clip cannot be evaluated or labelled held-out. The gate (`x4_s2_validate`) runs on
+the code and every clip before any estimate; an undeclared, missing or inconsistent input stops the run
+(`X4InputError`).
 
-Frames: the frames Grounding DINO processed in a view (every 2nd frame) are the paired frame set for every box source
-and method, so oracle and automated arms are scored on identical frames. Eligible = the reference object has a visible
-mask (>= 30 px, P0 rule) on a paired frame. Speed and motion heading use the S4 estimator on +/-1 paired frame (0.4 s
-span, X1's span at 10 fps). Clearance: person radius 0.30 m, declared rectangle 3.03 x 1.13 m, as P0.
-
-Methods
-- B-T24: frozen v2 box anchor (estimators.box_t24). Heading from motion.
-- M: rq1.measure.model_fit, frozen at the commit adding x4_stage2_seeds.json (two-pass forklift, as Stage 1).
-- W (Grounding DINO only): P0 wheel_pose on automated wheel candidates, per view and pooled over both views (W2).
-- P (oracle input, Method B): rigid wheel layout from the reference wheel-contact pixels that are in the image and
-  clear of other assets (P0's "inferable" rule: a contact under its own tyre or body counts), with identities. Person: mean of such foot pixels. Never an automated result.
-Evaluation reads reference/ and sim/; estimators never do.
+Frame population: the declared evaluated frames (every 2nd frame, 0..98, 50 per view; t = k / 10 s; 5 Hz), whatever
+the detector returned. Each (clip, source, method, view, frame) gives one row (`x4_s2_core` lists the fields' meaning):
+- sources: reference_box (render-mask box), detector_matched (top Grounding DINO box only when P0-matched, IoU >= 0.5),
+  detector_full (top box whatever its match: the full automated path, misses and wrong detections included);
+- eligibility: the object has a visible mask (>= 30 px) in that view and frame (P0 rule); clearance needs both objects;
+- availability and the reason when unavailable are recorded per quantity.
+The reference-box arm is not an independent physical accuracy measurement: it carries shape mismatch, occlusion and
+truncation; the difference between it and the detector arms is not only detector localisation error.
 """
 from __future__ import annotations
 
 import csv
+import gzip
 import hashlib
+import io
 import json
 import math
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
-
-import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "research/m1c"))
+sys.path.insert(0, str(ROOT / "research/m1c/x4"))
 import p0_evaluate as p0  # noqa: E402
+import x1_screen as x1  # noqa: E402
+import x4_s2_core as core  # noqa: E402
+import x4_s2_validate as val  # noqa: E402
 from rq1.measure import estimators as est  # noqa: E402
-from rq1.measure import model_fit as mf  # noqa: E402
-from rq1.substrate import geometry, kinematics  # noqa: E402
 
 HERE = ROOT / "research/m1c/x4"
-DEV_CLIPS = ("E1_1001",)
-HEADING_GATE = 0.3
-PAIR_STRIDE = 2  # paired frame set: every 2nd frame (E1_1001 was detected at every frame in P0; aligned here)
-PERSON_R = 0.30
-D_THRESH = (1.0, 3.0)
-FORK = mf.ForkliftShape()
-PERSON = mf.PersonShape()
+win = core.win  # kept for tests/measure/test_x4_metrics.py
+POPULATIONS = {"held_out": "held_out_development", "qualification": "development_qualification"}
+PAIRS = (("B-T24", "M"), ("B-T24", "B-T24-S4"), ("B-T24-S4", "M"), ("B-T24", "B-raw"))
+
+FIELDS = ["clip", "role", "seed", "family", "kind", "source", "method", "view", "frame", "t_s", "person_id", "forklift_id",
+          "person_eligible", "forklift_eligible", "person_box_status", "forklift_box_status", "person_iou", "forklift_iou",
+          "person_box", "forklift_box",
+          "person_ref_x", "person_ref_y", "person_est_x", "person_est_y", "person_pos_status", "person_pos_err_m",
+          "forklift_ref_x", "forklift_ref_y", "forklift_ref_yaw", "forklift_est_x", "forklift_est_y", "forklift_est_yaw",
+          "forklift_yaw_source", "forklift_yaw_err_deg", "forklift_pos_status", "forklift_pos_err_m",
+          "clearance_ref_m", "clearance_est_m", "clearance_status", "clearance_err_m",
+          "person_ref_speed_mps", "person_est_speed_mps", "person_speed_status", "person_speed_err_mps",
+          "forklift_ref_speed_mps", "forklift_est_speed_mps", "forklift_speed_status", "forklift_speed_err_mps",
+          "forklift_segment",
+          "m_person_rms_px", "m_person_edges_used", "m_person_border_edges", "m_person_bound_ratio",
+          "m_forklift_rms_px", "m_forklift_edges_used", "m_forklift_border_edges", "m_forklift_bound_ratio", "m_forklift_pass"]
 
 
-def win(t, xy, idx, i, half=1):
-    """S4 velocity fit on paired frames idx[i-half .. i+half]; None if any is missing."""
-    js = range(i - half, i + half + 1)
-    if any(j < 0 or j >= len(idx) or xy[idx[j]] is None for j in js):
-        return None
-    ks = [idx[j] for j in js]
-    return kinematics.fit_velocity([t[k] for k in ks], [xy[k][0] for k in ks], [xy[k][1] for k in ks])
+def default_paths(clip: str) -> dict:
+    return {"clip": p0.CLIPS / clip, "staged": p0.STAGED / clip, "raw": p0.RAW / clip}
 
 
-def m_positions(cal, boxes, idx, t):
-    person = {k: mf.fit_person(cal, boxes["person"][k], PERSON) for k in idx}
-    p1 = {k: mf.fit_forklift(cal, boxes["forklift"][k], FORK) for k in idx}
-    xy1 = {k: (f.x, f.y) if f else None for k, f in p1.items()}
-    fork, yaw = {}, {}
+def _dist(a, b):
+    return None if a is None or b is None else math.dist(a, b)
+
+
+def _sub(a, b):
+    return None if a is None or b is None else a - b
+
+
+def _speed_cells(k, i, idx, t, est_xy, ref_xy):
+    """X4 window (+/-1 evaluated frame, centred, no bridging) on the estimate and identically on the reference."""
+    r = core.win(t, ref_xy, idx, i)
+    if est_xy.get(k) is None:
+        return None, (r.speed if r else None), "position_unavailable"
+    e = core.win(t, est_xy, idx, i)
+    if e is None:
+        return None, (r.speed if r else None), "window_incomplete"
+    return e.speed, r.speed, "available"
+
+
+def _landmark_estimates(cal, view, idx, t, olm):
+    pp, pf, pyaw = {}, {}, {}
+    for k in idx:
+        pts = est.floor_points(cal, est.Observation(view, k, t[k], "x", None, olm.get((view, k), {})))
+        pose = est.rigid_floor_pose({a: b for a, b in pts.items() if a.startswith("wheel")}, est.wheel_model(p0.DECL))
+        feet = est.landmark_mean({a: b for a, b in pts.items() if a.startswith("foot")})
+        pp[k] = (tuple(feet), "estimated") if feet is not None else (None, "landmarks_unavailable")
+        pf[k] = ((pose[0], pose[1]), "estimated") if pose else (None, "landmarks_unavailable")
+        if pose:
+            pyaw[k] = pose[2]
+    return {"pos": {"person": pp, "forklift": pf}, "yaw": pyaw, "yaw_src": {k: "landmark_layout" for k in pyaw}, "m": {}}
+
+
+def view_rows(clip, e, spec, cal, t, idx, refs, gd, seg, view, olm) -> tuple[list, dict]:
+    """All rows of one clip and view, every source and method. Returns rows and the detector-full inputs for W2."""
+    truth = {"person": {k: tuple(spec["person"][k]) for k in idx}, "forklift": {k: tuple(spec["forklift"][k][:2]) for k in idx}}
+    ref_yaw = {k: spec["forklift"][k][2] for k in idx}
+    ref_cl = {k: core.ref_clearance(spec, k) for k in idx}
+    s4_ref = {cls: core.s4_kinematics(idx, t, truth[cls], cls) for cls in ("person", "forklift")}
+    rec = {k: core.detector_record(gd, view, k) for k in idx}
+    top = {cls: {k: core.top_box(rec[k][1], cal, view, k, cls) if rec[k][0] == "ok" else None for k in idx} for cls in ("person", "forklift")}
+    rows, w_inputs = [], {}
+    base = {"clip": clip, "role": e["role"], "seed": e["seed"], "family": e["family"], "kind": e["kind"], "view": view,
+            "person_id": "person", "forklift_id": "forklift"}
+    for source in core.SOURCES:
+        boxes, bstat, biou = {}, {}, {}
+        for cls in ("person", "forklift"):
+            boxes[cls], bstat[cls], biou[cls] = {}, {}, {}
+            for k in idx:
+                ref = refs[(view, k)].get(cls)
+                rb = ref[0] if ref else None
+                if source == "reference_box":
+                    st, v = ("reference" if rb is not None else "unobservable"), None
+                else:
+                    st, v = core.box_status(rec[k][0], top[cls][k], rb)
+                bstat[cls][k], biou[cls][k] = st, v
+                boxes[cls][k] = core.source_box(source, st, top[cls][k], rb)
+        elig = {cls: {k: bool(refs[(view, k)].get(cls)) for k in idx} for cls in ("person", "forklift")}
+        methods = {}
+        for name, fn in (("B-T24", core.b_t24), ("B-raw", core.b_raw)):
+            pos = {cls: {k: fn(cal, boxes[cls][k], cls, view, k, t[k]) for k in idx} for cls in ("person", "forklift")}
+            methods[name] = {"pos": pos, "yaw": {}, "yaw_src": {}, "m": {}}
+        bt = methods["B-T24"]["pos"]
+        s4 = {cls: core.s4_kinematics(idx, t, {k: bt[cls][k][0] for k in idx if boxes[cls][k] is not None}, cls) for cls in ("person", "forklift")}
+        methods["B-T24-S4"] = {"pos": bt, "yaw": {k: s4["forklift"][k]["yaw_rad"] for k in s4["forklift"]},
+                               "yaw_src": {k: s4["forklift"][k]["yaw_source"] for k in s4["forklift"]}, "m": {}, "s4": s4}
+        mp = {k: core.m_person(cal, boxes["person"][k]) for k in idx}
+        mfk = core.m_forklift(cal, boxes["forklift"], idx, t)
+        methods["M"] = {"pos": {"person": {k: mp[k][:2] for k in idx}, "forklift": {k: (mfk[k][0], mfk[k][2]) for k in idx}},
+                        "yaw": {k: mfk[k][1] for k in idx}, "yaw_src": {k: ("m_" + mfk[k][3]) if mfk[k][3] else None for k in idx},
+                        "m": {k: (mp[k][2], mfk[k][4], mfk[k][3]) for k in idx}}
+        if source == "detector_full":
+            wp = {k: p0.wheel_pose(p0.wheel_floor_points("gd", {"detections": {view: {str(k): rec[k][1]}}, "_cal": {view: cal}}, view, k))
+                  if rec[k][0] == "ok" else None for k in idx}
+            methods["W"] = {"pos": {"person": methods["M"]["pos"]["person"],
+                                    "forklift": {k: ((wp[k][0], wp[k][1]), "estimated") if wp[k] else (None, "wheel_layout_unavailable") for k in idx}},
+                            "yaw": {k: wp[k][2] for k in idx if wp[k]}, "yaw_src": {k: "wheel_layout" for k in idx if wp[k]}, "m": {}}
+            w_inputs = {"rec": rec, "m_person": methods["M"]["pos"]["person"]}
+        if source == "reference_box":
+            methods["P"] = _landmark_estimates(cal, view, idx, t, olm)
+        for name, d in methods.items():
+            est_xy = {cls: {k: d["pos"][cls][k][0] for k in idx} for cls in ("person", "forklift")}
+            for i, k in enumerate(idx):
+                r = {f: None for f in FIELDS}
+                r.update(base, source=source, method=name, frame=k, t_s=t[k], forklift_segment=seg[k], forklift_ref_yaw=ref_yaw[k])
+                for cls in ("person", "forklift"):
+                    xy, st = d["pos"][cls][k]
+                    r[f"{cls}_eligible"] = elig[cls][k]
+                    r[f"{cls}_box_status"], r[f"{cls}_iou"] = bstat[cls][k], biou[cls][k]
+                    b = boxes[cls][k]
+                    r[f"{cls}_box"] = None if b is None else " ".join(f"{v:.3f}" for v in b)
+                    r[f"{cls}_ref_x"], r[f"{cls}_ref_y"] = truth[cls][k]
+                    r[f"{cls}_est_x"], r[f"{cls}_est_y"] = (xy if xy is not None else (None, None))
+                    r[f"{cls}_pos_status"], r[f"{cls}_pos_err_m"] = st, _dist(xy, truth[cls][k])
+                    if name == "B-T24-S4":
+                        srow, rs = d["s4"][cls].get(k), s4_ref[cls][k]["speed_mps"]
+                        if xy is None:
+                            sp, sst = None, "position_unavailable"
+                        elif srow is None or srow["speed_mps"] is None:
+                            sp, sst = None, "s4_window_insufficient"
+                        else:
+                            sp, sst = srow["speed_mps"], "available"
+                    else:
+                        sp, rs, sst = _speed_cells(k, i, idx, t, est_xy[cls], truth[cls])
+                    r[f"{cls}_ref_speed_mps"], r[f"{cls}_est_speed_mps"], r[f"{cls}_speed_status"] = rs, sp, sst
+                    r[f"{cls}_speed_err_mps"] = _sub(sp, rs)
+                pxy, fxy = est_xy["person"][k], est_xy["forklift"][k]
+                yaw = d["yaw"].get(k)
+                if name == "B-T24-S4":
+                    c, cst = core.clearance_s4(pxy, fxy, yaw)
+                    ysrc = d["yaw_src"].get(k) if fxy is not None else None
+                else:
+                    motion = core.win(t, est_xy["forklift"], idx, i) if yaw is None else None
+                    c, cst, ysrc = core.clearance_rect_motion(pxy, fxy, yaw, motion)
+                    if ysrc == "method_yaw":
+                        ysrc = d["yaw_src"].get(k)
+                    elif ysrc == "motion_heading":
+                        yaw = motion.heading
+                r["forklift_est_yaw"] = yaw if (fxy is not None and ysrc is not None) else None
+                r["forklift_yaw_source"] = ysrc
+                r["forklift_yaw_err_deg"] = core.yaw_error_deg(r["forklift_est_yaw"], ref_yaw[k])
+                r["clearance_ref_m"], r["clearance_est_m"], r["clearance_status"] = ref_cl[k], c, cst
+                r["clearance_err_m"] = _sub(c, ref_cl[k])
+                md = d["m"].get(k)
+                for cls, j in (("person", 0), ("forklift", 1)):
+                    dd = md[j] if md else {}
+                    r[f"m_{cls}_rms_px"], r[f"m_{cls}_edges_used"] = dd.get("rms_px"), dd.get("edges_used")
+                    r[f"m_{cls}_border_edges"], r[f"m_{cls}_bound_ratio"] = dd.get("border_edges"), dd.get("bound_ratio")
+                r["m_forklift_pass"] = md[2] if md else None
+                rows.append(r)
+    return rows, w_inputs
+
+
+def w2_rows(clip, e, spec, cals, t, idx, refs, seg, w_in) -> list:
+    """W2: wheel candidates pooled over both views (ceiling first), detector_full source, with M person (ceiling first)."""
+    truth = {"person": {k: tuple(spec["person"][k]) for k in idx}, "forklift": {k: tuple(spec["forklift"][k][:2]) for k in idx}}
+    res = {"detections": {v: {str(k): w_in[v]["rec"][k][1] for k in idx if w_in[v]["rec"][k][0] == "ok"} for v in ("ceiling", "eye")},
+           "_cal": cals}
+    pose, person = {}, {}
+    for k in idx:
+        pts = []
+        for view in ("ceiling", "eye"):
+            if str(k) in res["detections"][view]:
+                for q in p0.wheel_floor_points("gd", res, view, k):
+                    if all(math.dist(q, r_) > p0.DEDUP_M for r_ in pts):
+                        pts.append(q)
+        pose[k] = p0.wheel_pose(pts[:p0.MAX_WHEELS])
+        a, b = w_in["ceiling"]["m_person"][k], w_in["eye"]["m_person"][k]
+        person[k] = a if a[0] is not None else b
+    est_xy = {"person": {k: person[k][0] for k in idx}, "forklift": {k: (pose[k][0], pose[k][1]) if pose[k] else None for k in idx}}
+    rows = []
     for i, k in enumerate(idx):
-        fit = p1[k]
-        w = win(t, xy1, idx, i)
-        if fit is not None and w is not None and w.speed >= HEADING_GATE:
-            fit = mf.fit_forklift(cal, boxes["forklift"][k], FORK, yaw=w.heading) or fit
-        fork[k] = (fit.x, fit.y) if fit else None
-        yaw[k] = fit.yaw if fit else None
-    return {k: (f.x, f.y) if f else None for k, f in person.items()}, fork, yaw
+        r = {f: None for f in FIELDS}
+        r.update(clip=clip, role=e["role"], seed=e["seed"], family=e["family"], kind=e["kind"], source="detector_full", method="W2",
+                 view="both", frame=k, t_s=t[k], person_id="person", forklift_id="forklift", forklift_segment=seg[k],
+                 forklift_ref_yaw=spec["forklift"][k][2])
+        for cls in ("person", "forklift"):
+            xy = est_xy[cls][k]
+            st = person[k][1] if cls == "person" else ("estimated" if pose[k] else "wheel_layout_unavailable")
+            r[f"{cls}_eligible"] = bool(refs[("ceiling", k)].get(cls)) or bool(refs[("eye", k)].get(cls))
+            r[f"{cls}_ref_x"], r[f"{cls}_ref_y"] = truth[cls][k]
+            r[f"{cls}_est_x"], r[f"{cls}_est_y"] = xy if xy is not None else (None, None)
+            r[f"{cls}_pos_status"], r[f"{cls}_pos_err_m"] = st, _dist(xy, truth[cls][k])
+            sp, rs, sst = _speed_cells(k, i, idx, t, est_xy[cls], truth[cls])
+            r[f"{cls}_ref_speed_mps"], r[f"{cls}_est_speed_mps"], r[f"{cls}_speed_status"], r[f"{cls}_speed_err_mps"] = rs, sp, sst, _sub(sp, rs)
+        yaw = pose[k][2] if pose[k] else None
+        c, cst, _ = core.clearance_rect_motion(est_xy["person"][k], est_xy["forklift"][k], yaw, None)
+        r["forklift_est_yaw"], r["forklift_yaw_source"] = yaw, ("wheel_layout" if yaw is not None else None)
+        r["forklift_yaw_err_deg"] = core.yaw_error_deg(yaw, spec["forklift"][k][2])
+        r["clearance_ref_m"], r["clearance_est_m"], r["clearance_status"] = core.ref_clearance(spec, k), c, cst
+        r["clearance_err_m"] = _sub(c, r["clearance_ref_m"])
+        rows.append(r)
+    return rows
 
 
-def oracle_landmarks(clip, scale):
-    ref = json.loads((p0.CLIPS / clip / "reference/landmarks.json").read_text())
+def oracle_landmarks(clip_dir: Path, scale: float) -> dict:
+    ref = json.loads((Path(clip_dir) / "reference/landmarks.json").read_text())
     out = {}
     for r in ref["rows"]:
-        if r["in_image"] and r["clear_of_other_assets"]:  # P0's "inferable" rule (contacts under a tyre or body count)
+        if r["in_image"] and r["clear_of_other_assets"]:  # P0's "inferable" rule
             out.setdefault((r["view"], r["frame"]), {})[r["landmark"]] = tuple(c * scale for c in r["pixel_blender"])
     return out
 
 
-def score(arms, truth, elig, idx, t, spec, view_label, rows_out, clip, source):
-    """Position, speed and clearance cells for every arm in one view (or pooled)."""
-    cells = {}
-    common = {cls: [k for k in idx if elig[cls](k) and all(arms[a][cls][k] is not None for a in arms if a in ("B-T24", "M"))] for cls in ("person", "forklift")}
-    for a, d in arms.items():
-        for cls in ("person", "forklift"):
-            el = [k for k in idx if elig[cls](k)]
-            errs = {k: math.dist(d[cls][k], truth[cls][k]) for k in el if d[cls][k] is not None}
-            sp = []
-            for i, k in enumerate(idx):
-                if not elig[cls](k):
-                    continue
-                e_, r_ = win(t, d[cls], idx, i), win(t, truth[cls], idx, i)
-                if e_ is not None and r_ is not None:
-                    sp.append(e_.speed - r_.speed)
-            cells[f"{a}|{view_label}|{cls}"] = {"eligible": len(el), "pos": errs, "common": common[cls], "speed": sp}
-            for k in el:
-                v = d[cls][k]
-                rows_out.append([clip, source, a, view_label, cls, k, *truth[cls][k], *(v if v is not None else ("", ""))])
-        cl = {}
-        el = [k for k in idx if elig["person"](k) and elig["forklift"](k)]
-        for i, k in enumerate(idx):
-            if k not in el or d["person"][k] is None or d["forklift"][k] is None:
-                continue
-            yw = d["yaw"].get(k)
-            if yw is None:
-                w = win(t, d["forklift"], idx, i)
-                yw = w.heading if w is not None and w.speed >= HEADING_GATE else None
-            if yw is None:
-                continue
-            f = spec["forklift"][k]
-            c_ref = geometry.clearance(tuple(spec["person"][k]), PERSON_R, tuple(f[:2]), f[2], p0.DECL.fork_length_m, p0.DECL.fork_width_m)
-            c = geometry.clearance(tuple(d["person"][k]), PERSON_R, tuple(d["forklift"][k]), yw, p0.DECL.fork_length_m, p0.DECL.fork_width_m)
-            cl[k] = (c, c_ref)
-        ref_all = []
-        for k in el:
-            f = spec["forklift"][k]
-            ref_all.append(geometry.clearance(tuple(spec["person"][k]), PERSON_R, tuple(f[:2]), f[2], p0.DECL.fork_length_m, p0.DECL.fork_width_m))
-        cells[f"{a}|{view_label}|clearance"] = {"eligible": len(el), "clear": cl, "ref_min_eligible": min(ref_all) if ref_all else None}
-    return cells
-
-
-def clip_results(clip, frames_rows):
-    spec = json.loads((p0.CLIPS / clip / "sim/scene_spec.json").read_text())
-    cal = json.loads((p0.STAGED / clip / "calibration.json").read_text())
-    n = spec["n_frames"]
-    t = [cal["t_s"][str(k)] for k in range(n)]
-    refs = p0.ref_boxes(clip)
-    scale = json.loads((p0.CLIPS / clip / "provenance/render_cycles.json").read_text())["resolution_percentage"] / 100
-    gd = json.loads((p0.RAW / clip / "gd.json").read_text())
-    gd["_cal"] = cal["cameras"]
-    truth = {"person": [tuple(p) for p in spec["person"]], "forklift": [tuple(f[:2]) for f in spec["forklift"]]}
-    olm = oracle_landmarks(clip, scale)
-    out = {"kind": spec["kind"], "family": spec["family"], "held_out": clip not in DEV_CLIPS, "gd_stride": gd.get("frame_stride", 1), "cells": {}}
-    pooled_inputs = {}
-    for view in ("ceiling", "eye"):
-        c = cal["cameras"][view]
-        idx = sorted(int(k) for k in gd["detections"][view] if int(k) % PAIR_STRIDE == 0)
-        elig = {cls: (lambda k, cls=cls, view=view: bool(refs[(view, k)].get(cls))) for cls in ("person", "forklift")}
-        for source in ("oracle", "gd"):
-            boxes = {cls: {k: (p0.boxes_for(source, gd if source == "gd" else None, refs, view, cls, n)[k]) for k in idx} for cls in ("person", "forklift")}
-            arms = {}
-            bt = {cls: {k: None for k in range(n)} for cls in ("person", "forklift")}
-            for cls in ("person", "forklift"):
-                for k in idx:
-                    b = boxes[cls][k]
-                    xy = est.box_t24(c, est.Observation(view, k, t[k], cls, tuple(b) if b is not None else None, {}), p0.DECL)
-                    bt[cls][k] = tuple(xy) if xy is not None else None
-            arms["B-T24"] = {**bt, "yaw": {}}
-            mp, mfk, my = m_positions(c, boxes, idx, t)
-            arms["M"] = {"person": {**{k: None for k in range(n)}, **mp}, "forklift": {**{k: None for k in range(n)}, **mfk}, "yaw": my}
-            if source == "gd":
-                wp = {k: p0.wheel_pose(p0.wheel_floor_points("gd", gd, view, k)) for k in idx}
-                arms["W"] = {"person": arms["M"]["person"], "forklift": {**{k: None for k in range(n)}, **{k: (w[0], w[1]) if w else None for k, w in wp.items()}},
-                             "yaw": {k: w[2] for k, w in wp.items() if w}}  # W forklift with M person (best automated pairing)
-            else:
-                pp, pf, py = {}, {}, {}
-                for k in idx:
-                    lm = olm.get((view, k), {})
-                    o = est.Observation(view, k, t[k], "x", None, lm)
-                    pts = est.floor_points(c, o)
-                    wheels = {a: b for a, b in pts.items() if a.startswith("wheel")}
-                    feet = {a: b for a, b in pts.items() if a.startswith("foot")}
-                    pose = est.rigid_floor_pose(wheels, est.wheel_model(p0.DECL))
-                    pf[k], py[k] = (pose[:2] if pose else None), (pose[2] if pose else None)
-                    pp[k] = est.landmark_mean(feet)
-                arms["P"] = {"person": {**{k: None for k in range(n)}, **pp}, "forklift": {**{k: None for k in range(n)}, **pf}, "yaw": {k: v for k, v in py.items() if v is not None}}
-            pooled_inputs[(view, source)] = (arms, idx, elig)
-            out["cells"][source] = out["cells"].get(source, {})
-            out["cells"][source].update(score(arms, truth, elig, idx, t, spec, view, frames_rows, clip, source))
-    # pooled-view W2 (GD only), as P0, with M person from either view (ceiling first)
-    arms_c, idx_c, el_c = pooled_inputs[("ceiling", "gd")]
-    arms_e, idx_e, el_e = pooled_inputs[("eye", "gd")]
-    idx = sorted(set(idx_c) & set(idx_e))
-    pts_pose = {}
-    for k in idx:
-        pts = []
-        for view in ("ceiling", "eye"):
-            for q in p0.wheel_floor_points("gd", gd, view, k):
-                if all(math.dist(q, r) > p0.DEDUP_M for r in pts):
-                    pts.append(q)
-        pts_pose[k] = p0.wheel_pose(pts[:p0.MAX_WHEELS])
-    person = {k: arms_c["M"]["person"][k] if arms_c["M"]["person"][k] is not None else arms_e["M"]["person"][k] for k in idx}
-    w2 = {"W2": {"person": {**{k: None for k in range(n)}, **person}, "forklift": {**{k: None for k in range(n)}, **{k: (w[0], w[1]) if w else None for k, w in pts_pose.items()}},
-                 "yaw": {k: w[2] for k, w in pts_pose.items() if w}}}
-    elig = {cls: (lambda k, cls=cls: bool(refs[("ceiling", k)].get(cls)) or bool(refs[("eye", k)].get(cls))) for cls in ("person", "forklift")}
-    out["cells"]["gd"].update(score(w2, truth, elig, idx, t, spec, "both", frames_rows, clip, "gd"))
-    # registered S2 limitation (counts only)
-    s2p = p0.RAW / clip / "s2.json"
-    if s2p.exists():
+def clip_rows(m: dict, clip: str, paths: dict) -> tuple[list, dict]:
+    e = val.clip_entry(m, clip)
+    idx = val.expected_frames(m)
+    spec = json.loads((Path(paths["clip"]) / "sim/scene_spec.json").read_text())
+    cal = json.loads((Path(paths["staged"]) / "calibration.json").read_text())
+    t = {k: cal["t_s"][str(k)] for k in range(spec["n_frames"])}
+    gd = json.loads((Path(paths["raw"]) / "gd.json").read_text())
+    refs = core.ref_boxes(paths["clip"], m["timeline"]["views"], idx)
+    gen = x1.scene("E1", e["seed"])
+    seg = {k: core.segment(list(gen["fork_speed"]), k) for k in idx}
+    olm = oracle_landmarks(paths["clip"], m["renderer"]["resolution_percentage"] / 100)
+    rows, w_in = [], {}
+    for view in m["timeline"]["views"]:
+        r, w_in[view] = view_rows(clip, e, spec, cal["cameras"][view], t, idx, refs, gd, seg, view, olm)
+        rows += r
+    rows += w2_rows(clip, e, spec, cal["cameras"], t, idx, refs, seg, w_in)
+    extra = {}
+    s2p = Path(paths["raw"]) / "s2.json"
+    if s2p.exists():  # registered YOLO-World S2 path, P0 thresholds: frames whose top box is P0-matched
         s2 = json.loads(s2p.read_text())
         s2["_cal"] = cal["cameras"]
-        out["s2_detection_frames"] = {view: {cls: sum(1 for k in range(n) if p0.best_box(p0.dets(s2, "s2", view, k), cls) is not None and refs[(view, k)].get(cls))
-                                             for cls in ("person", "forklift")} for view in ("ceiling", "eye")}
-    return out
+        extra["s2_matched_frames"] = {}
+        for view in m["timeline"]["views"]:
+            for cls in ("person", "forklift"):
+                el = [k for k in idx if refs[(view, k)].get(cls)]
+                hit = 0
+                for k in el:
+                    b = p0.best_box(p0.dets(s2, "s2", view, k), cls)
+                    hit += b is not None and p0.iou(b, refs[(view, k)][cls][0]) >= core.IOU_MATCH
+                extra["s2_matched_frames"][f"{view}|{cls}"] = {"eligible": len(el), "top_box_matched": hit}
+    return rows, extra
 
 
-def rmse(v):
-    return math.sqrt(sum(a * a for a in v) / len(v)) if v else None
-
-
-def describe(vals, eligible):
-    if not vals:
-        return {"eligible": eligible, "n": 0, "coverage": 0.0 if eligible else None}
-    a = np.abs(vals)
-    return {"eligible": eligible, "n": len(vals), "coverage": len(vals) / eligible if eligible else None, "rmse": rmse(vals),
-            "median_abs": float(np.median(a)), "p95_abs": float(np.percentile(a, 95)), "mae": float(a.mean()), "bias": float(np.mean(vals))}
-
-
-def summarise(clips_out, held_out_only):
-    agg = {}
-    for clip, c in clips_out.items():
-        if held_out_only and not c["held_out"]:
-            continue
-        for source, cells in c["cells"].items():
-            for key, cell in cells.items():
-                a = agg.setdefault(f"{source}|{key}", {"eligible": 0, "vals": [], "common": [], "speed": [], "per_clip": {}, "side": []})
-                a["eligible"] += cell["eligible"]
-                if key.endswith("clearance"):
-                    vals = [g - r for g, r in cell["clear"].values()]
-                    a["side"] += [(g < th, r < th, th) for g, r in cell["clear"].values() for th in D_THRESH]
-                else:
-                    vals = list(cell["pos"].values())
-                    a["common"] += [cell["pos"][k] for k in cell["common"] if k in cell["pos"]]
-                    a["speed"] += cell["speed"]
-                a["vals"] += vals
-                a["per_clip"][clip] = {"eligible": cell["eligible"], "n": len(vals), "rmse": rmse(vals)}
+def frame_accounting(rows: list) -> dict:
+    """Per clip, source, view and class: box status over every declared frame (eligible or not), from the B-T24 rows."""
     out = {}
-    for k, a in agg.items():
-        out[k] = {"all": describe(a["vals"], a["eligible"]), "per_clip": a["per_clip"]}
-        if a["common"]:
-            out[k]["common"] = describe(a["common"], None)
-        if a["speed"]:
-            out[k]["speed"] = describe(a["speed"], None)
-        if a["side"]:
-            out[k]["side_agreement"] = {str(th): sum(1 for e, r, t_ in a["side"] if t_ == th and e == r) / sum(1 for *_, t_ in a["side"] if t_ == th) for th in D_THRESH}
-    return out
+    for r in rows:
+        if r["method"] != "B-T24":
+            continue
+        for cls in ("person", "forklift"):
+            c = out.setdefault(f"{r['clip']}|{r['source']}|{r['view']}|{cls}", Counter())
+            c[f"{'eligible' if r[cls + '_eligible'] else 'not_eligible'}:{r[cls + '_box_status']}"] += 1
+    return {k: dict(sorted(v.items())) for k, v in sorted(out.items())}
 
 
-def main(clips):
-    rows = []
-    res = {"experiment": "M1c X4 Stage 2", "authority": "D-74", "status": "exploratory synthetic; nothing validated",
-           "code_commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
-           "seeds_declaration_sha256": hashlib.sha256((HERE / "x4_stage2_seeds.json").read_bytes()).hexdigest(), "clips": {}}
-    for clip in clips:
-        res["clips"][clip] = clip_results(clip, rows)
-        print("done", clip, flush=True)
-    res["summary_held_out"] = summarise(res["clips"], True)
-    res["summary_all"] = summarise(res["clips"], False)
-    for c in res["clips"].values():
-        for cells in c["cells"].values():
-            for cell in cells.values():
-                cell.pop("speed", None)
-                if "pos" in cell:
-                    cell["pos"] = {str(k): v for k, v in cell["pos"].items()}
-                if "clear" in cell:
-                    cell["clear"] = {str(k): v for k, v in cell["clear"].items()}
-    with (HERE / "x4_stage2_frames.csv").open("w", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(["clip", "source", "arm", "view", "cls", "frame", "ref_x", "ref_y", "est_x", "est_y"])
-        w.writerows([[f"{v:.6f}" if isinstance(v, float) else v for v in r] for r in rows])
-    res["digest_sha256"] = hashlib.sha256(json.dumps({k: v for k, v in res.items() if k != "code_commit"}, sort_keys=True, default=float).encode()).hexdigest()
-    (HERE / "x4_stage2_results.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=float) + "\n")
+def availability_decomposition(rows: list) -> dict:
+    """X4-01: per source, method and view, the clearance outcome on eligible pair frames, the yaw used, and position losses."""
+    out = {}
+    for r in rows:
+        d = out.setdefault(f"{r['source']}|{r['method']}|{r['view']}",
+                           {"clearance": Counter(), "person_pos": Counter(), "forklift_pos": Counter(), "clearance_yaw_source": Counter()})
+        if r["person_eligible"] and r["forklift_eligible"]:
+            d["clearance"][r["clearance_status"]] += 1
+            if str(r["clearance_status"]).startswith("available"):
+                d["clearance_yaw_source"][str(r["forklift_yaw_source"])] += 1
+        for cls in ("person", "forklift"):
+            if r[f"{cls}_eligible"]:
+                d[f"{cls}_pos"][r[f"{cls}_pos_status"]] += 1
+    return {k: {q: dict(sorted(c.items())) for q, c in v.items()} for k, v in sorted(out.items())}
+
+
+def m_diagnostics(rows: list) -> dict:
+    """X4-04: method M residual, border truncation, physical bound, pass and failure status, by source, view and class;
+    forklift status by motion segment, yaw error. Descriptive: no residual threshold or acceptance rule is applied."""
+    import numpy as np
+
+    def q(v):
+        return None if not v else {"n": len(v), "median": float(np.median(v)), "p95": float(np.percentile(v, 95)), "max": float(np.max(v))}
+    acc = {}
+    for r in rows:
+        if r["method"] != "M":
+            continue
+        for cls in ("person", "forklift"):
+            if not r[f"{cls}_eligible"]:
+                continue
+            d = acc.setdefault(f"{r['source']}|{r['view']}|{cls}", {"status": Counter(), "border": Counter(), "rms": [], "bound": [], "pass": Counter(),
+                                                                     "err_border": {}, "seg": {}, "yaw": []})
+            d["status"][r[f"{cls}_pos_status"]] += 1
+            if r[f"m_{cls}_border_edges"] is not None:
+                d["border"][str(r[f"m_{cls}_border_edges"])] += 1
+            if r[f"m_{cls}_rms_px"] is not None:
+                d["rms"].append(r[f"m_{cls}_rms_px"])
+            if r[f"m_{cls}_bound_ratio"] is not None:
+                d["bound"].append(r[f"m_{cls}_bound_ratio"])
+            if r[f"{cls}_pos_err_m"] is not None:
+                d["err_border"].setdefault(str(r[f"m_{cls}_border_edges"]), []).append(r[f"{cls}_pos_err_m"])
+            if cls == "forklift":
+                d["pass"][str(r["m_forklift_pass"])] += 1
+                d["seg"].setdefault(r["forklift_segment"], Counter())[r["forklift_pos_status"]] += 1
+                if r["forklift_yaw_err_deg"] is not None:
+                    d["yaw"].append(r["forklift_yaw_err_deg"])
+    return {k: {"status": dict(sorted(d["status"].items())), "border_edges": dict(sorted(d["border"].items())), "rms_px": q(d["rms"]),
+                "bound_ratio": q(d["bound"]), "pass": dict(sorted(d["pass"].items())),
+                "pos_err_by_border_edges": {b: {"n": len(v), "rmse": core.rmse(v)} for b, v in sorted(d["err_border"].items())},
+                "forklift_status_by_segment": {s: dict(sorted(c.items())) for s, c in sorted(d["seg"].items())},
+                "yaw_err_deg": q(d["yaw"]), "yaw_err_over_45deg": sum(1 for v in d["yaw"] if v > 45) if d["yaw"] else None}
+            for k, d in sorted(acc.items())}
+
+
+def git_state() -> dict:
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "research/m1c"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    return {"commit": head, "worktree_clean_for_src_and_research_m1c": not dirty}
+
+
+def fmt(v):
+    if v is None:
+        return ""
+    if isinstance(v, bool):
+        return "1" if v else "0"
+    if isinstance(v, float):  # includes numpy float64
+        return repr(float(v))
+    return str(v)
+
+
+def run(population: str, out_dir: Path | None = None, paths_of=default_paths, manifest_path: Path = val.MANIFEST) -> dict:
+    m, msha = val.load_manifest(manifest_path)
+    role = POPULATIONS[population]
+    clips = [c["clip"] for c in m["population"]["clips"] if c["role"] == role]
+    code = val.check_code_identity(m)
+    reports = {c: val.validate_clip(m, c, paths_of(c)) for c in clips}  # every clip is gated before any estimate
+    rows, extra = [], {}
+    for c in clips:
+        r, extra[c] = clip_rows(m, c, paths_of(c))
+        rows += r
+        print("done", c, flush=True)
+    res = {"experiment": "M1c X4 Stage 2", "authority": "D-74; Owner directive on the X4 Stage 1 audit (30 Nov 2026)",
+           "status": "exploratory synthetic; nothing validated; no criterion applied", "population": population, "role": role,
+           "clips": clips, "manifest_sha256": msha, "code_sha256": code, "git": git_state(), "input_validation": reports,
+           "frame_accounting": frame_accounting(rows), "availability": availability_decomposition(rows),
+           "m_diagnostics": m_diagnostics(rows), "metrics": core.summarise(rows),
+           "paired": {f"{a} vs {b}": core.paired(rows, a, b) for a, b in PAIRS}, "registered_s2": extra,
+           "s4_diagnostic_differences": list(core.S4_DIAGNOSTIC_DIFFERENCES)}
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(FIELDS)
+    for r in sorted(rows, key=lambda r: (r["clip"], r["source"], r["method"], r["view"], r["frame"])):
+        w.writerow([fmt(r.get(f)) for f in FIELDS])
+    raw = buf.getvalue().encode()
+    res["frames_csv"] = {"file": "x4_stage2_frames.csv.gz", "rows": len(rows), "sha256_uncompressed": hashlib.sha256(raw).hexdigest()}
+    res["digest_sha256"] = hashlib.sha256(json.dumps({k: v for k, v in res.items() if k != "git"}, sort_keys=True, default=float).encode()).hexdigest()
+    out_dir = Path(out_dir or HERE / "stage2" / population)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with gzip.GzipFile(out_dir / "x4_stage2_frames.csv.gz", "wb", mtime=0) as g:
+        g.write(raw)
+    (out_dir / "x4_stage2_results.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=float) + "\n")
     print("digest", res["digest_sha256"])
+    return res
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["E1_1001"])
+    if len(sys.argv) != 2 or sys.argv[1] not in POPULATIONS:
+        sys.exit(f"usage: x4_stage2.py {{{'|'.join(POPULATIONS)}}}  (clips come from the execution manifest only)")
+    run(sys.argv[1])
