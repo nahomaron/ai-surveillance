@@ -91,4 +91,4 @@ PYTHONPATH=src .venv/bin/python -m pytest -q -p no:cacheprovider tests/measure/t
 
 Stage 1 runtime is about 45–60 min on this 4-core CPU, single process.
 
-**Determinism.** Two runs at `b6b0f16+uncommitted` gave the identical results digest `c1427e31…` and identical per-frame rows. A re-run at the committed code is recorded in the next commit.
+**Determinism.** Two runs at `b6b0f16+uncommitted` gave the identical results digest `c1427e31…` and identical per-frame rows. A third run at committed code `bdee7e7` gave the same digest. The committed results file now records `code_commit: bdee7e7`, which fixes the `uncommitted` provenance for this build.

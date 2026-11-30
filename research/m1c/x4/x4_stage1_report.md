@@ -1,6 +1,6 @@
 # M1c X4 Stage 1 — generated tables
 
-Generated from `x4_stage1_results.json` (digest `c1427e314a2e…`, code `b6b0f16+uncommitted`). Exploratory synthetic, reference-input level (controlled perception inputs). Nothing validated; no criterion applied. Intervals: scene-cluster bootstrap over 12 E1 scenes, descriptive. Errors in metres (speed m/s).
+Generated from `x4_stage1_results.json` (digest `c1427e314a2e…`, code `bdee7e7`). Exploratory synthetic, reference-input level (controlled perception inputs). Nothing validated; no criterion applied. Intervals: scene-cluster bootstrap over 12 E1 scenes, descriptive. Errors in metres (speed m/s).
 
 Baseline reproduction against `x1_results.json` (B-raw, B-T24, P position RMSE, every view and class): s0 yes, s2 yes, s2_cal yes
 
