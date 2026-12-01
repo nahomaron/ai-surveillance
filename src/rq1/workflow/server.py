@@ -18,7 +18,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from rq1.review.server import HOST, Handler, ReviewServer, esc, page
+from rq1.review import ui
+from rq1.review.server import HOST, Handler, ReviewServer, esc
 from rq1.schema.errors import ContractError
 from rq1.workflow import rules as R
 from rq1.workflow.render_demo import banner as render_banner
@@ -79,17 +80,43 @@ class WorkflowHandler(Handler):
 
     # --- plumbing ----------------------------------------------------------------------------------------------------
 
+    def nav(self, who: dict[str, Any] | None) -> list[tuple[str, str, str]]:
+        """App-bar links: the workflow pages this profile's roles open (same rules as the workflow home list)."""
+        if who is None:
+            return []
+        try:
+            roles = set(self.wstore.actor(who)["roles"])
+        except ContractError:
+            return super().nav(who)
+        items = [("/home", "Home", "home")] if "owner" in roles else []
+        items.append(("/wf", "Workflow", "layers"))
+        if "area_manager" in roles:
+            items.append(("/wf/inbox", "Inbox", "inbox"))
+        if "safety_manager" in roles:
+            items.append(("/wf/queue", "Queue", "queue"))
+        items.append(("/wf/file", "File a report", "file"))
+        if roles & {"area_manager", "safety_manager", "owner"}:
+            items.append(("/wf/indicators", "Indicators", "chart"))
+        if roles & {"oversight", "owner"}:
+            items.append(("/wf/regulator", "Simulated regulator view", "eye"))
+        if "owner" in roles:
+            items.append(("/wf/setup", "Workflow setup", "settings"))  # review pages (batches, audit) stay on the Owner home
+        return items
+
     def wsend(self, title: str, body: str, who: dict[str, Any], alerts: bool = True) -> None:
         mode = render_banner(((self.wstore.demo_manifest() or {}).get("source_path")))
-        top = (f'<div class="card"><div class="source-banner"><strong>{esc(mode)}</strong></div></div>' if mode else "")
-        top += (f'<div class="card"><strong>{esc(WF_BANNER)}</strong> <a href="/wf">Workflow home</a>'
-               f'<p class="muted">{esc(R.DEMO_DATA_NOTE)}</p></div>')
+        top = '<div class="notices">'
+        if mode:
+            top += f'<div class="notice notice-source">{ui.icon("film")}<div class="source-banner"><strong>{esc(mode)}</strong></div></div>'
+        top += (f'<div class="notice notice-workflow">{ui.icon("info")}<div><p><strong>{esc(WF_BANNER)}</strong> <a href="/wf">Workflow home</a></p>'
+                f'<p class="muted">{esc(R.DEMO_DATA_NOTE)}</p></div></div>')
         if alerts:
-            top += f'<div class="card">{self.wstore.banner_block()}</div>'
-        html_text = page(title, top + body, who)
+            top += f'<div class="notice notice-alerts">{ui.icon("alert")}{self.wstore.banner_block()}</div>'
+        top += '</div>'
+        html_text = self.page(title, top + body, who)
         issues = R.lint_workflow(html_text)
         if issues:
-            return self.send(page("Not sent", f'<div class="card err"><p>Wording rule (T23.12): {esc("; ".join(issues))}</p></div>', who),
+            return self.send(self.page("Not sent", f'<div class="card err"><p>Wording rule (T23.12): {esc("; ".join(issues))}</p></div>', who),
                              HTTPStatus.INTERNAL_SERVER_ERROR)
         self.send(html_text)
 
@@ -128,10 +155,12 @@ class WorkflowHandler(Handler):
         if who and (who["profile_id"] == OWNER or who["profile_id"] in self.wstore.users()):
             if who["profile_id"] != OWNER:
                 return self.redirect("/wf")
-            body = ('<div class="card"><h2>Review (V-02)</h2><ul><li><a href="/setup">Annotators (setup)</a></li><li><a href="/batches">Batches</a></li>'
-                    '<li><a href="/audit">Audit trail</a></li><li><a href="/statuslog">Status log check</a></li></ul>'
-                    '<h2>Reporting workflow (T23)</h2><ul><li><a href="/wf">Workflow home</a></li><li><a href="/wf/setup">Workflow setup</a></li></ul></div>')
-            return self.send(page("Owner", body, who))
+            body = (f'<h2 class="section-title">{ui.icon("review")}Review (V-02)</h2>'
+                    + ui.tiles([("/setup", "Annotators (setup)", "users"), ("/batches", "Batches", "batch"), ("/audit", "Audit trail", "audit"),
+                                ("/statuslog", "Status log check", "chain")])
+                    + f'<h2 class="section-title">{ui.icon("layers")}Reporting workflow (T23)</h2>'
+                    + ui.tiles([("/wf", "Workflow home", "layers"), ("/wf/setup", "Workflow setup", "settings")]))
+            return self.send(self.page("Owner", body, who))
         super().get_home()
 
     # --- home, inbox, queue -----------------------------------------------------------------------------------------------
@@ -141,20 +170,20 @@ class WorkflowHandler(Handler):
         if not got:
             return
         who, user = got
-        links = ['<li><a href="/wf/file">File a report</a></li>']
+        links = [("/wf/file", "File a report", "file")]
         if "area_manager" in user["roles"]:
-            links.append('<li><a href="/wf/inbox">Area manager inbox</a></li>')
+            links.append(("/wf/inbox", "Area manager inbox", "inbox"))
         if "safety_manager" in user["roles"]:
-            links.append('<li><a href="/wf/queue">Safety manager queue</a></li>')
+            links.append(("/wf/queue", "Safety manager queue", "queue"))
         if set(user["roles"]) & {"area_manager", "safety_manager", "owner"}:
-            links.append('<li><a href="/wf/indicators">Indicators and flags</a></li>')
+            links.append(("/wf/indicators", "Indicators and flags", "chart"))
         if set(user["roles"]) & {"oversight", "owner"}:
-            links.append('<li><a href="/wf/regulator">Simulated regulator view</a></li>')
+            links.append(("/wf/regulator", "Simulated regulator view", "eye"))
         if "owner" in user["roles"]:
-            links.append('<li><a href="/wf/setup">Workflow setup</a></li>')
+            links.append(("/wf/setup", "Workflow setup", "settings"))
         mine = [r for r in self.wstore.reports() if r.entries and r.entries[0]["actor_user_id"] == user["user_id"]]
-        body = (f'<div class="card"><ul>{"".join(links)}</ul></div>'
-                f'<div class="card"><h2>Reports you filed</h2>{self._table(mine) if mine else "<p>None.</p>"}</div>')
+        body = (ui.tiles(links) + '<div style="height:16px"></div>'
+                f'<div class="card"><h2>{ui.icon("file")}Reports you filed</h2>{self._table(mine) if mine else "<p class=empty>None.</p>"}</div>')
         self.wsend("Workflow", body, who)
 
     def _table(self, reports: list[R.Report]) -> str:
@@ -162,10 +191,10 @@ class WorkflowHandler(Handler):
         rows = []
         for r in sorted(reports, key=lambda r: (r.fields.get("occurred_at", ""), r.report_id)):
             f = r.fields
-            ai = esc(f.get("ai_label", "")) if r.origin == "ai" else "human-started"
-            rows.append(f'<tr><td><a href="/wf/report/{r.report_id}">{esc(r.report_id[-12:])}</a></td><td>{esc(ests[f["est_id"]]["name"])}</td>'
-                        f'<td>{esc(areas[f["area_id"]]["name"])}</td><td>{esc(f.get("occurred_at", ""))}</td><td>{esc(f.get("kind", ""))}</td>'
-                        f'<td>{ai}</td><td>{esc(r.state)}</td></tr>')
+            ai = ui.pill(f.get("ai_label", ""), "ai") if r.origin == "ai" else ui.pill("human-started", "human")
+            rows.append(f'<tr><td><a class="rid" href="/wf/report/{r.report_id}">{esc(r.report_id[-12:])}</a></td><td>{esc(ests[f["est_id"]]["name"])}</td>'
+                        f'<td>{esc(areas[f["area_id"]]["name"])}</td><td class="nowrap num">{esc(f.get("occurred_at", ""))}</td><td>{esc(f.get("kind", ""))}</td>'
+                        f'<td>{ai}</td><td>{ui.pill(r.state, "s-" + r.state)}</td></tr>')
         return ('<table><tr><th>Report</th><th>Establishment</th><th>Area</th><th>Occurred (UTC)</th><th>Kind</th><th>Origin / AI label</th>'
                 f'<th>State</th></tr>{"".join(rows)}</table>')
 
@@ -175,7 +204,7 @@ class WorkflowHandler(Handler):
             return
         who, user = got
         pending = [r for r in self.wstore.reports() if r.state == "pending_am" and r.fields.get("area_id") in user["area_ids"]]
-        self.wsend("Area manager inbox", f'<div class="card"><p>{len(pending)} pending report(s) in your areas.</p>{self._table(pending)}</div>', who)
+        self.wsend("Area manager inbox", f'<div class="card"><h2>{ui.icon("inbox")}{len(pending)} pending report(s) in your areas.</h2>{self._table(pending)}</div>', who)
 
     def wf_queue(self) -> None:
         got = self.wneed("safety_manager")
@@ -188,7 +217,8 @@ class WorkflowHandler(Handler):
                   ("Recorded reports (review, reclassify)", [r for r in mine if r.state == "recorded"]),
                   ("Closed reports (reopen)", [r for r in mine if r.state in ("closed_rejected", "closed_duplicate")]),
                   ("Pending with the area manager", [r for r in mine if r.state == "pending_am"])]
-        body = "".join(f'<div class="card"><h2>{esc(t)}</h2>{self._table(rs) if rs else "<p>None.</p>"}</div>' for t, rs in groups)
+        body = "".join(f'<div class="card"><h2>{esc(t)} <span class="pill">{len(rs)}</span></h2>{self._table(rs) if rs else "<p class=empty>None.</p>"}</div>'
+                       for t, rs in groups)
         self.wsend("Safety manager queue", body, who)
 
     # --- filing (T23.6) ------------------------------------------------------------------------------------------------
@@ -207,13 +237,13 @@ class WorkflowHandler(Handler):
 
     def _near_miss_inputs(self, values: dict[str, Any] | None = None) -> str:
         values = values or {}
-        factors = "".join(f'<label class="opt" style="display:inline-block;margin-right:12px"><input type="checkbox" name="contributing_factors" value="{esc(c)}"'
+        factors = "".join(f'<label class="opt inline"><input type="checkbox" name="contributing_factors" value="{esc(c)}"'
                           f'{" checked" if c in (values.get("contributing_factors") or []) else ""}> {esc(c)}</label>' for c in R.CONTRIBUTING)
         people = ", ".join(values.get("people_involved") or [])
         return (f'<p class="muted">{esc(R.PRIVACY_NOTICE)}</p>'
-                f'<p><label>Description<br><textarea name="description" required>{esc(values.get("description", ""))}</textarea></label></p>'
+                f'<p><label>Description<textarea name="description" required>{esc(values.get("description", ""))}</textarea></label></p>'
                 f'<p><label>People involved (pseudonyms, comma separated) <input name="people_involved" size="50" value="{esc(people)}"></label></p>'
-                f'<p>Contributing factors<br>{factors}</p>'
+                f'<p><span class="eyebrow">Contributing factors</span><br>{factors}</p>'
                 f'<p><label>Immediate action <input name="immediate_action" size="60" value="{esc(values.get("immediate_action", ""))}"></label></p>'
                 f'<p><label>Corrective action <input name="corrective_action" size="60" value="{esc(values.get("corrective_action", ""))}"></label></p>'
                 f'<p><label>Notes <input name="notes" size="60" value="{esc(values.get("notes", ""))}"></label></p>')
@@ -226,12 +256,12 @@ class WorkflowHandler(Handler):
         ests = self.wstore.establishments()
         opts = "".join(f'<option value="{a["area_id"]}">{esc(ests[a["est_id"]]["name"])}: {esc(a["name"])}</option>'
                        for e in ests for a in self.wstore.areas().values() if a["est_id"] == e)  # registration order (T23.27 e)
-        body = ('<form class="card" method="post" action="/wf/file"><p>Anyone signed in can file a report. A report never needs an AI alert '
+        body = ('<form class="card" method="post" action="/wf/file" style="max-width:860px"><p class="muted">Anyone signed in can file a report. A report never needs an AI alert '
                 '(T23.6). Use pseudonyms only. In a demo establishment every entry is fictional.</p>'
                 '<p><label>Kind <select name="kind"><option value="near_miss">near_miss</option><option value="incident">incident</option></select></label></p>'
                 f'<p><label>Area <select name="area_id">{opts}</select></label></p>'
                 '<p><label>Occurred at (UTC) <input type="datetime-local" step="1" name="occurred_at" required></label></p>'
-                f'{self._near_miss_inputs()}<h2>Incident fields (kind incident only)</h2>{self._incident_inputs()}'
+                f'{self._near_miss_inputs()}<h2 style="margin-top:22px">Incident fields (kind incident only)</h2>{self._incident_inputs()}'
                 '<button>File the report</button></form>')
         self.wsend("File a report", body, who, alerts=False)
 
@@ -342,13 +372,14 @@ class WorkflowHandler(Handler):
         if f.get("duplicate_of"):
             dup_txt += f'<p>duplicate_of <a href="/wf/report/{f["duplicate_of"]}">{esc(f["duplicate_of"][-12:])}</a></p>'
         basis = f.get("grouping_basis") or ("grouping basis not recorded (report created before E-1.2.23)" if r.origin == "ai" else "")
-        head = (f'<div class="card{" err" if chain["report_log"] or chain["status_log"] else ""}"><p class="chain">{chain_txt}</p>'
-                f'<p><strong>{esc(r.wording())}</strong> · {esc(est["name"])} · {esc(area["name"])}</p>'
+        head = (f'<div class="card{" err" if chain["report_log"] or chain["status_log"] else ""}"><p class="chain">{ui.icon("chain")}{chain_txt}</p>'
+                f'<div class="report-title">{ui.pill(r.state, "s-" + r.state)}<span>{esc(r.wording())}</span><span class="sep">·</span>'
+                f'<span class="muted">{esc(est["name"])}</span><span class="sep">·</span><span class="muted">{esc(area["name"])}</span></div><div class="facts">'
                 + (f'<p>AI label: <strong>{esc(f.get("ai_label"))}</strong> (an automated output; the manager decides). '
                    f'Alert grouping: {esc(basis)}. A group is a review convenience, not a claim that the members show one interaction (T23.21 a).</p>' if r.origin == "ai" else "")
                 + dup_txt + split_txt
                 + (f'<p class="muted">Demo establishment: {esc(R.DEMO_NOTE)}; every incident field is fictional.</p>' if est["demo"] else "")
-                + '</div>')
+                + '</div></div>')
         rows = []
         labels = {"duration_s": f"duration_s ({R.DURATION_LABEL})"}
         for k in R.EDITABLE + ("grouping_basis", "group_resolution", "duplicate_of", "split_from") + R.OBS_FIELDS:
@@ -369,9 +400,10 @@ class WorkflowHandler(Handler):
             else:
                 rows.append(f'<tr><td>recordability</td><td>{esc(rec["recordable"])} (set by safety manager {esc(people.get(rec["decided_by"], rec["decided_by"]))}); '
                             f'note: {R.user_block(people.get(rec["decided_by"], rec["decided_by"]), rec["note"])}</td></tr>')
-        fields = f'<div class="card"><h2>Current fields</h2><table>{"".join(rows)}</table>'
+        fields = f'<div class="card"><h2>{ui.icon("file")}Current fields</h2><table class="kv">{"".join(rows)}</table>'
         if f.get("kind") == "incident":
-            fields += f'<p><a href="/wf/report/{report_id}/301.json">301-style export (JSON)</a> · <a href="/wf/report/{report_id}/301.csv">CSV</a></p>'
+            fields += (f'<p style="margin-top:14px"><a class="btn" href="/wf/report/{report_id}/301.json">{ui.icon("file")}301-style export (JSON)</a> '
+                       f'<a class="btn" href="/wf/report/{report_id}/301.csv">{ui.icon("file")}CSV</a></p>')
         fields += '</div>'
         clips = ""
         if r.origin == "ai":
@@ -384,8 +416,10 @@ class WorkflowHandler(Handler):
                                   f'AI label {esc(R.AI_LABEL.get(ep["g2_label"], "none"))}, evidence clip <code>{esc(clip_ids[k - 1] if len(clip_ids) >= k else "")}</code></p>')
             sel = self._q_member(r)
             sel = sel if sel < len(r.members) else 0
-            clips = (f'<div class="card"><h2>Evidence clips ({len(r.members)})</h2>{"".join(parts_html)}'
-                     f'<p>Showing member {sel + 1}. ' + " ".join(f'<a href="?member={k}">member {k + 1}</a>' for k in range(len(r.members))) + '</p></div>'
+            clips = (f'<div class="card"><h2>{ui.icon("film")}Evidence clips ({len(r.members)})</h2><div class="members">{"".join(parts_html)}</div>'
+                     f'<div class="member-pick"><span>Showing member {sel + 1}.</span><span class="seg">'
+                     + "".join(f'<a href="?member={k}"{" class=active" if k == sel else ""}>member {k + 1}</a>' for k in range(len(r.members)))
+                     + '</span></div></div>'
                      + self._player(self._wf_clip(who, eps[r.members[sel]])) + self._combined_block(r))
         adjs = {e["row"]["adj_id"]: e["row"] for e in store.adjudications()}
         hist = []
@@ -405,9 +439,10 @@ class WorkflowHandler(Handler):
             hist.append(f'<tr><td>{e["seq"]}</td><td>{esc(e["created_utc"])}</td><td>{esc(actor)}</td>'
                         f'<td>{esc(e["action"])}</td><td>{esc(e["state_before"] or "—")} → {esc(e["state_after"])}</td><td>{esc(e["label"] or "")}</td>'
                         f'<td>{reason}</td><td>{note}</td><td>{esc(ch)}</td><td>{esc(linked)}</td></tr>')
-        history = (f'<div class="card"><h2>History (report log, append-only)</h2><table><tr><th>seq</th><th>UTC</th><th>Who</th><th>Action</th><th>State</th>'
+        history = (f'<div class="card"><h2>{ui.icon("audit")}History (report log, append-only)</h2><table class="dense"><tr><th>seq</th><th>UTC</th><th>Who</th><th>Action</th><th>State</th>'
                    f'<th>Label</th><th>Reason</th><th>Note</th><th>Changes</th><th>Linked records</th></tr>{"".join(hist)}</table></div>')
-        self.wsend("Report", head + clips + fields + self._forms(user, r) + history, who)
+        side = f'<aside class="report-side"><div class="side-title">{ui.icon("settings")}Actions</div>{self._forms(user, r)}</aside>'
+        self.wsend("Report", f'<div class="report-layout"><div class="report-main">{head + clips + fields + history}</div>{side}</div>', who)
 
     def _q_member(self, r: R.Report) -> int:
         try:
@@ -420,27 +455,30 @@ class WorkflowHandler(Handler):
         act = f'/wf/report/{r.report_id}/act'
         privacy = f'<p class="muted">{esc(R.PRIVACY_NOTICE)}</p>'
 
+        tone = {"am_reject": "danger", "am_duplicate": "secondary", "split": "secondary", "sm_note": "secondary", "sm_reopen": "secondary",
+                "withdraw_recordability": "secondary", "sm_uphold": "secondary", "sm_confirm_duplicate": "secondary"}
+
         def form(action: str, title: str, inner: str) -> None:
             if store.permitted(user, r, action) is None:
                 out.append(f'<form class="card" method="post" action="{act}"><h3>{esc(title)}</h3><input type="hidden" name="action" value="{action}">'
-                           f'{inner}<button>{esc(title)}</button></form>')
+                           f'{inner}<button class="{tone.get(action, "")}">{esc(title)}</button></form>')
         ai = r.origin == "ai"
         multi = ai and len(r.members) >= 2
-        rationale = (privacy + '<p><label>What you saw in the clip (rationale)<br><textarea name="rationale" required></textarea></label></p>') if ai else ""
-        conf = ('<p>Confidence <select name="confidence"><option value="3.0">high (3.0)</option><option value="2.0">medium (2.0)</option>'
-                '<option value="1.0">low (1.0)</option></select></p>' if ai else "")
-        note = privacy + '<p><label>Note<br><textarea name="note" required></textarea></label></p>'
-        group = ('<p>How many interactions do the members show (T23.21 d)? <label><input type="radio" name="group_resolution" value="one_interaction" required> '
-                 'one interaction</label> <label><input type="radio" name="group_resolution" value="cannot_tell"> cannot tell</label>. If they show '
-                 'several interactions, split the report first.</p>')
+        rationale = (privacy + '<p><label>What you saw in the clip (rationale)<textarea name="rationale" required></textarea></label></p>') if ai else ""
+        conf = ('<p><label>Confidence <select name="confidence"><option value="3.0">high (3.0)</option><option value="2.0">medium (2.0)</option>'
+                '<option value="1.0">low (1.0)</option></select></label></p>' if ai else "")
+        note = privacy + '<p><label>Note<textarea name="note" required></textarea></label></p>'
+        group = ('<p>How many interactions do the members show (T23.21 d)?</p><p><label class="opt inline"><input type="radio" name="group_resolution" '
+                 'value="one_interaction" required> one interaction</label><label class="opt inline"><input type="radio" name="group_resolution" '
+                 'value="cannot_tell"> cannot tell</label></p><p class="muted">If they show several interactions, split the report first.</p>')
         obs = ""
         if not ai:
             cams = "".join(f'<label class="opt"><input type="checkbox" name="observability_cameras" value="{esc(c)}"> {esc(c)}</label>'
                            for c in store.areas()[r.fields["area_id"]]["camera_ids"])
             obs = ('<p>Camera observability of the event (T23.23 c) <select name="camera_observability"><option value="">not set</option>'
                    + "".join(f'<option>{o}</option>' for o in R.OBSERVABILITY) + f'</select></p><p>Cameras checked: {cams}</p>')
-        labels = ('<p>Label <label><input type="radio" name="label" value="nm" required> nm</label> '
-                  '<label><input type="radio" name="label" value="ct"> ct</label></p>')
+        labels = ('<p><span class="eyebrow">Label</span><br><label class="opt inline"><input type="radio" name="label" value="nm" required> nm</label>'
+                  '<label class="opt inline"><input type="radio" name="label" value="ct"> ct</label></p>')
         form("am_approve", "Approve (record the report)", labels + (group if multi else "") + conf + rationale + obs)
         form("am_reject", "Reject (goes to the safety manager)", '<p>Reason <select name="reason">' +
              "".join(f'<option value="{k}">{k}</option>' for k in R.REJECT_REASONS) + '</select></p>' + rationale + obs)
@@ -630,20 +668,21 @@ class WorkflowHandler(Handler):
         period = q.get("period") or (periods[0] if periods else R.iso_week(R.utc(self.wstore.clock())))
         c = self.compute(est, area, period, self._as_of())
         ests, areas = self.wstore.establishments(), self.wstore.areas()
-        nav = " · ".join(f'<a href="/wf/indicators?{urlencode({"est": est, "period": p})}">{p}</a>' for p in periods)
-        an = " · ".join(f'<a href="/wf/indicators?{urlencode({"est": est, "period": period, "area": a["area_id"]})}">{esc(a["name"])}</a>'
-                        for a in areas.values() if a["est_id"] == est)
-        estnav = " · ".join(f'<a href="/wf/indicators?{urlencode({"est": e})}">{esc(ests[e]["name"])}</a>' for e in scope)
+        nav = ui.chips("Periods", [(f'/wf/indicators?{urlencode({"est": est, "period": p})}', p, p == period) for p in periods])
+        an = ui.chips("Areas", [(f'/wf/indicators?{urlencode({"est": est, "period": period, "area": a["area_id"]})}', a["name"], a["area_id"] == area)
+                                for a in areas.values() if a["est_id"] == est]
+                      + [(f'/wf/indicators?{urlencode({"est": est, "period": period})}', "all areas", area is None)])
+        estnav = ui.chips("Establishments", [(f'/wf/indicators?{urlencode({"est": e})}', ests[e]["name"], e == est) for e in scope])
         i8 = c["indicators"]["I8"]
         cat5 = i8.notes["reports (category 5)"]
         miss = (f'<div class="card"><h2>Human-started reports without a matching alert on an observable camera (category 5)</h2>'
                 f'<p>{len(cat5)}: ' + (" ".join(f'<a href="/wf/report/{x}">{esc(x[-12:])}</a>' for x in cat5) or "none")
                 + f'</p><p><em>{esc(R.MISS_CAPTION)}</em></p></div>')
-        body = (f'<div class="card"><p>Establishments: {estnav}</p><p>Periods: {nav or "none"}</p><p>Areas: {an} · <a href="/wf/indicators?{urlencode({"est": est, "period": period})}">all areas</a></p>'
+        body = (f'<div class="card"><div class="filters">{estnav}{nav}{an}</div></div><div class="card">'
                 f'<p><strong>{esc(ests[est]["name"])}</strong>, {esc(areas[area]["name"]) if area else "all areas"}, period {esc(period)} (ISO week of occurred_at). '
                 f'{self._view_head(c)}</p><p class="muted">Every value is a descriptive workflow measure about manager decisions or recorded reports.</p></div>'
-                f'<div class="card"><h2>Indicators (T23.8; D-49.1 section 5)</h2><table>{self._ind_rows(c)}</table></div>' + miss +
-                f'<div class="card"><h2>Disagreement flags (T23.9)</h2><table>{self._flag_rows(c)}</table><p class="muted">Flags change no report, state or record.</p></div>'
+                f'<div class="card"><h2>{ui.icon("chart")}Indicators (T23.8; D-49.1 section 5)</h2><table class="kv">{self._ind_rows(c)}</table></div>' + miss +
+                f'<div class="card"><h2>{ui.icon("alert")}Disagreement flags (T23.9)</h2><table class="kv">{self._flag_rows(c)}</table><p class="muted">Flags change no report, state or record.</p></div>'
                 f'<div class="card"><p class="muted">Parameters: {self._params(c)}</p></div>')
         self.wsend("Indicators and flags", body, who)
 
@@ -686,19 +725,20 @@ class WorkflowHandler(Handler):
         est, period, as_of = args
         d = self.regulator_data(est, period, as_of)
         ests = self.wstore.establishments()
-        estnav = " · ".join(f'<a href="/wf/regulator?{urlencode({"est": e})}">{esc(ests[e]["name"])}</a>' for e in self._scope(user))
-        pnav = " · ".join(f'<a href="/wf/regulator?{urlencode({"est": est, "period": p})}">{p}</a>' for p in self._periods(est))
+        estnav = ui.chips("Establishments (one at a time; never compared or ranked)",
+                          [(f'/wf/regulator?{urlencode({"est": e})}', ests[e]["name"], e == est) for e in self._scope(user)])
+        pnav = ui.chips("Periods", [(f'/wf/regulator?{urlencode({"est": est, "period": p})}', p, p == period) for p in self._periods(est)])
         rows = "".join(f'<tr><td>{esc(v["label"])}</td><td>{esc(v["value"])}{"; " + esc("; ".join(f"{n}: {x}" for n, x in v["notes"].items())) if v["notes"] else ""}</td></tr>'
                        for v in d["indicators"].values())
         frows = "".join(f'<tr><td>{k}</td><td>{esc(v["state"])}{"<br><em>" + esc(v["text"]) + "</em>" if v["text"] else ""}</td></tr>' for k, v in d["flags"].items())
         qq = urlencode({"est": est, "period": period, "as_of": d["as_of"]})
-        body = (f'<div class="card" style="border-width:3px"><strong>{esc(R.REGULATOR_BANNER)}</strong></div>'
-                f'<div class="card"><p>Establishments (one at a time; never compared or ranked): {estnav}</p><p>Periods: {pnav}</p><p><strong>{esc(d["establishment"])}</strong>, period {esc(period)}'
+        body = (f'<div class="card callout-strong"><strong>{esc(R.REGULATOR_BANNER)}</strong></div>'
+                f'<div class="card"><div class="filters">{estnav}{pnav}</div></div><div class="card"><p><strong>{esc(d["establishment"])}</strong>, period {esc(period)}'
                 f'{" (" + esc(R.DEMO_NOTE) + "s; simulated establishment)" if d["demo"] else ""}. Read-only.</p>'
                 f'<p>As of {esc(d["as_of"])}. Report log: {d["report_log"]["length"]} entries, head hash <code>{esc(d["report_log"]["head_hash"])}</code>, verification {d["report_log"]["verification"]}. '
                 f'Status log verification: {d["status_log"]["verification"]}.</p>'
-                f'<p><a href="/wf/regulator.json?{qq}">Export JSON</a> · <a href="/wf/regulator.csv?{qq}">Export CSV</a></p></div>'
-                f'<div class="card"><h2>Indicators</h2><table>{rows}</table></div><div class="card"><h2>Flags</h2><table>{frows}</table></div>'
+                f'<p><a class="btn" href="/wf/regulator.json?{qq}">{ui.icon("file")}Export JSON</a> <a class="btn" href="/wf/regulator.csv?{qq}">{ui.icon("file")}Export CSV</a></p></div>'
+                f'<div class="card"><h2>{ui.icon("chart")}Indicators</h2><table class="kv">{rows}</table></div><div class="card"><h2>{ui.icon("alert")}Flags</h2><table class="kv">{frows}</table></div>'
                 f'<div class="card"><p class="muted">Workflow parameters in force: {esc(json.dumps(d["parameters"]))} (store_version {d["wf_config_store_version"]}).</p></div>')
         self.wsend("Simulated regulator view", body, who)
 
@@ -749,28 +789,28 @@ class WorkflowHandler(Handler):
         ests, areas, users, cfg = s.establishments(), s.areas(), s.users(), s.config()
         est_opts = "".join(f'<option value="{e}">{esc(v["name"])}</option>' for e, v in ests.items())
         area_opts = "".join(f'<option value="{a}">{esc(ests[v["est_id"]]["name"])}: {esc(v["name"])}</option>' for a, v in areas.items())
-        roles = "".join(f'<label class="opt" style="display:inline-block;margin-right:12px"><input type="checkbox" name="roles" value="{r}"> {r}</label>' for r in R.ROLES)
+        roles = "".join(f'<label class="opt inline"><input type="checkbox" name="roles" value="{r}"> {r}</label>' for r in R.ROLES)
         erows = "".join(f'<tr><td>{esc(v["name"])}</td><td>{"demo" if v["demo"] else ""}</td><td><code>{e}</code></td></tr>' for e, v in ests.items())
         arows = "".join(f'<tr><td>{esc(ests[v["est_id"]]["name"])}</td><td>{esc(v["name"])}</td><td>{len(v["camera_ids"])}</td></tr>' for v in areas.values())
         urows = "".join(f'<tr><td>{esc(u["pseudonym"])}</td><td>{esc(", ".join(u["roles"]))}</td><td>{esc(ests.get(u["est_id"], {}).get("name", ""))}</td>'
                         f'<td>{esc(", ".join(areas[a]["name"] for a in u["area_ids"]))}</td></tr>' for u in users.values())
-        params = "".join(f'<label style="display:inline-block;margin-right:12px">{k} <input name="{k}" value="{esc(cfg[k])}" size="6"></label>' for k in R.PARAMS)
+        params = "".join(f'<label class="opt inline"><code>{k}</code>&nbsp;<input name="{k}" value="{esc(cfg[k])}" size="6"></label>' for k in R.PARAMS)
         demo = s.demo_manifest()
         demo_txt = (f'<p>Demo manifest: seed {demo["seed"]}, source {esc(demo["source_path"])}, {len(demo["runs"])} runs.</p>' if demo else
                     ('<form method="post" action="/wf/setup/demo"><p><label>Demo seed <input name="seed" required pattern="[0-9]+"></label> '
                      '<label>Demo n_flag_min <input name="n_flag_min" size="4"></label> <label>n_flag_min_sm <input name="n_flag_min_sm" size="4"></label></p>'
                      '<button>Run the demo draw (T23.11)</button></form>' if self.server.demo_source else '<p class="muted">No demo source configured for this server.</p>'))
-        body = (f'<div class="card"><h2>Establishments</h2><table>{erows}</table><form method="post" action="/wf/setup/est"><input name="name" required placeholder="name"> '
+        body = (f'<div class="card"><h2>Establishments</h2><table>{erows}</table><form class="row-form" method="post" action="/wf/setup/est"><input name="name" required placeholder="name"> '
                 '<label><input type="checkbox" name="demo" value="yes" checked> demo (simulated)</label> <button>Add</button></form></div>'
-                f'<div class="card"><h2>Areas</h2><table>{arows}</table><form method="post" action="/wf/setup/area"><select name="est_id">{est_opts}</select> '
+                f'<div class="card"><h2>Areas</h2><table>{arows}</table><form class="row-form" method="post" action="/wf/setup/area"><select name="est_id">{est_opts}</select> '
                 '<input name="name" required placeholder="area name"> <input name="camera_ids" size="60" placeholder="camera IDs, comma separated"> <button>Add</button></form></div>'
-                f'<div class="card"><h2>Users (pseudonyms only)</h2><table>{urows}</table><form method="post" action="/wf/setup/user"><p><input name="pseudonym" required placeholder="pseudonym"></p>'
+                f'<div class="card"><h2>Users (pseudonyms only)</h2><table>{urows}</table><form class="row-form" style="display:block" method="post" action="/wf/setup/user"><p><input name="pseudonym" required placeholder="pseudonym"></p>'
                 f'<p>{roles}</p><p>Establishment (safety_manager) <select name="est_id"><option value="">none</option>{est_opts}</select></p>'
                 f'<p>Areas (area_manager) <select name="area_ids" multiple size="4">{area_opts}</select></p>'
                 '<p>Local passphrase <input type="password" name="passphrase" required></p><button>Add user</button></form></div>'
-                f'<div class="card"><h2>Hours worked</h2><form method="post" action="/wf/setup/hours"><select name="est_id">{est_opts}</select> '
+                f'<div class="card"><h2>Hours worked</h2><form class="row-form" method="post" action="/wf/setup/hours"><select name="est_id">{est_opts}</select> '
                 '<input name="period" placeholder="2026-W47" required> <input name="hours_worked" placeholder="hours" required> <button>Enter</button></form></div>'
-                f'<div class="card"><h2>Workflow parameters (T23.14)</h2><form method="post" action="/wf/setup/config">{params}<button>Save as a new store version</button></form></div>'
+                f'<div class="card"><h2>Workflow parameters (T23.14)</h2><form class="row-form" method="post" action="/wf/setup/config">{params}<button>Save as a new store version</button></form></div>'
                 f'<div class="card"><h2>Demo draw (T23.11)</h2>{demo_txt}</div>')
         self.wsend("Workflow setup", body, who, alerts=False)
 

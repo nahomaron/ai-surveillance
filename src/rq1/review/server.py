@@ -22,26 +22,14 @@ from urllib.parse import parse_qs, urlsplit
 
 from rq1.custody import closed_lineage as custody
 from rq1.review import protocol as P
+from rq1.review import ui
 from rq1.review.store import Store
 from rq1.schema.errors import ContractError
 
 BANNER = "Research review tool. Synthetic data. Labels are review records, not safety findings."
 HOST = "127.0.0.1"
 CHUNK = 2 * 1024 * 1024
-CSS = """
-:root{--bg:#f6f6f4;--fg:#1d1d1b;--muted:#5d5d58;--line:#d6d6d0;--card:#fff;--accent:#2f5d8a}
-@media (prefers-color-scheme:dark){:root{--bg:#1b1c1e;--fg:#ececea;--muted:#a3a39d;--line:#3a3b3e;--card:#242528;--accent:#8db6e0}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,system-ui,sans-serif}
-.banner{background:#3b3b38;color:#fff;padding:8px 16px;font-weight:600;font-size:14px}
-header{display:flex;gap:16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
-header .who{margin-left:auto;color:var(--muted)}main{padding:16px;max-width:1100px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin:0 0 14px}
-a{color:var(--accent)}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
-label.opt{display:block;padding:5px 0}textarea{width:100%;min-height:80px}button,input,select,textarea{font:inherit}
-.player{position:relative;max-width:960px}.player video,.player canvas{width:100%;display:block}.player canvas{position:absolute;inset:0;pointer-events:none}
-.controls{display:flex;gap:10px;align-items:center;margin:8px 0}.controls input[type=range]{flex:1}
-.card{overflow-x:auto}td code{word-break:break-all}.err{border-color:#b04a3a}.muted{color:var(--muted)}code,pre{font:13px ui-monospace,monospace}pre{white-space:pre-wrap}
-"""
+CSS = ui.CSS  # V-03: the stylesheet lives in rq1.review.ui
 
 PLAYER_JS = """
 (function(){
@@ -80,21 +68,18 @@ def esc(value: Any) -> str:
     return html.escape(str(value), quote=True)
 
 
-def page(title: str, body: str, who: dict[str, str] | None = None) -> str:
-    user = f'<span class="who">{esc(who["pseudonym"])} ({esc(who["role"])}) <form method="post" action="/logout" style="display:inline"><button>Sign out</button></form></span>' if who else ""
-    nav = '<a href="/home">Home</a>' if who else ""
-    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{esc(title)}</title><style>{CSS}</style></head><body><div class="banner">{esc(BANNER)}</div>'
-            f'<header><strong>RQ1 review</strong>{nav}{user}</header><main><h1>{esc(title)}</h1>{body}</main></body></html>')
+def page(title: str, body: str, who: dict[str, str] | None = None, nav: list[tuple[str, str, str]] | None = None,
+         current: str | None = None) -> str:
+    return ui.shell(title, body, BANNER, who, nav, current)
 
 
 def label_options(name: str = "label", checked: str | None = None) -> str:
     return "".join(f'<label class="opt"><input type="radio" name="{name}" value="{k}" required{" checked" if k == checked else ""}> '
-                   f'<strong>{k}</strong>: {esc(v)}</label>' for k, v in P.DEFINITIONS.items())
+                   f'<span><strong>{k}</strong>: {esc(v)}</span></label>' for k, v in P.DEFINITIONS.items())
 
 
 def confidence_options() -> str:
-    return "".join(f'<label class="opt" style="display:inline-block;margin-right:16px"><input type="radio" name="confidence" value="{k:.1f}" required> {v}</label>'
+    return "".join(f'<label class="opt inline"><input type="radio" name="confidence" value="{k:.1f}" required> {v}</label>'
                    for k, v in P.CONFIDENCE.items())
 
 
@@ -163,11 +148,21 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(data)
 
+    def nav(self, who: dict[str, Any] | None) -> list[tuple[str, str, str]]:
+        """App-bar links (href, label, icon) for this profile; only pages the profile may open."""
+        if who and who["role"] == "owner":
+            return [("/home", "Home", "home"), ("/setup", "Annotators", "users"), ("/batches", "Batches", "batch"),
+                    ("/audit", "Audit trail", "audit"), ("/statuslog", "Status log check", "chain")]
+        return [("/home", "Home", "home")]
+
+    def page(self, title: str, body: str, who: dict[str, Any] | None = None) -> str:
+        return page(title, body, who, self.nav(who) if who else None, urlsplit(self.path).path)
+
     def redirect(self, where: str, headers: dict[str, str] | None = None) -> None:
         self.send("", HTTPStatus.SEE_OTHER, headers={"Location": where, **(headers or {})})
 
     def fail(self, status: int, message: str, who: dict[str, str] | None = None) -> None:
-        self.send(page("Not done", f'<div class="card err"><p>{esc(message)}</p><p><a href="javascript:history.back()">Back</a></p></div>', who), status)
+        self.send(self.page("Not done", f'<div class="card err"><p>{esc(message)}</p><p><a href="javascript:history.back()">Back</a></p></div>', who), status)
 
     def form(self) -> dict[str, str]:
         return {k: v[-1] for k, v in parse_qs(self._body, keep_blank_values=True).items()}
@@ -232,9 +227,9 @@ class Handler(BaseHTTPRequestHandler):
         else:
             opts = "".join(f'<option value="{esc(p["profile_id"])}">{esc(p["pseudonym"])} ({esc(p["role"])})</option>' for p in profiles)
             body = (f'<form class="card" method="post" action="/login"><p><label>Profile <select name="profile">{opts}</select></label></p>'
-                    f'<p><label>Passphrase <input type="password" name="passphrase" required></label></p><button>Sign in</button>'
+                    f'<p><label>Passphrase <input type="password" name="passphrase" required autofocus></label></p><p><button>Sign in</button></p>'
                     f'<p class="muted">Sign-in separates the sessions of people who share this computer. It is not a security boundary.</p></form>')
-        self.send(page("Sign in", body))
+        self.send(self.page("Sign in", body))
 
     def post_login(self) -> None:
         f = self.form()
@@ -261,19 +256,20 @@ class Handler(BaseHTTPRequestHandler):
         if not who:
             return
         if who["role"] == "owner":
-            body = ('<div class="card"><ul><li><a href="/setup">Annotators (setup)</a></li><li><a href="/batches">Batches</a></li>'
-                    '<li><a href="/audit">Audit trail (status history per target)</a></li><li><a href="/statuslog">Status log check</a></li></ul></div>')
-            return self.send(page("Owner", body, who))
+            body = ui.tiles([("/setup", "Annotators (setup)", "users"), ("/batches", "Batches", "batch"),
+                             ("/audit", "Audit trail (status history per target)", "audit"), ("/statuslog", "Status log check", "chain")])
+            return self.send(self.page("Owner", body, who))
         rows = []
         for k, b in enumerate(self._my_batches(who["profile_id"]), 1):
             order = self.store.order(b, who["profile_id"])
             done = sum(1 for t in order if who["profile_id"] in self.store.latest(b, t))
-            links = [f'<a href="/review/{b}">Blind review</a> ({done} of {len(order)} done)'] if order else ['<span class="muted">No blind items yet</span>']
+            links = ([f'<a class="btn" href="/review/{b}">{ui.icon("review")}Blind review</a> <span class="pill">{done} of {len(order)} done</span>']
+                     if order else ['<span class="muted">No blind items yet</span>'])
             if self._may_decide(b, who):
-                links.append(f'<a href="/adjudicate/{b}">Adjudication</a>')
-            rows.append(f'<tr><td>Batch {k}</td><td>{" · ".join(links)}</td></tr>')
-        body = f'<div class="card"><table><tr><th>Batch</th><th>Your work</th></tr>{"".join(rows) or "<tr><td colspan=2>No batch yet.</td></tr>"}</table></div>'
-        self.send(page("Your review work", body, who))
+                links.append(f'<a class="btn" href="/adjudicate/{b}">{ui.icon("layers")}Adjudication</a>')
+            rows.append(f'<tr><td><strong>Batch {k}</strong></td><td>{" ".join(links)}</td></tr>')
+        body = f'<div class="card"><table><tr><th>Batch</th><th>Your work</th></tr>{"".join(rows) or "<tr><td colspan=2 class=empty>No batch yet.</td></tr>"}</table></div>'
+        self.send(self.page("Your review work", body, who))
 
     # --- Owner: setup, batches, status log, agreement -------------------------------------------------------------------------------
 
@@ -290,7 +286,7 @@ class Handler(BaseHTTPRequestHandler):
                 '<p><label>Qualification (T22.2 c) <input name="qualification_ref" size="60" required placeholder="completed T22 handbook training and pilot batch, 2026-11-20"></label></p>'
                 f'<p><label><input type="checkbox" name="independence_attestation" value="yes"> {esc(ATTESTATION)}</label></p>'
                 '<p><label>Their local passphrase <input type="password" name="passphrase" required></label></p><button>Create</button></form>')
-        self.send(page("Annotators", body, who))
+        self.send(self.page("Annotators", body, who))
 
     def post_setup(self) -> None:
         if not self.need("owner"):
@@ -322,7 +318,7 @@ class Handler(BaseHTTPRequestHandler):
                 f'<p><label>Adjudicator <select name="adjudicator"><option value="">none available</option>{adj}</select></label></p>'
                 '<p><label><input type="checkbox" name="pilot" value="yes"> Pilot batch (n_pilot targets; reviewed together; never in agreement statistics)</label></p>'
                 '<button>Create batch</button></form>')
-        self.send(page("Batches", body, who))
+        self.send(self.page("Batches", body, who))
 
     def post_batches(self) -> None:
         if not self.need("owner"):
@@ -346,14 +342,14 @@ class Handler(BaseHTTPRequestHandler):
                      else '<p class="muted">The agreement panel opens when the batch is fully adjudicated (pilot batches have none).</p>')
         body = (f'<div class="card"><h2>Progress</h2><pre>{esc(json.dumps(p, indent=1))}</pre>{agreement}</div>'
                 f'<div class="card"><h2>Manifest (immutable)</h2><pre>{esc(json.dumps(m, indent=1, sort_keys=True))}</pre></div>')
-        self.send(page(f"Batch {batch_id}", body, who))
+        self.send(self.page(f"Batch {batch_id}", body, who))
 
     def get_agreement(self, batch_id: str) -> None:
         who = self.need("owner")
         if not who:
             return
         a = self.store.agreement(batch_id)
-        self.send(page("Agreement panel", render_agreement(a), who))
+        self.send(self.page("Agreement panel", render_agreement(a), who))
 
     def get_statuslog(self) -> None:
         who = self.need("owner")
@@ -364,7 +360,7 @@ class Handler(BaseHTTPRequestHandler):
         rows = "".join(f'<tr><td>{e["seq"]}</td><td>{esc(e["target_id"])}</td><td>{esc(e["status"])}</td><td>{esc(e["layer"])}</td><td>{esc(", ".join(e["basis_ids"]))}</td></tr>' for e in entries)
         body = (f'<div class="card"><p>Hash chain (CT-E-24): {"intact" if not issues else "BROKEN: " + esc(issues[0].message)}; {len(entries)} entries.</p>'
                 f'<table><tr><th>seq</th><th>target</th><th>status</th><th>layer</th><th>basis</th></tr>{rows}</table></div>')
-        self.send(page("Validation status log", body, who))
+        self.send(self.page("Validation status log", body, who))
 
     def _chain(self) -> str:
         issues = self.store.status_log.verify()
@@ -383,7 +379,7 @@ class Handler(BaseHTTPRequestHandler):
         body = (f'<div class="card"><p>Hash chain (CT-E-24): {self._chain()}.</p>'
                 f'<table><tr><th>Target</th><th>Type</th><th>Entries</th><th>Latest status</th></tr>'
                 f'{rows or "<tr><td colspan=4>No status entry yet.</td></tr>"}</table></div>')
-        self.send(page("Audit trail", body, who))
+        self.send(self.page("Audit trail", body, who))
 
     def get_audit_target(self, target_id: str) -> None:
         """The full status history of one target, in log order, with its basis adjudications and hashes. Read-only."""
@@ -403,7 +399,7 @@ class Handler(BaseHTTPRequestHandler):
                 f'<table><tr><th>seq</th><th>Created (UTC)</th><th>Status</th><th>Layer / namespace</th><th>Configuration</th><th>Actor</th>'
                 f'<th>Basis</th></tr>{"".join(rows) or "<tr><td colspan=7>No status entry for this target.</td></tr>"}</table>'
                 f'<p class="muted">Read-only. Entries are only appended; a later entry supersedes an earlier one.</p></div>')
-        self.send(page("Audit trail: one target", body, who))
+        self.send(self.page("Audit trail: one target", body, who))
 
     # --- blind review (T22.4, T22.5) -------------------------------------------------------------------------------------------------
 
@@ -422,7 +418,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _player(self, clip: dict[str, Any]) -> str:
         outlines = json.dumps(clip["outlines"]).replace("</", "<\\/")
-        return (f'<div class="card"><div class="player"><video id="clip" src="{clip["clip"]}" preload="auto" playsinline muted '
+        return (f'<div class="card player-card"><div class="player"><video id="clip" src="{clip["clip"]}" preload="auto" playsinline muted '
                 f'data-start="{clip["start_s"]}" data-end="{clip["end_s"]}" data-fps="{clip["fps"]}"></video><canvas id="overlay"></canvas></div>'
                 '<div class="controls"><button type="button" id="play">Play / pause</button><button type="button" id="restart">Restart</button>'
                 '<button type="button" id="back">◀ frame</button><button type="button" id="fwd">frame ▶</button>'
@@ -441,7 +437,7 @@ class Handler(BaseHTTPRequestHandler):
         for k, t in enumerate(order, 1):
             if who["profile_id"] not in self.store.latest(batch_id, t):
                 return self.redirect(f"/review/{batch_id}/{k}")
-        self.send(page("Blind review", f'<div class="card"><p>All {len(order)} items done. Thank you.</p></div>', who))
+        self.send(self.page("Blind review", f'<div class="card"><p>All {len(order)} items done. Thank you.</p></div>', who))
 
     def get_review_item(self, batch_id: str, k: str) -> None:
         who = self.need("c_layer_reviewer", "adjudicator")
@@ -450,7 +446,7 @@ class Handler(BaseHTTPRequestHandler):
         order, target_id = self._item(who, batch_id, k)
         self.store.note_display(batch_id, target_id, who["profile_id"])
         mine = self.store.latest(batch_id, target_id).get(who["profile_id"])
-        head = f'<p class="muted">Item {k} of {len(order)}. Judge from the video alone (T22.5).</p>'
+        head = f'<p class="progress-line">{ui.icon("film")}<span class="pill">Item {k} of {len(order)}</span> Judge from the video alone (T22.5).</p>'
         if mine:
             form = (f'<div class="card"><h2>Your assessment</h2><p><strong>{esc(mine["label"])}</strong>, confidence {esc(P.CONFIDENCE[mine["confidence"]])}</p>'
                     f'<p>{esc(mine["rationale"])}</p></div>'
@@ -461,8 +457,8 @@ class Handler(BaseHTTPRequestHandler):
             form = (f'<form class="card" method="post"><h2>Label</h2>{label_options()}<h2>Confidence in this label</h2><p>{confidence_options()}</p>'
                     '<h2>What was seen</h2><p><textarea name="rationale" required placeholder="At least one sentence saying what was seen."></textarea></p>'
                     '<button>Submit</button></form>')
-        nav = f'<p><a href="/review/{batch_id}">Next open item</a></p>'
-        self.send(page("Blind review", head + self._player(self._clip(who, batch_id, target_id)) + form + nav, who))
+        nav = f'<p><a class="btn" href="/review/{batch_id}">Next open item</a></p>'
+        self.send(self.page("Blind review", head + self._player(self._clip(who, batch_id, target_id)) + form + nav, who))
 
     def get_api_item(self, batch_id: str, k: str) -> None:
         who = self.need("c_layer_reviewer", "adjudicator")
@@ -545,9 +541,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.fail(HTTPStatus.FORBIDDEN, "Adjudication is not open to this profile for this batch.", who)
         waiting = set(self.store.needs_adjudication(batch_id))
         order = self._decide_order(batch_id, who)
-        items = [f'<li><a href="/adjudicate/{batch_id}/{k}">Case {k}</a></li>' for k, t in enumerate(order, 1) if t in waiting]
-        body = f'<div class="card"><p>{len(items)} case(s) waiting.</p><ul>{"".join(items)}</ul></div>'
-        self.send(page("Adjudication", body, who))
+        items = [(f"/adjudicate/{batch_id}/{k}", f"Case {k}", "layers") for k, t in enumerate(order, 1) if t in waiting]
+        body = f'<div class="card"><p>{len(items)} case(s) waiting.</p>{ui.tiles(items) if items else ""}</div>'
+        self.send(self.page("Adjudication", body, who))
 
     def get_adjudicate_item(self, batch_id: str, k: str) -> None:
         who = self.need("c_layer_reviewer", "adjudicator")
@@ -564,12 +560,12 @@ class Handler(BaseHTTPRequestHandler):
         adj = self.store.adjudicator(batch_id)
         if adj and adj in latest:
             shown.append(latest[adj])
-        cards = "".join(f'<div class="card"><h3>Assessment {n}{" (your blind audit)" if r["annotator_id"] == who["profile_id"] else ""}</h3>'
+        cards = "".join(f'<div class="card assess"><h3>Assessment {n}{" (your blind audit)" if r["annotator_id"] == who["profile_id"] else ""}</h3>'
                         f'<p><strong>{esc(r["label"])}</strong>, confidence {esc(P.CONFIDENCE[r["confidence"]])}</p><p>{esc(r["rationale"])}</p></div>'
                         for n, r in enumerate(shown, 1))
         method = "adjudicator" if adj else "consensus meeting of both reviewers"
         form = (f'<form class="card" method="post"><h2>Final label ({method})</h2>{label_options("final_label")}<button>Record final label</button></form>')
-        self.send(page(f"Adjudication, case {k}", self._player(self._clip(who, batch_id, target_id)) + cards + form, who))
+        self.send(self.page(f"Adjudication, case {k}", self._player(self._clip(who, batch_id, target_id)) + cards + form, who))
 
     def post_adjudicate_item(self, batch_id: str, k: str) -> None:
         who = self.need("c_layer_reviewer", "adjudicator")
