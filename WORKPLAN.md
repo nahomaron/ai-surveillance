@@ -1469,3 +1469,26 @@ _(the agent appends entries here)_
 - **Commits.** `bf63cf5`, and the records commit, on `m1c2-claude`.
 - **Problems / CRs.** None raised. No threshold, seed, population, measurand or Method M change.
 - **STOP.** D-75: Codex verifies A to C, then the Owner releases the Stage 2 compute.
+
+### 2026-11-30 — M1c X4 Stage 2: S2 detection-record contract enforced (Claude Code); STOP at D-75
+- **Authority.** Owner directive "X4 — Final S2 Artifact Validation Correction". A and C closed. Opus only.
+- **Did.**
+  - `x4_s2_validate.s2_detection_problem` / `s2_record` enforce the existing S2 contract (`p0_detect.yolo_world`, manifest `s2`):
+    - exactly class, box, score;
+    - class in {person, forklift}, with no ignoring or remapping;
+    - finite non-bool box inside [0, W] × [0, H] with positive extent;
+    - score in [0.05, 1];
+    - an empty list is valid.
+  - `clip_rows` applies the same check behind the gate.
+  - `s2.record_contract` declared in the manifest. Manifest re-frozen: `d6104bc7…0fe0`.
+- **Results.**
+  - Unknown-only and mixed-class artifacts are rejected.
+  - Valid person, forklift and empty records are accepted.
+  - 19 other contract violations are rejected.
+  - Rejection happens inside `run()` before `clip_rows`.
+  - Qualification re-run twice at `55d5aee`: byte-identical. All scientific sections are identical to `0c1e3a7`. Recompute: 0 mismatches.
+- **Tests.** 25 new; X4 file 76 passed; full suite 2,980 passed, 18 skipped. Run twice with the records: see the commit message.
+- **Commits.** `55d5aee`, and the records commit.
+- **Problems / CRs.** None. No threshold, setting, seed, population, Method M or adapter change.
+- **STOP.** D-75: narrow Codex verification, then the compute release.
+

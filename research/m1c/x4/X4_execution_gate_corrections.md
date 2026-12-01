@@ -165,3 +165,62 @@ No engineering blocker is known. D-75 remains open:
 2. **The Owner releases the ≈ 5 h Stage 2 compute.** Once released, the run order gains one step: after rendering, record the four seal digests (`x4_reference_seal.py record …`) and commit them before staging and detector inference.
 
 **STOP before rendering and detector inference.**
+
+## 8. Final S2 artifact validation correction (30 Nov 2026)
+
+**Authority.** Owner directive "X4 — Final S2 Artifact Validation Correction". Manifest integrity (A) and reference integrity (C) are accepted as closed. The only open item was the semantics of the S2 detection records.
+
+**The existing contract, inspected in full.** The writer is `p0_detect.yolo_world`:
+- it predicts with `conf = SCORE_MIN` (0.05) and the classes set to `zero_shot_probe.CLASSES` = (person, forklift);
+- it writes exactly `{class, box, score}` per detection, with `box` as Ultralytics xyxy pixels clipped to the image.
+
+The manifest's `s2` section declares the same vocabulary, score floor, views, stride and frames. The authorised E1_1001 S2 artifact conforms to all of it:
+- 134 detections (66 person, 68 forklift), every one with exactly the three fields;
+- float boxes, all inside [0, 960] × [0, 540];
+- scores from 0.0509 to 0.857;
+- 88 valid empty frames.
+
+**Gaps at `0c1e3a7`.** The record check (`core.detector_record`) enforced the list structure, finite boxes with positive extent, and scores in [0, 1]. It did not enforce:
+- the class vocabulary: an undeclared class passed the gate and `p0_evaluate.dets` then dropped it silently;
+- the exact field set;
+- the score floor;
+- boolean values posing as numbers;
+- the image extent of the box.
+
+**Correction (`55d5aee`).** `x4_s2_validate.s2_detection_problem` and `s2_record` now enforce the contract, and the gate stops on the first violation with its frame and detection index:
+- exactly the fields class, box, score;
+- class a string in `s2.classes`, with no remapping;
+- box: 4 finite non-bool numbers, x0 < x1, y0 < y1, inside the staged image extent [0, W] × [0, H];
+- score: a finite non-bool number in [0.05, 1].
+
+A valid empty list is still a frame with no detection. `x4_stage2.clip_rows` applies the same check behind the gate.
+
+The contract is declared as `s2.record_contract` in the manifest. The Grounding DINO path is not touched: its six-class vocabulary, `CLASS_MAP` and the frame accounting already verified are unchanged. No requirement was added beyond what the writer and the manifest already fix.
+
+**Verification.** 25 new tests on disposable E1_1001 copies, all passing:
+
+| Required demonstration | Test | Result |
+|---|---|---|
+| Only unknown classes | `test_s2_artifact_with_only_unknown_classes_is_rejected` (all 134 detections relabelled `truck`) | rejected: `undeclared class 'truck'` |
+| Valid and unknown classes together | `test_s2_record_with_valid_and_unknown_classes_is_rejected` (person, forklift, pallet) | rejected: `eye frame 10: detection 2: undeclared class 'pallet'` |
+| Valid person / forklift / empty | `test_s2_valid_person_forklift_and_empty_records_are_accepted` (including a box on the full image extent with integer values) | accepted; 100 / 100 records ok per view |
+| Other contract violations | `test_s2_detection_breaking_the_existing_record_contract_is_rejected`, 19 cases: extra field, missing field, non-string class, case-changed class, string box, 3-number box, NaN, bool coordinate, inverted extent, zero extent, negative x0, x1 > W, y1 > H, score below the floor, score > 1, infinite score, bool score, string score, non-object detection; plus `test_s2_frame_record_that_is_not_a_list_is_rejected` | each rejected with its reason |
+| Rejection before scientific evaluation | `test_s2_unknown_class_stops_the_run_before_scientific_evaluation`: through `x4_stage2.run` with the approved manifest; `clip_rows` replaced by a function that fails the test | rejected by the gate; `clip_rows` never called; no output folder |
+| Defence in depth | `test_evaluator_rejects_an_unknown_s2_class_even_behind_the_gate` | `clip_rows` raises instead of filtering |
+
+**Test results.**
+- X4 test file: 76 passed.
+- Full suite at `55d5aee`: 2,980 passed, 18 skipped.
+- Run twice with the records: see the commit message.
+
+**Re-frozen manifest.** SHA-256 `d6104bc7197944d0b641c858fed16c474980abc571c06b131a3699a2e7080fe0`, pinned in `x4_stage2_approval.json` and the test literal. The manifest diff is the `s2.record_contract` text and the hashes of `x4_s2_validate.py` and `x4_stage2.py`. This supersedes the digest in section 2.
+
+**Unchanged scientific outputs.** The E1_1001 qualification was re-run from a clean tree at `55d5aee`, twice:
+- byte-identical; digest `35ac93e5…9c59`;
+- recompute: 1,711 values, 0 mismatches;
+- compared with the `0c1e3a7` results, `metrics`, `paired`, `frame_accounting`, `availability`, `m_diagnostics`, `registered_s2` and the frame CSV are identical;
+- only provenance differs: commit, manifest digest, code hashes, digest.
+
+Unchanged: Method M, the pixel adapter, detector thresholds and settings, scientific definitions, reference eligibility, the four declared seeds and the protected populations.
+
+**Remaining.** D-75 stays open for the narrow Codex verification of this correction, then the Owner's compute release. STOP before rendering and detector inference.

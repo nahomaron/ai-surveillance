@@ -1380,3 +1380,13 @@ No Stage 2 seed has been rendered, staged or run through a detector.
 - **Still requested:**
   1. Codex verifies A to C.
   2. The Owner releases the Stage 2 compute. The run order gains one step: after rendering, commit the four reference-seal digests before staging and detection.
+
+**Update (30 Nov 2026): S2 record contract.**
+- **Directive.** The Owner closed A (manifest integrity) and C (reference integrity) after Codex's verification. The S2 record semantics remained open.
+- **Correction.** At `55d5aee` the gate enforces the full existing S2 detection-record contract: the frozen vocabulary person/forklift (an undeclared class stops the run), the exact fields, finite in-image boxes, and scores in [0.05, 1]. Valid empty lists are still accepted.
+- **Manifest re-frozen.** SHA-256 `d6104bc7197944d0b641c858fed16c474980abc571c06b131a3699a2e7080fe0`.
+- **Qualification outputs unchanged.**
+- **Evidence.** `research/m1c/x4/X4_execution_gate_corrections.md` §8.
+- **Still requested:**
+  1. Narrow Codex verification of this correction.
+  2. The Owner's compute release.
