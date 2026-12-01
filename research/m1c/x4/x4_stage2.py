@@ -6,9 +6,11 @@ X4-07 and the temporal controls). Exploratory synthetic evidence (D-74). Nothing
     -> research/m1c/x4/stage2/<population>/{x4_stage2_results.json, x4_stage2_frames.csv.gz}
 
 The population comes from the frozen execution manifest (`x4_stage2_manifest.json`) by role; no clip list is accepted
-on the command line, so an arbitrary clip cannot be evaluated or labelled held-out. The gate (`x4_s2_validate`) runs on
-the code and every clip before any estimate; an undeclared, missing or inconsistent input stops the run
-(`X4InputError`).
+on the command line, so an arbitrary clip cannot be evaluated or labelled held-out. Before the population is selected
+the manifest must be the approved one (digest pinned in `x4_stage2_approval.json`), the source tree must be clean, and
+the code identity, the declared-versus-runtime configuration and the loaded-module closure must hold (execution-gate
+correction A). The gate (`x4_s2_validate`) then runs on every clip before any estimate; an undeclared, missing or
+inconsistent input stops the run (`X4InputError`).
 
 Frame population: the declared evaluated frames (every 2nd frame, 0..98, 50 per view; t = k / 10 s; 5 Hz), whatever
 the detector returned. Each (clip, source, method, view, frame) gives one row (`x4_s2_core` lists the fields' meaning):
@@ -265,16 +267,19 @@ def clip_rows(m: dict, clip: str, paths: dict) -> tuple[list, dict]:
     rows += w2_rows(clip, e, spec, cal["cameras"], t, idx, refs, seg, w_in)
     extra = {}
     s2p = Path(paths["raw"]) / "s2.json"
-    if s2p.exists():  # registered YOLO-World S2 path, P0 thresholds: frames whose top box is P0-matched
+    if m["s2"]["required"]:  # registered YOLO-World S2 path, P0 thresholds: frames whose top box is P0-matched
         s2 = json.loads(s2p.read_text())
-        s2["_cal"] = cal["cameras"]
         extra["s2_matched_frames"] = {}
         for view in m["timeline"]["views"]:
             for cls in ("person", "forklift"):
                 el = [k for k in idx if refs[(view, k)].get(cls)]
                 hit = 0
                 for k in el:
-                    b = p0.best_box(p0.dets(s2, "s2", view, k), cls)
+                    st, recs = core.detector_record(s2, view, k)
+                    if st != "ok":  # the gate has already required every record; never read a missing one as empty
+                        raise val.X4InputError(f"[{clip}] S2 detector record {st}: {view} frame {k}")
+                    one = {"detections": {view: {str(k): recs}}, "_cal": cal["cameras"]}
+                    b = p0.best_box(p0.dets(one, "s2", view, k), cls)
                     hit += b is not None and p0.iou(b, refs[(view, k)][cls][0]) >= core.IOU_MATCH
                 extra["s2_matched_frames"][f"{view}|{cls}"] = {"eligible": len(el), "top_box_matched": hit}
     return rows, extra
@@ -363,11 +368,17 @@ def fmt(v):
     return str(v)
 
 
-def run(population: str, out_dir: Path | None = None, paths_of=default_paths, manifest_path: Path = val.MANIFEST) -> dict:
-    m, msha = val.load_manifest(manifest_path)
+def run(population: str, out_dir: Path | None = None, paths_of=default_paths, manifest_path: Path = val.MANIFEST,
+        approval_path: Path = val.APPROVAL, require_clean: bool = True) -> dict:
+    """`require_clean=False` exists for disposable-fixture tests only; the CLI always requires a clean tree."""
     role = POPULATIONS[population]
-    clips = [c["clip"] for c in m["population"]["clips"] if c["role"] == role]
+    m, msha = val.load_manifest(manifest_path)
+    val.check_manifest_pin(msha, approval_path)  # before anything is selected, rendered, detected or evaluated
+    if require_clean:
+        val.check_clean_source()
     code = val.check_code_identity(m)
+    val.check_loaded_modules(m)
+    clips = [c["clip"] for c in m["population"]["clips"] if c["role"] == role]
     reports = {c: val.validate_clip(m, c, paths_of(c)) for c in clips}  # every clip is gated before any estimate
     rows, extra = [], {}
     for c in clips:
@@ -387,6 +398,7 @@ def run(population: str, out_dir: Path | None = None, paths_of=default_paths, ma
     for r in sorted(rows, key=lambda r: (r["clip"], r["source"], r["method"], r["view"], r["frame"])):
         w.writerow([fmt(r.get(f)) for f in FIELDS])
     raw = buf.getvalue().encode()
+    res["loaded_modules"] = val.check_loaded_modules(m)  # nothing outside the frozen identity was imported during the run
     res["frames_csv"] = {"file": "x4_stage2_frames.csv.gz", "rows": len(rows), "sha256_uncompressed": hashlib.sha256(raw).hexdigest()}
     res["digest_sha256"] = hashlib.sha256(json.dumps({k: v for k, v in res.items() if k != "git"}, sort_keys=True, default=float).encode()).hexdigest()
     out_dir = Path(out_dir or HERE / "stage2" / population)

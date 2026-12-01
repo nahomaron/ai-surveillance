@@ -81,12 +81,18 @@ def recompute_paired(rows, a, b):
         if rb is None:
             continue
         for q in QUANTITIES:
+            if not _elig(ra, q):
+                continue
             ea, eb = _err(ra, q), _err(rb, q)
-            if _elig(ra, q) and ea is not None and eb is not None:
-                out.setdefault(f"{s}|{v}|{q}", {}).setdefault(clip, []).append((ea, eb))
+            cell = out.setdefault(f"{s}|{v}|{q}", {})
+            if ea is not None and eb is not None:
+                cell.setdefault(clip, []).append((ea, eb))
     res = {}
     for key, groups in out.items():
         flat = [p for g in groups.values() for p in g]
+        if not flat:  # zero common support: n = 0, RMSE unavailable
+            res[key] = {"n": 0, "rmse_a": None, "rmse_b": None, "per_clip": {}}
+            continue
         ra_ = math.sqrt(sum(p[0] ** 2 for p in flat) / len(flat))
         rb_ = math.sqrt(sum(p[1] ** 2 for p in flat) / len(flat))
         res[key] = {"n": len(flat), "rmse_a": ra_, "rmse_b": rb_,

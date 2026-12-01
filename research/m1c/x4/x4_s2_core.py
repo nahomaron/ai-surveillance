@@ -423,18 +423,24 @@ def paired(rows: list, method_a: str, method_b: str) -> dict:
     keys = sorted({(r["source"], r["view"]) for r in rows if r["method"] == method_a})
     for source, view in keys:
         for q in QUANTITIES:
-            groups = {}
+            groups, eligible = {}, 0
             for (clip, s, m, v, k), ra in idx.items():
                 if (s, m, v) != (source, method_a, view) or not q_eligible(ra, q):
                     continue
                 rb = idx.get((clip, source, method_b, view, k))
                 if rb is None:
                     continue
+                eligible += 1
                 ea, eb = q_err(ra, q), q_err(rb, q)
                 if ea is not None and eb is not None:
                     groups.setdefault(clip, []).append((ea, eb))
             flat = [p for g in groups.values() for p in g]
-            if not flat:
+            if not eligible:
+                continue
+            if not flat:  # eligible frames, but no frame where both methods have the quantity: shown, never dropped
+                out[f"{source}|{view}|{q}"] = {"n": 0, "clips": 0, "eligible": eligible, "rmse_a": None, "rmse_b": None,
+                                               "rmse_status": "unavailable_no_common_support", "diff_b_minus_a": None,
+                                               "rel_change": None, "per_clip": {}, "ci95_diff_scene_bootstrap_descriptive": None}
                 continue
             ra_, rb_ = rmse([p[0] for p in flat]), rmse([p[1] for p in flat])
 
@@ -442,7 +448,8 @@ def paired(rows: list, method_a: str, method_b: str) -> dict:
                 a = rmse([p[0] for p in ps])
                 return None if a is None else rmse([p[1] for p in ps]) - a
             out[f"{source}|{view}|{q}"] = {
-                "n": len(flat), "clips": len(groups), "rmse_a": ra_, "rmse_b": rb_, "diff_b_minus_a": rb_ - ra_,
+                "n": len(flat), "clips": len(groups), "eligible": eligible, "rmse_a": ra_, "rmse_b": rb_, "rmse_status": "available",
+                "diff_b_minus_a": rb_ - ra_,
                 "rel_change": (rb_ - ra_) / ra_ if ra_ else None,
                 "per_clip": {c: {"n": len(g), "rmse_a": rmse([p[0] for p in g]), "rmse_b": rmse([p[1] for p in g])} for c, g in sorted(groups.items())},
                 "ci95_diff_scene_bootstrap_descriptive": boot(list(groups.values()), stat)}

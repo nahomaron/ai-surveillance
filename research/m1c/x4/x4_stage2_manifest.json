@@ -1,8 +1,8 @@
 {
- "manifest_version": "x4-stage2-execution-v1",
+ "manifest_version": "x4-stage2-execution-v2",
  "experiment": "M1c X4 Stage 2: method M against the frozen box anchor on rendered E1 clips",
  "authority": "D-74 (amendments b, e); Owner directive on the independent X4 Stage 1 audit (Codex, b6a0f8c), 30 Nov 2026: corrections X4-01 to X4-07",
- "status": "frozen for execution after targeted Codex verification; rendering and detector runs not started",
+ "status": "frozen for execution after targeted Codex verification of the execution-gate corrections A-C (D-75); rendering and detector runs not started",
  "declared_by": "Claude Code",
  "declared_on": "2026-11-30",
  "seeds_declaration": {
@@ -22,7 +22,8 @@
     "family": "A",
     "kind": "crossing",
     "detector_stride": 2,
-    "detector_provenance": "recorded"
+    "detector_provenance": "recorded",
+    "reference_provenance": "at_render"
    },
    {
     "clip": "E1_1016",
@@ -31,7 +32,8 @@
     "family": "A",
     "kind": "braking",
     "detector_stride": 2,
-    "detector_provenance": "recorded"
+    "detector_provenance": "recorded",
+    "reference_provenance": "at_render"
    },
    {
     "clip": "E1_1021",
@@ -40,7 +42,8 @@
     "family": "B",
     "kind": "turn",
     "detector_stride": 2,
-    "detector_provenance": "recorded"
+    "detector_provenance": "recorded",
+    "reference_provenance": "at_render"
    },
    {
     "clip": "E1_1023",
@@ -49,7 +52,8 @@
     "family": "B",
     "kind": "stationary_forklift",
     "detector_stride": 2,
-    "detector_provenance": "recorded"
+    "detector_provenance": "recorded",
+    "reference_provenance": "at_render"
    },
    {
     "clip": "E1_1001",
@@ -58,7 +62,8 @@
     "family": "A",
     "kind": "straight_approach",
     "detector_stride": 1,
-    "detector_provenance": "legacy_p0_unrecorded"
+    "detector_provenance": "legacy_p0_unrecorded",
+    "reference_provenance": "post_hoc"
    }
   ]
  },
@@ -108,7 +113,9 @@
   "thresholds": {
    "person": 0.3,
    "forklift": 0.3,
-   "wheel": 0.3
+   "load": 0.3,
+   "wheel": 0.3,
+   "boot": 0.3
   },
   "selection": "top-score box per class among thresholded detections (p0_evaluate.dets / best_box)",
   "matching": "P0 rule: the top box is matched when IoU with the reference visible box >= 0.5",
@@ -129,7 +136,9 @@
     "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
    }
   },
-  "command": "tools/offline_tests.sh env HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 P0_GD_STRIDE=2 PYTHONPATH=src ../ai-surveillance/.venv-det/bin/python research/m1c/p0_detect.py out/m1c/p0/staged/<clip> gd s2"
+  "command": "tools/offline_tests.sh env HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 P0_GD_STRIDE=2 PYTHONPATH=src ../ai-surveillance/.venv-det/bin/python research/m1c/p0_detect.py out/m1c/p0/staged/<clip> gd s2",
+  "thresholds_note": "the full runtime threshold map of the gd arm (p0_evaluate.THR['gd']); X4 uses person, forklift and wheel. Unchanged values; declared in full so the gate can compare declared with runtime.",
+  "iou_match": 0.5
  },
  "s2": {
   "required": true,
@@ -141,7 +150,19 @@
   "weights_sha256": {
    "yolov8s-worldv2.pt": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
    "clip/ViT-B-32.pt": "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af"
-  }
+  },
+  "thresholds": {
+   "person": 0.2,
+   "forklift": 0.05
+  },
+  "score_floor": 0.05,
+  "stride": 1,
+  "views": [
+   "ceiling",
+   "eye"
+  ],
+  "expected_frames": "every frame 0..99 in each view (stride 1); exactly these keys; an empty list is a valid record, a missing or malformed record stops the run",
+  "provenance": "weights_sha256 required where the clip's detector_provenance is 'recorded'; E1_1001 S2 output predates identity recording (legacy)"
  },
  "method_m": {
   "module": "src/rq1/measure/model_fit.py",
@@ -169,22 +190,77 @@
   "P": "oracle landmark input (reference source only): an input and coverage diagnostic, never accuracy evidence"
  },
  "evaluation_code_sha256": {
-  "research/m1c/x4/x4_stage2.py": "eb7442d8e1a95058b81a63c6776e87945720ecc75ca9fade132bee80c9341234",
-  "research/m1c/x4/x4_s2_core.py": "fe53de51d91963af0487a81085e154604e882714b297aa4de1afab9bfdd3c2e1",
-  "research/m1c/x4/x4_s2_validate.py": "2a71c6110808a599cfdaa52133285199a3aafd83df35f89772cc1eca9e2758a6",
-  "research/m1c/x4/x4_stage2_seeds.json": "90e346a585974d7f4f3b292c42a703f8e6503d451708f412e1cf2a16d5cc274f",
-  "research/m1c/p0_evaluate.py": "f1f6c53fdd32cef60df11a8a7c5db0a3840055887532290589d123e0a7403827",
-  "research/m1c/x1_screen.py": "94674d6fd0a21196b148f676841569fabf35addb8a1a5c2f4046cac45accc672",
+  "docs/preregistration/freeze_record.json": "b710fce1dc290685cb35f61965f5ad66375d4b5411d37cab6680037397ba5623",
+  "docs/preregistration/freeze_record_X0b-A1.json": "136bbce8ba0f6a2ab9f15508bfaf1ca6c073d11de97e8ddc592e299e2314014e",
+  "research/datasets/part3/t17_counts_sdg.json": "86914c943383e5a6cf83dee71dd0d51b93b7aae2ba593d8c2520e998d5521a41",
+  "research/datasets/part3/t17_counts_smartspaces.json": "4f96f92daf6d80306b3c588273a4da6b255cfca70637dfe0d6747589a94e1d67",
+  "research/m1b/v2_camera_sets.json": "ab5fdfb6d2645840764823db82be44bb24a3d0da1d7db4d6326b2976b5c90503",
+  "research/m1b/zero_shot_probe.py": "3689b07a3510b9a84b5a018d72784abee9fa4d130f3ba52f40b83979f079e8c4",
+  "research/m1c/allocation.py": "a7e124e15ad4575915a76b55f7635014eeb12d98d65e4c5883dc95f979e18090",
   "research/m1c/p0_detect.py": "8aa6df1072a7f70748b12d309a86f6afade82b4bdab1ee056e4601f6f71e1c5c",
+  "research/m1c/p0_evaluate.py": "f1f6c53fdd32cef60df11a8a7c5db0a3840055887532290589d123e0a7403827",
   "research/m1c/p0_stage.py": "459d776cdbef4bdff78a0f8917608f711d171f23fbb11fbfed8fbd6866dc23bf",
   "research/m1c/render/blender_build.py": "a71f553745e318f05eeb152a9d89f17904f628d08ca238897b45f25c2c237835",
   "research/m1c/render/export_spec.py": "037c5cf58ad2f3d100e2c3bd190d41278c7cfaf11a265ce85ff0e6c4275840fe",
-  "research/m1c/render/render_batch.sh": "b02a12a81ef646914cae7ea53af57a33a9a376a801750344d61d771e3d3d231d",
-  "src/rq1/measure/estimators.py": "3f80e01641b5e4170646bfc1be7e81703f4e55f9e7a8b5bcacbb996e8bdff368",
+  "research/m1c/render/render_batch.sh": "43136596f1574e7b8cb133d58821b6c4c961dda7da3925d803444fa10dfc0d93",
+  "research/m1c/x1_screen.py": "94674d6fd0a21196b148f676841569fabf35addb8a1a5c2f4046cac45accc672",
+  "research/m1c/x4/x4_reference_seal.py": "010f1eedffefcd8cf3726e2761191885d9a2831ece8d60d0cbe15b71d7cb54cb",
+  "research/m1c/x4/x4_s2_core.py": "171b75a581d1eb67ea0842afcb7db3996cfce4c3ac31a85f2732b15a594cfc69",
+  "research/m1c/x4/x4_s2_validate.py": "0d358e74105fbcfa6077131e1b2b9aeb1a895fb66784b6c3c417c8e4a3f320d3",
+  "research/m1c/x4/x4_stage2.py": "b298dad3a668e1fdff2abd152f0c3b5746cf11fdf7b8500e76a42fc0168e6ecc",
+  "research/m1c/x4/x4_stage2_recompute.py": "ae285ba50920ee7cec96fb31b4a1c250898bdbf1c2641571f41306b06c37d37b",
+  "research/m1c/x4/x4_stage2_seeds.json": "90e346a585974d7f4f3b292c42a703f8e6503d451708f412e1cf2a16d5cc274f",
+  "src/rq1/__init__.py": "1675a139607f7f7bd4ba2c650bec24c44cc1e24b77f4513c3a84c42ffaf2c2e0",
+  "src/rq1/adapters/__init__.py": "016b533963cc799c61d40490c56cfc9b9e68e2c41bfa546d6bf06145f0617358",
+  "src/rq1/adapters/registration.py": "39d8210276214f1e55569fe821d4d419f6d04cb05eb06d2e530ad64c5a6cac6e",
+  "src/rq1/custody/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/rq1/custody/closed_lineage.py": "1f7971736b56b93958cee3bd1c58ca3d9a25cee336bf3dcc1855f60c1c0b7abb",
+  "src/rq1/ids/__init__.py": "8ae760a7204b154b8af959efa2d72429b2579732a5f844470e59b47562f04d1e",
+  "src/rq1/ids/artifact.py": "b03df942da3534925e1fa7165105ee4b5b4e42dc6de32e5442bb3b5c600bf540",
+  "src/rq1/ids/core.py": "432cd24c94cf4760d6443e9597afb3aaadfa042944d4af56ca60b5952bfe39bb",
   "src/rq1/measure/camera.py": "0a568b4952adc659e90fc187d3588822857f1cfb96f2d5ec19cf56aaaa1d7858",
+  "src/rq1/measure/estimators.py": "3f80e01641b5e4170646bfc1be7e81703f4e55f9e7a8b5bcacbb996e8bdff368",
   "src/rq1/measure/render_io.py": "2ecf0e05ab8882aee035c94a7bb26a8933be60b54700702cb63f9cb1aadde797",
+  "src/rq1/perception/__init__.py": "a928fa0f1cc0b236e08e13e6c35280afa701883cedcfcd2561ac85225b8bc9f7",
+  "src/rq1/perception/s2.py": "6ee71fa43e162b543c242938b9feb07e75b89d19898e2a1f06fb90fdead2c7a9",
+  "src/rq1/schema/__init__.py": "b742134c877ba72b6f7b7ae7cb653f3fc793cff3c4a8f545dc5d960bce74db65",
+  "src/rq1/schema/canonical.py": "0357a8fcf812540829b1c9d140827cd3f6ec5efb44405daf777f25c75caa9eec",
+  "src/rq1/schema/errors.py": "f0da2c5fdf50bb2032664faba0a64e6e3de4916b6b083ab95715acfe4e100afd",
+  "src/rq1/schema/files.py": "bffbb5e5a12fdcf359d879a6a730c2202056c4070522496ec925bab539891d62",
+  "src/rq1/schema/registry.py": "a5ae045de63a430d7f2fffdd36f3384a3d14bb2b2a148a643fd775c4daff49bf",
+  "src/rq1/schema/tables.py": "4a7bfa49b7841fde3f88093a828e534725070fcf34c7b9777d2e362dd3462a55",
+  "src/rq1/schema/types.py": "02eec335420168b518ed79c440815b7663fe76bd966db42b8997875fe8836e42",
+  "src/rq1/schema/validate.py": "987938fc9bc2541152891b39f0e394986c6648ffc8ac9f47b65ec0fadc40e007",
+  "src/rq1/schema/vr_rules.py": "d2b4c84f59a64c2233adb5a3c5adea9e02444a5ea96cefc4dc3b168224e13400",
+  "src/rq1/substrate/__init__.py": "9ea03aef87637a2125cfecfc93be00d70fa75e208b7264b0e271c3fee4e24f63",
+  "src/rq1/substrate/activity.py": "00699c0aaa1b58e244356cf1b0e3b8f9090ca7a008ffeb18c356113f771332e0",
+  "src/rq1/substrate/builder.py": "b555edec10ae6fe24a0c6f59241a853fcc0e04dc3713e5f47f7b2d72982f080b",
+  "src/rq1/substrate/durations.py": "e286200dfc6d6852814deb3534fee415bf666c4220469a99bb72b464e706dbd5",
+  "src/rq1/substrate/evidence.py": "dbf5c17d685546e5661719b80b00c8bef5d1ac583f85604d062e577dc434b9d1",
   "src/rq1/substrate/geometry.py": "bf04277fc193f5db156d3e2ffc822df721a21bd033234327b76d9600290fad82",
   "src/rq1/substrate/kinematics.py": "0220cac7bba5f01b4501fc52e420c298d76cfb948ede02989c773329b8bd5ff5",
-  "src/rq1/substrate/builder.py": "b555edec10ae6fe24a0c6f59241a853fcc0e04dc3713e5f47f7b2d72982f080b"
+  "src/rq1/substrate/pows.py": "bbbf91cc1244fd08e862fbee418a6e5280b636d8923aee9442bb7c15e78fac4b",
+  "src/rq1/substrate/surrogate.py": "8b4877461ec96a086b2fd1d99f1a2c7e1e65ca898b5028501b2911726cbda9e4"
+ },
+ "approval": {
+  "pin_file": "research/m1c/x4/x4_stage2_approval.json",
+  "rule": "The evaluator rejects this manifest unless its SHA-256 equals approved_manifest_sha256 in the pin file (a manifest cannot pin itself), checked before the population is selected; the run also requires a clean source tree, so pin, manifest and code are the committed revision."
+ },
+ "reference": {
+  "min_pixels": 30,
+  "mask_tolerance": 0.1,
+  "landmarks": [
+   "foot_l",
+   "foot_r",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "masks": "reference/masks/<view>/frame_<k:04d>.png for every view and every frame 0..99",
+  "landmark_rows": "exactly one row per (view, frame 0..99, landmark), with pixel_blender, in_image, clear_of_other_assets",
+  "seal": "provenance/reference_seal.json (x4_reference_seal.py), written by render_batch.sh at render time ('at_render'); E1_1001 sealed post hoc ('post_hoc')",
+  "seal_record": "research/m1c/x4/x4_reference_seals.json",
+  "note": "Integrity and completeness only: reference eligibility, the measurement constructs and the visibility rules are unchanged."
  }
 }

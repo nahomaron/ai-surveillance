@@ -1,0 +1,6 @@
+{
+ "approved_manifest_sha256": "0fccca79d5c19e7e6d607f7a53f4a7bf72908c78b482842a6ce783b4af56edd4",
+ "manifest": "research/m1c/x4/x4_stage2_manifest.json",
+ "status": "declared by Claude Code for targeted Codex verification under D-75; becomes the approved execution configuration when the Owner releases Stage 2",
+ "note": "Independent of the manifest: the manifest cannot pin itself. x4_stage2.run rejects any manifest whose SHA-256 differs, before the population is selected and before any input is read. This file is tracked and the run requires a clean source tree, so it changes only by a visible commit; tests/measure/test_x4_stage2.py pins the same digest as a literal."
+}

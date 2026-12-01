@@ -136,7 +136,15 @@ No availability status changed. In Stage 1, which ran without the adapter and is
 - 194–203 forklift pass-1 fits are near the border; 61–68 of them move by more than 1 mm, by up to 1.27 m;
 - person fits move by at most 0.009 m.
 
-The large single-frame shifts are on truncated forklift boxes. A sub-pixel change in the clipping line moves the fit by up to 1.3 m there. That is evidence of ill-conditioning (fit ambiguity) on truncated boxes, not of an adapter error.
+Most large single-frame shifts are on truncated forklift boxes: a sub-pixel change in the clipping line moves the fit there. That is evidence of ill-conditioning (fit ambiguity) on truncated boxes, not of an adapter error.
+
+**Correction (execution-gate package, 30 Nov 2026).** The largest change, 1.303 m (detector full, eye, frame 32), is *not* on a truncated box, and the adapter did not touch that frame's input:
+- frame 32's box (0.181, 244.682, 37.525, 341.551) is inside both clipping domains; its pass-1 fit is identical under both paths (change 0.0 m);
+- its neighbour, frame 30, has a box truncated at the right border (x1 = 959.281); its pass-1 position moved 0.029 m;
+- pass 2 refits frame 32 at the motion heading of the pass-1 positions over ±1 evaluated frame, so the heading changed from 1.504 to 1.332 rad (≈ 9.8°);
+- the refit at the new heading moved frame 32 by 1.303 m.
+
+So a border correction can **propagate into neighbouring estimates through the second (temporal heading) fitting pass**. This is a property of the frozen two-pass rule, not of the adapter, and it is disclosed, not corrected.
 
 **Reversal.** To reverse, set `method_m.input_adapter` to `none`, which reproduces the pre-audit path, and re-freeze the manifest. **This configuration becomes the execution freeze only after Codex verifies it.**
 

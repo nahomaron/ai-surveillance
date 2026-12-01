@@ -1,0 +1,6 @@
+{
+ "note": "SHA-256 of each clip's provenance/reference_seal.json, committed before detector inference (X4 gate correction C).",
+ "seals": {
+  "E1_1001": "08cf56d4812fa31ac67d7b3ca6ea233016f73503fb5f94152e05b109b6088494"
+ }
+}

@@ -9,4 +9,6 @@ for item in "$@"; do
   "$B" -b --factory-startup --python-exit-code 1 -P research/m1c/render/blender_build.py -- --spec "$O/sim/scene_spec.json" \
      --out "$O" --engine CYCLES --samples 8 --scale 50 --frames all --views ceiling,eye --masks --reference > "$O/provenance_blender.log" 2>&1
   grep RQ1_RENDER_DONE "$O/provenance_blender.log"
+  # X4 gate correction C: seal the reference artifacts (scene spec, provenance, landmarks, masks) at generation time
+  PYTHONPATH=src .venv/bin/python research/m1c/x4/x4_reference_seal.py at_render "$O"
 done

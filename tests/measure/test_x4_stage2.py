@@ -307,6 +307,7 @@ def _copy(tmp: Path, clip_name: str = "E1_1001") -> dict:
     (dst["clip"] / "reference").mkdir()
     shutil.copy(src["clip"] / "sim/scene_spec.json", dst["clip"] / "sim/scene_spec.json")
     shutil.copy(src["clip"] / "provenance/render_cycles.json", dst["clip"] / "provenance/render_cycles.json")
+    shutil.copy(src["clip"] / "provenance/reference_seal.json", dst["clip"] / "provenance/reference_seal.json")
     os.symlink(src["clip"] / "reference/landmarks.json", dst["clip"] / "reference/landmarks.json")
     (dst["clip"] / "reference/masks").mkdir()
     for v in ("ceiling", "eye"):
@@ -315,7 +316,7 @@ def _copy(tmp: Path, clip_name: str = "E1_1001") -> dict:
     for f in ("staged_manifest.json", "calibration.json"):
         shutil.copy(src["staged"] / f, dst["staged"] / f)
     shutil.copy(src["raw"] / "gd.json", dst["raw"] / "gd.json")
-    os.symlink(src["raw"] / "s2.json", dst["raw"] / "s2.json")
+    shutil.copy(src["raw"] / "s2.json", dst["raw"] / "s2.json")
     return dst
 
 
@@ -340,6 +341,9 @@ def test_gate_accepts_the_untouched_qualification_copy(tmp_path):
     assert rep["role"] == "development_qualification" and rep["detector_provenance"] == "legacy_p0_unrecorded"
     assert rep["detector_record_states"] == {"ceiling": {"ok": 50, "record_missing": 0, "record_corrupt": 0},
                                              "eye": {"ok": 50, "record_missing": 0, "record_corrupt": 0}}
+    assert rep["s2_record_states"] == {"ceiling": {"ok": 100, "record_missing": 0, "record_corrupt": 0},
+                                       "eye": {"ok": 100, "record_missing": 0, "record_corrupt": 0}}
+    assert rep["reference_provenance"] == "post_hoc" and rep["reference_files"] == 3 + 2 * 100
 
 
 @needs_1001
@@ -465,3 +469,245 @@ def test_a_missing_record_stays_in_the_coverage_denominator(tmp_path):
     if base is not None:
         assert s[key]["eligible"] == base[key]["eligible"] and s[key]["n"] == base[key]["n"] - 1
     assert s[key]["status_counts"].get("no_box", 0) >= 1
+
+
+# ================================================================================ execution-gate corrections (D-75)
+# Owner directive "X4 — Final Execution-Gate Corrections" (30 Nov 2026) on the Codex verification of 0bdcf4c: X4-02
+# remained open on three demonstrated negative cases. Each is reproduced here and must now fail before any estimate.
+
+APPROVED_MANIFEST_SHA256 = "0fccca79d5c19e7e6d607f7a53f4a7bf72908c78b482842a6ce783b4af56edd4"  # re-frozen, corrections A-C
+
+
+def _never(clip):
+    raise AssertionError(f"clip inputs requested for {clip}: the gate should have stopped the run first")
+
+
+def _manifest_file(tmp: Path, fn) -> Path:
+    m = json.loads(json.dumps(M))
+    fn(m)
+    p = tmp / "manifest.json"
+    p.write_text(json.dumps(m, indent=1))
+    return p
+
+
+def test_manifest_digest_is_pinned_outside_the_manifest():
+    """Correction A: the approved digest lives in a separate tracked file and as this literal; the manifest is it."""
+    pin = json.loads((ROOT / "research/m1c/x4/x4_stage2_approval.json").read_text())["approved_manifest_sha256"]
+    assert pin == APPROVED_MANIFEST_SHA256 == M_SHA
+    assert APPROVED_MANIFEST_SHA256 not in (ROOT / "research/m1c/x4/x4_stage2_manifest.json").read_text()
+    assert val.check_manifest_pin(M_SHA) == APPROVED_MANIFEST_SHA256
+
+
+def test_codex_case_a_declared_person_threshold_099_is_rejected_before_population_selection(tmp_path):
+    """Codex negative case A: the manifest's declared person threshold changed 0.30 -> 0.99 was accepted while the
+    runtime kept 0.30. Now (1) the modified manifest fails the pin before any clip is selected or read, and (2) even
+    with the pin rewritten to the modified manifest, the declared-versus-runtime check stops the run."""
+    mp = _manifest_file(tmp_path, lambda m: m["detector"]["thresholds"].update(person=0.99))
+    with pytest.raises(val.X4InputError, match="not the approved execution manifest"):
+        s2.run("qualification", out_dir=tmp_path / "out", paths_of=_never, manifest_path=mp, require_clean=False)
+    pin = tmp_path / "approval.json"
+    pin.write_text(json.dumps({"approved_manifest_sha256": hashlib.sha256(mp.read_bytes()).hexdigest()}))
+    with pytest.raises(val.X4InputError, match=r"declared configuration differs from the runtime configuration: detector thresholds"):
+        s2.run("qualification", out_dir=tmp_path / "out", paths_of=_never, manifest_path=mp, approval_path=pin, require_clean=False)
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("edit, what", [
+    (lambda m: m["s2"]["thresholds"].update(forklift=0.5), "S2 thresholds"),
+    (lambda m: m["detector"].update(iou_match=0.3), "detector IoU match"),
+    (lambda m: m["reference"].update(min_pixels=10), "reference min pixels"),
+    (lambda m: m["reference"].update(mask_tolerance=0.2), "reference mask tolerance"),
+])
+def test_every_declared_configuration_value_must_equal_the_runtime_value(edit, what):
+    bad = json.loads(json.dumps(M))
+    edit(bad)
+    with pytest.raises(val.X4InputError, match=f"differs from the runtime configuration: {what}"):
+        val.check_code_identity(bad)
+
+
+def test_configuration_bearing_imports_are_in_the_frozen_identity():
+    """src/rq1/perception/s2.py (the S2 threshold source) was outside the 0bdcf4c identity. Every imported project
+    module must now be listed, and an unlisted one stops the run."""
+    import subprocess
+    code = ("import json, sys; sys.path[:0] = ['research/m1c', 'research/m1c/x4']; import x4_stage2 as s2, x4_s2_validate as val; "
+            "m = val.load_manifest()[0]; p = s2.default_paths('E1_1001'); "
+            "(val.validate_clip(m, 'E1_1001', p), s2.clip_rows(m, 'E1_1001', p)) if all(__import__('os').path.exists(v) for v in p.values()) else None; "
+            "print(json.dumps(val.check_loaded_modules(m)))")
+    r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, env={**os.environ, "PYTHONPATH": "src"})
+    assert r.returncode == 0, r.stderr[-2000:]
+    loaded = json.loads(r.stdout.strip().splitlines()[-1])  # a clean evaluator process: gate and evaluation, nothing else
+    assert "src/rq1/perception/s2.py" in loaded and "research/m1c/p0_evaluate.py" in loaded
+    for rel in ("src/rq1/perception/s2.py", "research/m1b/zero_shot_probe.py", "research/m1c/x4/x4_reference_seal.py"):
+        assert rel in M["evaluation_code_sha256"]
+    bad = json.loads(json.dumps(M))
+    del bad["evaluation_code_sha256"]["src/rq1/perception/s2.py"]
+    with pytest.raises(val.X4InputError, match="imported module outside the frozen code identity: .*perception/s2.py"):
+        val.check_loaded_modules(bad)  # (in this pytest process other suites' modules are listed too; s2.py is among them)
+
+
+def test_a_dirty_or_untracked_source_tree_stops_the_run(tmp_path):
+    import subprocess
+    g = lambda *a: subprocess.run(["git", *a], cwd=tmp_path, check=True, capture_output=True)  # noqa: E731
+    g("init", "-q")
+    (tmp_path / "research").mkdir()
+    (tmp_path / "research/a.py").write_text("X = 1\n")
+    g("add", ".")
+    g("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "c")
+    assert len(val.check_clean_source(tmp_path)) == 40
+    (tmp_path / "research/m1c/x4/stage2").mkdir(parents=True)
+    (tmp_path / "research/m1c/x4/stage2/out.json").write_text("{}")  # the evaluator's own output folder is allowed
+    val.check_clean_source(tmp_path)
+    (tmp_path / "research/a.py").write_text("X = 2\n")
+    with pytest.raises(val.X4InputError, match="source tree not clean"):
+        val.check_clean_source(tmp_path)
+    g("checkout", "--", "research/a.py")
+    (tmp_path / "research/b.py").write_text("")
+    with pytest.raises(val.X4InputError, match="source tree not clean"):
+        val.check_clean_source(tmp_path)
+
+
+@needs_1001
+def test_codex_case_b_empty_s2_view_maps_are_rejected(tmp_path):
+    """Codex negative case B: both S2 view frame maps replaced with {} passed and counted as zero detections."""
+    p = _copy(tmp_path)
+    _edit(p["raw"] / "s2.json", lambda d: d["detections"].update(ceiling={}, eye={}))
+    with pytest.raises(val.X4InputError, match="S2 detector records missing: ceiling: 100 expected frames"):
+        val.validate_clip(M, "E1_1001", p)
+
+
+@needs_1001
+def test_s2_valid_empty_records_pass_and_missing_or_malformed_records_fail(tmp_path):
+    p = _copy(tmp_path)
+    _edit(p["raw"] / "s2.json", lambda d: d["detections"]["eye"].update({str(k): [] for k in range(100)}))
+    assert val.validate_clip(M, "E1_1001", p)["s2_record_states"]["eye"]["ok"] == 100  # empty list = no detection
+    cases = [(lambda d: d["detections"]["eye"].pop("37"), "S2 detector records missing: eye: 1 expected"),
+             (lambda d: d["detections"]["ceiling"].update({"12": [{"class": "person", "score": 1.7, "box": [1, 1, 5, 5]}]}), "S2 detector records malformed"),
+             (lambda d: d["detections"]["ceiling"].update({"12": None}), "S2 detector records malformed"),
+             (lambda d: d["detections"]["ceiling"].update({"100": []}), "S2 detector frame keys off"),
+             (lambda d: d["detections"].pop("eye"), "S2 views"),
+             (lambda d: d.update(score_floor=0.2), "S2 score floor"),
+             (lambda d: d.update(frame_stride=2), "S2 frame stride")]
+    for i, (fn, msg) in enumerate(cases):
+        q = _copy(tmp_path / str(i))
+        _edit(q["raw"] / "s2.json", fn)
+        with pytest.raises(val.X4InputError, match=msg):
+            val.validate_clip(M, "E1_1001", q)
+
+
+@needs_1001
+def test_s2_recorded_provenance_requires_the_declared_weights(tmp_path):
+    p = _copy(tmp_path)
+    bad = json.loads(json.dumps(M))
+    next(c for c in bad["population"]["clips"] if c["clip"] == "E1_1001")["detector_provenance"] = "recorded"
+    _edit(p["raw"] / "gd.json", lambda d: d.update(frame_stride=1, model=M["detector"]["model"]))
+    with pytest.raises(val.X4InputError, match="S2 frame stride"):
+        val.validate_clip(bad, "E1_1001", p)
+    _edit(p["raw"] / "s2.json", lambda d: d.update(frame_stride=1, model={"weights_sha256": {"yolov8s-worldv2.pt": "0" * 64}}))
+    with pytest.raises(val.X4InputError, match="S2 model weights"):
+        val.validate_clip(bad, "E1_1001", p)
+
+
+@needs_1001
+def test_evaluator_never_reads_a_missing_s2_record_as_zero_detections(tmp_path):
+    """Defence in depth behind the gate: clip_rows itself stops on a missing S2 record."""
+    p = _copy(tmp_path)
+    _edit(p["raw"] / "s2.json", lambda d: d["detections"]["eye"].pop("40"))  # eye frame 40: forklift eligible
+    with pytest.raises(val.X4InputError, match="S2 detector record record_missing: eye frame 40"):
+        s2.clip_rows(M, "E1_1001", p)
+
+
+def _local_seal_manifest(tmp: Path, clip_dir: Path) -> dict:
+    """A test manifest whose seal record is a disposable file, so a fixture can be re-sealed consistently."""
+    import x4_reference_seal as sl
+    (clip_dir / sl.SEAL_FILE).unlink()
+    sl.write_seal(clip_dir, "post_hoc")
+    rec = tmp / "seals.json"
+    sl.record(clip_dir, rec)
+    m = json.loads(json.dumps(M))
+    m["reference"]["seal_record"] = str(rec)
+    return m
+
+
+def _relink_masks(clip_dir: Path, view: str) -> Path:
+    """The view's mask folder as a real folder of per-file links, so single files can be changed."""
+    d = clip_dir / "reference/masks" / view
+    os.unlink(d)
+    d.mkdir()
+    for f in (Path(E1_1001["clip"]) / "reference/masks" / view).glob("frame_*.png"):
+        os.symlink(f, d / f.name)
+    return d
+
+
+def _substitute_mask(clip_dir: Path, view: str, k: int, other: int):
+    """Replace frame k's mask with frame `other`'s: readable, valid, wrong."""
+    d = _relink_masks(clip_dir, view)
+    os.unlink(d / f"frame_{k:04d}.png")
+    shutil.copy(d / f"frame_{other:04d}.png", d / f"frame_{k:04d}.png")
+
+
+@needs_1001
+def test_codex_case_c_substituted_readable_reference_mask_is_rejected(tmp_path):
+    """Correction C on a disposable copy: eye frame 40's mask replaced by frame 60's (a valid PNG). The sealed hash
+    rejects it; re-sealing the substitute does not help, because the seal differs from the committed digest."""
+    import cv2
+    p = _copy(tmp_path)
+    _substitute_mask(p["clip"], "eye", 40, 60)
+    assert cv2.imread(str(p["clip"] / "reference/masks/eye/frame_0040.png")) is not None
+    with pytest.raises(val.X4InputError, match="reference artifact hash mismatch: reference/masks/eye/frame_0040.png"):
+        val.validate_clip(M, "E1_1001", p)
+    import x4_reference_seal as sl
+    (p["clip"] / sl.SEAL_FILE).unlink()
+    sl.write_seal(p["clip"], "post_hoc")
+    with pytest.raises(val.X4InputError, match="reference seal differs from the committed digest"):
+        val.validate_clip(M, "E1_1001", p)
+
+
+@needs_1001
+def test_reference_seal_missing_unrecorded_or_mislabelled_fails(tmp_path):
+    import x4_reference_seal as sl
+    p = _copy(tmp_path)
+    (p["clip"] / sl.SEAL_FILE).unlink()
+    with pytest.raises(val.X4InputError, match="reference seal missing"):
+        val.validate_clip(M, "E1_1001", p)
+    p = _copy(tmp_path / "b")
+    m = _local_seal_manifest(tmp_path / "b", p["clip"])
+    assert val.validate_clip(m, "E1_1001", p)["reference_files"] == 203  # the disposable seal itself is consistent
+    m["reference"]["seal_record"] = str(tmp_path / "none.json")
+    with pytest.raises(val.X4InputError, match="reference seal not recorded"):
+        val.validate_clip(m, "E1_1001", p)
+    p = _copy(tmp_path / "c")
+    bad = json.loads(json.dumps(M))
+    next(c for c in bad["population"]["clips"] if c["clip"] == "E1_1001")["reference_provenance"] = "at_render"
+    with pytest.raises(val.X4InputError, match="reference seal provenance"):
+        val.validate_clip(bad, "E1_1001", p)
+
+
+@needs_1001
+def test_reference_completeness_is_enforced_even_when_consistently_sealed(tmp_path):
+    """A clip sealed after losing a landmark row, a mask outside the evaluated frames, or a renderer row count still
+    fails: completeness is checked against the declared timeline and structure, not against the seal."""
+    # a landmark row removed, then sealed
+    p = _copy(tmp_path / "a")
+    lm = p["clip"] / "reference/landmarks.json"
+    os.unlink(lm)
+    d = json.loads((Path(E1_1001["clip"]) / "reference/landmarks.json").read_text())
+    d["rows"] = [r for r in d["rows"] if not (r["view"] == "ceiling" and r["frame"] == 51 and r["landmark"] == "wheel_rl")]
+    lm.write_text(json.dumps(d))
+    m = _local_seal_manifest(tmp_path / "a", p["clip"])
+    with pytest.raises(val.X4InputError, match=r"reference landmark rows incomplete: 1 missing \(e.g. \[\('ceiling', 51, 'wheel_rl'\)\]"):
+        val.validate_clip(m, "E1_1001", p)
+    # an odd-frame mask (not evaluated) removed, then sealed
+    p = _copy(tmp_path / "b")
+    os.unlink(_relink_masks(p["clip"], "ceiling") / "frame_0051.png")
+    m = _local_seal_manifest(tmp_path / "b", p["clip"])
+    with pytest.raises(val.X4InputError, match="reference sealed file set"):
+        val.validate_clip(m, "E1_1001", p)
+
+
+def test_zero_common_support_is_reported_as_n0_with_rmse_unavailable():
+    """Reporting correction: a paired cell with eligible frames but no frame where both methods have the quantity is
+    shown as n = 0, RMSE unavailable (it was silently dropped)."""
+    rows = [_row("c1", "A", k, True, True, 0.1, 0.2) for k in (0, 2)] + [_row("c1", "B", k, True, True, None, None, "no_box") for k in (0, 2)]
+    cell = core.paired(rows, "A", "B")["reference_box|ceiling|person_pos"]
+    assert cell["n"] == 0 and cell["eligible"] == 2 and cell["rmse_a"] is None and cell["rmse_status"] == "unavailable_no_common_support"
+    assert rec.recompute_paired([{k: s2.fmt(v) for k, v in r.items()} for r in rows], "A", "B")["reference_box|ceiling|person_pos"]["n"] == 0
