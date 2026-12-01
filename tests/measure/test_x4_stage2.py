@@ -294,6 +294,20 @@ def test_committed_qualification_metrics_are_independently_reconstructed():
     assert rec.main(QUAL) == 0
 
 
+HELD = ROOT / "research/m1c/x4/stage2/held_out"
+
+
+@pytest.mark.skipif(not (HELD / "x4_stage2_results.json").exists(), reason="Stage 2 held-out results not yet committed")
+def test_committed_held_out_results_are_the_executed_run_and_independently_reconstructed():
+    """D-75 Stage 2 run (1 Dec 2026): the committed held-out results are the executed, gated run (approved manifest,
+    digest recorded in X4_stage2_report.md), and every reported metric is reconstructed from the frame CSV."""
+    res = json.loads((HELD / "x4_stage2_results.json").read_text())
+    assert res["manifest_sha256"] == "d6104bc7197944d0b641c858fed16c474980abc571c06b131a3699a2e7080fe0"
+    assert res["digest_sha256"] == "041dcd04765d5893337fd98a85045b403c80debb03760efbcc3ca5452d4e282b"
+    assert sorted(res["input_validation"]) == ["E1_1014", "E1_1016", "E1_1021", "E1_1023"]
+    assert rec.main(HELD) == 0
+
+
 # ------------------------------------------------------------------------------------------------ X4-02 gate on E1_1001
 
 def _copy(tmp: Path, clip_name: str = "E1_1001") -> dict:

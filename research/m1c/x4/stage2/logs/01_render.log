@@ -1,0 +1,13 @@
+out/m1c/render/clips/E1_1014/sim/scene_spec.json f259185ef789ac8d
+RQ1_RENDER_DONE {"engine": "CYCLES", "mean_s": 11.7}
+{"clip": "E1_1014", "action": "at_render", "seal_sha256": "0aa4d2b154261e735f549bf8a208855e562055c9e4563e5f8818952159b42ea6"}
+out/m1c/render/clips/E1_1016/sim/scene_spec.json d4d1e619f354863c
+RQ1_RENDER_DONE {"engine": "CYCLES", "mean_s": 11.674}
+{"clip": "E1_1016", "action": "at_render", "seal_sha256": "5f17645e6cabd727833e9ce9ea0e30199062adf170ca752656f5cde813d376d7"}
+out/m1c/render/clips/E1_1021/sim/scene_spec.json 7edb3e1b4a396b3f
+RQ1_RENDER_DONE {"engine": "CYCLES", "mean_s": 12.453}
+{"clip": "E1_1021", "action": "at_render", "seal_sha256": "11c567ca91927fb7d1da9b3f4d98443ca0c8e96fcb3e459d6a9f2502a7f1ffb6"}
+out/m1c/render/clips/E1_1023/sim/scene_spec.json 2b3bcca691adde30
+RQ1_RENDER_DONE {"engine": "CYCLES", "mean_s": 12.482}
+{"clip": "E1_1023", "action": "at_render", "seal_sha256": "13dee38a72027b4262098023b48873db156561a57784785dd4f8f8329026bc7e"}
+render exit 0

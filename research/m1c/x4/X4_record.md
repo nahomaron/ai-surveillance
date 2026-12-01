@@ -5,6 +5,7 @@
 **Status.**
 - Stage 1: executed.
 - Stage 2: evaluator corrected after the independent audit (below); rendering and Grounding DINO runs are held until the corrections are independently verified and compute is released.
+- **Stage 2 executed (1 Dec 2026, D-75).** Seeds 1014, 1016, 1021 and 1023 were rendered, sealed, staged, detected and evaluated under the approved manifest `d6104bc7…0fe0`. Report: [`X4_stage2_report.md`](X4_stage2_report.md). Results: `stage2/held_out/`.
 
 This is exploratory synthetic evidence. Nothing is validated and no criterion is applied. Codex audited Stage 1 at `b6a0f8c`; the Research Owner accepted its CONDITIONAL GO verdict on 30 Nov 2026. The corrections are recorded in the "Corrections after the independent Stage 1 audit" section below, and the statements in this record are amended where the audit found them overstated.
 

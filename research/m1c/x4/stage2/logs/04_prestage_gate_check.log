@@ -1,0 +1,5 @@
+manifest d6104bc7197944d0b641c858fed16c474980abc571c06b131a3699a2e7080fe0 pin ok: True
+E1_1014 X4InputError [E1_1014] detector arm: 'placeholder' != declared 'gd'
+E1_1016 X4InputError [E1_1016] detector arm: 'placeholder' != declared 'gd'
+E1_1021 X4InputError [E1_1021] detector arm: 'placeholder' != declared 'gd'
+E1_1023 X4InputError [E1_1023] detector arm: 'placeholder' != declared 'gd'

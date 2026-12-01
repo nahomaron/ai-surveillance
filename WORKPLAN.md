@@ -1492,3 +1492,23 @@ _(the agent appends entries here)_
 - **Problems / CRs.** None. No threshold, setting, seed, population, Method M or adapter change.
 - **STOP.** D-75: narrow Codex verification, then the compute release.
 
+
+### 2026-12-01 — M1c X4 Stage 2 executed under D-75 (Claude Code, Opus)
+- **Authority.** Owner directive "D-75 Stage 2 Execution Authorization": verified commit `7067ea3`, manifest `d6104bc7…0fe0`. No Fable.
+- **Did.**
+  - Recorded the authorization (`0d97870`).
+  - Rendered E1_1014, 1016, 1021 and 1023, and committed the seal digests (`4ee5fb7`).
+  - Staged the clips and ran a pre-detection gate check.
+  - Ran Grounding DINO (stride 2) and S2.
+  - Ran the gated evaluation twice and the independent recompute.
+  - Wrote `research/m1c/x4/X4_stage2_report.md`.
+  - Added the pinning test `test_committed_held_out_results_are_the_executed_run_and_independently_reconstructed`.
+- **Results.**
+  - Byte-identical evaluation; digest `041dcd04…282b`. Recompute: 2,380 values, 0 mismatches.
+  - Ceiling: M lowest in every scene (clearance −50 % against B-T24-S4).
+  - Detection mainly costs coverage (0.97 → 0.65).
+  - The eye-level failure persists (person 5.1 m RMSE; forklift +115 %).
+  - No candidate-event evidence.
+- **Tests.** Full suite run twice: see the commit message.
+- **Problems / CRs.** None. No defect. No configuration, threshold, population or exclusion change.
+- **Next.** Owner decision on a view-dependent follow-up (report Q5).

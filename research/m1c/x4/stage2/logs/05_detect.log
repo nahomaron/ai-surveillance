@@ -1,0 +1,21 @@
+== E1_1014 2026-12-01T07:56:11Z
+/Users/m80007279/Desktop/Sari Project/ai-surveillance/.venv-det/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+{"clip": "E1_1014", "arm": "gd", "mean_frame_s": 16.26}
+{"clip": "E1_1014", "arm": "s2", "mean_frame_s": 0.303}
+== E1_1016 2026-12-01T08:24:52Z
+/Users/m80007279/Desktop/Sari Project/ai-surveillance/.venv-det/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+{"clip": "E1_1016", "arm": "gd", "mean_frame_s": 15.003}
+{"clip": "E1_1016", "arm": "s2", "mean_frame_s": 0.314}
+== E1_1021 2026-12-01T08:51:22Z
+/Users/m80007279/Desktop/Sari Project/ai-surveillance/.venv-det/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+{"clip": "E1_1021", "arm": "gd", "mean_frame_s": 15.125}
+{"clip": "E1_1021", "arm": "s2", "mean_frame_s": 0.314}
+== E1_1023 2026-12-01T09:17:58Z
+/Users/m80007279/Desktop/Sari Project/ai-surveillance/.venv-det/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+{"clip": "E1_1023", "arm": "gd", "mean_frame_s": 15.006}
+{"clip": "E1_1023", "arm": "s2", "mean_frame_s": 0.313}
+== done 2026-12-01T09:44:22Z

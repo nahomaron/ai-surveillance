@@ -1410,3 +1410,21 @@ No Stage 2 seed has been rendered, staged or run through a detector.
   - The manifest SHA-256 equals the approved digest and the approval pin.
   - Blender 4.5.17 LTS and `.venv-det` are present. AC power; 60 GB free.
   - Only E1_1001 and E2_2006 exist under `out/m1c/render/clips` and `out/m1c/p0/staged`.
+
+**Execution record (1 Dec 2026, Claude Code).** Stage 2 ran to completion in the approved order. No configuration, threshold, estimator, population or exclusion change was made, and no material defect occurred.
+- **Steps.**
+  - Render: four clips, 100 masks per view each.
+  - Seal digests committed at `4ee5fb7`, before staging.
+  - Staging and a pre-detection gate check: all checks passed.
+  - Grounding DINO at stride 2, plus S2.
+  - Gated evaluation, run twice: byte-identical, results digest `041dcd04…282b`.
+  - Independent recompute: 2,380 values, 0 mismatches.
+- **Report.** [`research/m1c/x4/X4_stage2_report.md`](research/m1c/x4/X4_stage2_report.md). Results are in `research/m1c/x4/stage2/held_out/`; logs are in `research/m1c/x4/stage2/logs/`.
+- **Headline (rendered synthetic; not validated).**
+  - **Ceiling.** M keeps its advantage in every scene: clearance RMSE 0.52 m against 1.16 m for B-T24-S4 (−50 %). The margin is smaller than in Stage 1.
+  - **Detection.** Grounding DINO mainly cuts coverage: ceiling clearance coverage falls from 0.97 to 0.65 through missed workers. Wrong forklift boxes in E1_1021 produce the tail.
+  - **Eye level.** The eye-level failure persists and is worse: person RMSE 5.1 m, with a tail consistent with occlusion; forklift +115 % against B-T24.
+  - **Orientation.** Eye-level orientation on detector boxes is effectively undetermined.
+  - **Near-miss detection.** No evidence on candidate near-miss detection.
+- **Open for the Owner.** Whether to fund a view-dependent follow-up (Q5 in the report). No work has started on it.
+
