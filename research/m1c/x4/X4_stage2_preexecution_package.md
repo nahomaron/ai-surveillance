@@ -2,6 +2,8 @@
 
 **Author:** Claude Code. **Date:** 2026-11-30. **Authority:** the Owner directive on the independent X4 Stage 1 audit (Codex, `b6a0f8c`, CONDITIONAL GO accepted), and D-74.
 
+**Superseded in part (30 Nov 2026):** the execution-gate corrections A to C, the re-frozen manifest (`0fccca79…edd4`) and the re-run qualification are in [`X4_execution_gate_corrections.md`](X4_execution_gate_corrections.md). The manifest digest and qualification figures below are those of `0bdcf4c`.
+
 **Status.** STOP before rendering and detector inference. Exploratory synthetic. Nothing here is validated and no criterion is applied. No Stage 2 seed has been rendered, staged or run through a detector.
 
 ## 1. Commit identity
@@ -300,7 +302,8 @@ These are measured on E1_1001 on this 4-core CPU:
 Total ≈ 5 h of local CPU. No download, paid service or install is needed: the weights are local and hashed. Disk use is about 0.5 GB per rendered clip, in `out/` (git-ignored).
 
 Run order once released:
-1. `render_batch.sh E1:1014 E1:1016 E1:1021 E1:1023`
+1. `render_batch.sh E1:1014 E1:1016 E1:1021 E1:1023` (writes each clip's reference seal at render time)
+1b. `x4_reference_seal.py record` on the four clips, then commit `x4_reference_seals.json` (execution-gate correction C; see `X4_execution_gate_corrections.md`)
 2. `p0_stage.py` on the four clips
 3. `P0_GD_STRIDE=2 p0_detect.py <staged clip> gd s2` for each clip
 4. `x4_stage2.py held_out`

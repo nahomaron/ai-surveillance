@@ -1438,3 +1438,34 @@ _(the agent appends entries here)_
   - None raised: no contract, measurand or criterion change.
   - The X4-04 adapter is a disclosed numerical change to M's inputs, put to Codex in D-75.
 - **STOP.** D-75: targeted Codex verification, then the Owner releases the ≈ 5 h Stage 2 run. No rendering or detector inference until then.
+
+### 2026-11-30 — M1c X4 Stage 2 execution-gate corrections A to C (X4-02) (Claude Code); STOP at D-75
+- **Authority.** Owner directive "X4 — Final Execution-Gate Corrections" on Codex's verification of `0bdcf4c`. Opus only; no Fable.
+- **Did.**
+  - **A. Manifest integrity.**
+    - The manifest digest is pinned outside the manifest (`x4_stage2_approval.json` and a test literal) and checked before population selection.
+    - A clean source tree is required.
+    - Declared configuration is compared with the runtime values.
+    - The frozen identity grows from 18 to 51 files: every imported module, including `perception/s2.py`, and the data files read by the seed allowance. The loaded-module closure is checked.
+  - **B. S2 completeness.**
+    - The gate checks views, stride, the exact frame keys, record structure, score floor and weights.
+    - A missing or malformed record stops the run; the evaluator never reads one as empty.
+  - **C. Reference integrity.**
+    - `x4_reference_seal.py`; `render_batch.sh` seals each clip at render time.
+    - The seal digests are committed in `x4_reference_seals.json`. E1_1001 is sealed post hoc.
+    - The mask set and the landmark rows must be complete.
+  - **Reporting.**
+    - n = 0 paired cells are shown as RMSE unavailable.
+    - The 1.303 m adapter change is explained as propagation through the pass-2 heading refit.
+- **Results.**
+  - Codex's three negative cases fail before any estimate.
+  - The qualification run at `bf63cf5` was run twice: byte-identical, digest `4ee92a31…`.
+  - The frame CSV is byte-identical to `0bdcf4c`, and the metrics are unchanged.
+  - Recompute: 1,711 values, 0 mismatches.
+- **Tests.**
+  - 16 new tests.
+  - Full suite at `bf63cf5`: 2,954 passed, 19 skipped.
+  - With the qualification results, run twice: see the commit message.
+- **Commits.** `bf63cf5`, and the records commit, on `m1c2-claude`.
+- **Problems / CRs.** None raised. No threshold, seed, population, measurand or Method M change.
+- **STOP.** D-75: Codex verifies A to C, then the Owner releases the Stage 2 compute.

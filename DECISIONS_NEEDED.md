@@ -1366,3 +1366,17 @@ No Stage 2 seed has been rendered, staged or run through a detector.
    - the oracle arm is a diagnostic only.
 5. No new resources until release.
 6. Owner directive of 30 Nov 2026.
+
+**Update (30 Nov 2026): execution-gate corrections A to C.**
+- **Directive.** The Owner reviewed Codex's verification of `0bdcf4c`:
+  - the pixel adapter is accepted and retained;
+  - X4-01 and X4-03 to X4-07 are closed within Codex's qualifications;
+  - X4-02 remained blocking, on three demonstrated negative cases.
+- **Corrections.** Claude Code implemented corrections A (manifest integrity), B (S2 completeness) and C (reference integrity) at `bf63cf5`. Package: [`research/m1c/x4/X4_execution_gate_corrections.md`](research/m1c/x4/X4_execution_gate_corrections.md).
+- **Re-frozen manifest.** SHA-256 `0fccca79d5c19e7e6d607f7a53f4a7bf72908c78b482842a6ce783b4af56edd4`, pinned in `research/m1c/x4/x4_stage2_approval.json` and in a test literal. The run requires a clean source tree.
+- **Negative cases.** All three now fail before any estimate.
+- **Qualification re-run.** Run from a clean tree: the frame CSV is byte-identical to `0bdcf4c`, and the metrics are unchanged. The only addition is eight explicit n = 0 paired cells.
+- **The 1.3 m adapter figure.** The text above says "single truncated forklift fits move by up to 1.3 m". The 1.303 m case is not a truncated box: it propagated through the pass-2 heading refit from a truncated neighbour.
+- **Still requested:**
+  1. Codex verifies A to C.
+  2. The Owner releases the Stage 2 compute. The run order gains one step: after rendering, commit the four reference-seal digests before staging and detection.
