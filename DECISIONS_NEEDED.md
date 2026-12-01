@@ -1333,7 +1333,7 @@ What remains is Owner-side: setting passphrases, the rehearsal and the 1 Decembe
 5. Bounded to one day, local CPU only, no paid services or downloads.
 6. Owner-approved exception.
 
-## D-75 (2026-11-30) — X4 Stage 2: targeted Codex verification of the audit corrections, then release of the Stage 2 compute        status: OPEN (STOP before rendering and detector inference)
+## D-75 (2026-11-30) — X4 Stage 2: targeted Codex verification of the audit corrections, then release of the Stage 2 compute        status: DECIDED (Owner, 1 Dec 2026): Stage 2 execution authorized
 
 **Record.** The Research Owner accepted Codex's CONDITIONAL GO on X4 Stage 1 (`b6a0f8c`). The Owner directed the mandatory corrections X4-01 to X4-04 and X4-07, the corrections X4-05 and X4-06, and the temporal controls, all before Stage 2 execution. Claude Code has implemented them on `m1c2-claude` (`f815c45`, `ba54b44`, and the records commit that adds this entry).
 
@@ -1390,3 +1390,23 @@ No Stage 2 seed has been rendered, staged or run through a detector.
 - **Still requested:**
   1. Narrow Codex verification of this correction.
   2. The Owner's compute release.
+
+**Decision (1 Dec 2026): Stage 2 execution authorized.** The Research Owner directive "D-75 Stage 2 Execution Authorization":
+- **Accepted.** The final independent Codex verification. All mandatory X4 execution blockers are closed.
+- **Approved execution identity.**
+  - Branch `m1c2-claude`, independently verified commit `7067ea3e436e476ea746cf5182fd0f7cf414ad87`.
+  - Execution manifest SHA-256 `d6104bc7197944d0b641c858fed16c474980abc571c06b131a3699a2e7080fe0`.
+  - Estimator: frozen Method M with the independently verified `image_extent_to_m_domain` adapter.
+- **Released.** The ≈ 5 h Stage 2 compute on seeds 1014 (A crossing), 1016 (A braking), 1021 (B turn) and 1023 (B stationary forklift), in the approved order: identity and resource check; render; record and commit the reference-seal digests; stage and validate; detector inference; validate all artifacts; frozen comparison; independent recompute; research report and evidence package.
+- **Restrictions.**
+  - No scientific configuration change, estimator tuning on Stage 2 observations, threshold change or selective exclusion.
+  - No added population, protected-data access, demo integration or new scope.
+  - Preserve all intermediate artifacts and logs. Resume only through the approved provenance and validation mechanisms.
+  - On a material defect: preserve the evidence, stop the affected operation and report it. Never silently repair scientific outputs.
+- **Reporting.** A 2–4 page research report answering the six directive questions, with negative findings. It keeps controlled synthetic feasibility, rendered synthetic performance, automated measurement performance and unvalidated real-world performance apart.
+- **Resources.** Claude Code on Opus. No Fable expenditure. No further pre-execution audit.
+- **Readiness check (Claude Code, 1 Dec 2026).**
+  - Worktree HEAD `7067ea3`, equal to `origin/m1c2-claude`; the source tree is clean.
+  - The manifest SHA-256 equals the approved digest and the approval pin.
+  - Blender 4.5.17 LTS and `.venv-det` are present. AC power; 60 GB free.
+  - Only E1_1001 and E2_2006 exist under `out/m1c/render/clips` and `out/m1c/p0/staged`.
