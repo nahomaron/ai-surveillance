@@ -475,7 +475,7 @@ def test_a_missing_record_stays_in_the_coverage_denominator(tmp_path):
 # Owner directive "X4 — Final Execution-Gate Corrections" (30 Nov 2026) on the Codex verification of 0bdcf4c: X4-02
 # remained open on three demonstrated negative cases. Each is reproduced here and must now fail before any estimate.
 
-APPROVED_MANIFEST_SHA256 = "0fccca79d5c19e7e6d607f7a53f4a7bf72908c78b482842a6ce783b4af56edd4"  # re-frozen, corrections A-C
+APPROVED_MANIFEST_SHA256 = "d6104bc7197944d0b641c858fed16c474980abc571c06b131a3699a2e7080fe0"  # re-frozen: corrections A-C and the S2 record contract
 
 
 def _never(clip):
@@ -711,3 +711,115 @@ def test_zero_common_support_is_reported_as_n0_with_rmse_unavailable():
     cell = core.paired(rows, "A", "B")["reference_box|ceiling|person_pos"]
     assert cell["n"] == 0 and cell["eligible"] == 2 and cell["rmse_a"] is None and cell["rmse_status"] == "unavailable_no_common_support"
     assert rec.recompute_paired([{k: s2.fmt(v) for k, v in r.items()} for r in rows], "A", "B")["reference_box|ceiling|person_pos"]["n"] == 0
+
+
+# ================================================================================ S2 record contract (final correction)
+# Owner directive "X4 — Final S2 Artifact Validation Correction": the frozen S2 vocabulary (person, forklift) and the
+# whole existing S2 detection-record contract (p0_detect.yolo_world writes exactly {class, box, score}; boxes are
+# Ultralytics xyxy pixels, clipped to the image; conf = score floor 0.05) are enforced; nothing is ignored or remapped.
+
+def _s2_frame(p: dict, view: str, k: int, rows):
+    _edit(p["raw"] / "s2.json", lambda d: d["detections"][view].update({str(k): rows}))
+
+
+PERSON = {"class": "person", "box": [100.0, 120.5, 140.25, 260.0], "score": 0.5}
+FORKLIFT = {"class": "forklift", "box": [300.0, 150.0, 520.0, 330.0], "score": 0.06}
+
+
+@needs_1001
+def test_s2_artifact_with_only_unknown_classes_is_rejected(tmp_path):
+    """Every detection in the artifact relabelled to an undeclared class (with valid boxes and scores)."""
+    p = _copy(tmp_path)
+    def relabel(d):
+        for frames in d["detections"].values():
+            for rows in frames.values():
+                for r in rows:
+                    r["class"] = "truck"
+    _edit(p["raw"] / "s2.json", relabel)
+    with pytest.raises(val.X4InputError, match=r"S2 detector records malformed: .*undeclared class 'truck'"):
+        val.validate_clip(M, "E1_1001", p)
+
+
+@needs_1001
+def test_s2_record_with_valid_and_unknown_classes_is_rejected(tmp_path):
+    p = _copy(tmp_path)
+    _s2_frame(p, "eye", 10, [PERSON, FORKLIFT, {"class": "pallet", "box": [10.0, 10.0, 50.0, 50.0], "score": 0.9}])
+    with pytest.raises(val.X4InputError, match=r"eye frame 10: detection 2: undeclared class 'pallet'"):
+        val.validate_clip(M, "E1_1001", p)
+
+
+@needs_1001
+def test_s2_valid_person_forklift_and_empty_records_are_accepted(tmp_path):
+    p = _copy(tmp_path)
+    _s2_frame(p, "eye", 10, [PERSON])
+    _s2_frame(p, "eye", 11, [FORKLIFT])
+    _s2_frame(p, "ceiling", 12, [PERSON, FORKLIFT])
+    _s2_frame(p, "ceiling", 13, [])
+    _s2_frame(p, "ceiling", 14, [{"class": "forklift", "box": [0, 0, 960, 540], "score": 1}])  # extent edges, int values
+    rep = val.validate_clip(M, "E1_1001", p)
+    assert rep["s2_record_states"] == {"ceiling": {"ok": 100, "record_missing": 0, "record_corrupt": 0},
+                                       "eye": {"ok": 100, "record_missing": 0, "record_corrupt": 0}}
+
+
+S2_MALFORMED = [
+    ({**PERSON, "track_id": 3}, "fields"),
+    ({"class": "person", "box": PERSON["box"]}, "fields"),
+    ({"class": 1, "box": PERSON["box"], "score": 0.5}, "class 1 is not a string"),
+    ({"class": "Person", "box": PERSON["box"], "score": 0.5}, "undeclared class 'Person'"),
+    ({**PERSON, "box": "100 120 140 260"}, "is not 4 finite numbers"),
+    ({**PERSON, "box": [100.0, 120.0, 140.0]}, "is not 4 finite numbers"),
+    ({**PERSON, "box": [100.0, 120.0, float("nan"), 260.0]}, "is not 4 finite numbers"),
+    ({**PERSON, "box": [True, 120.0, 140.0, 260.0]}, "is not 4 finite numbers"),
+    ({**PERSON, "box": [140.0, 120.0, 100.0, 260.0]}, "non-positive extent"),
+    ({**PERSON, "box": [100.0, 120.0, 100.0, 260.0]}, "non-positive extent"),
+    ({**PERSON, "box": [-0.5, 120.0, 140.0, 260.0]}, "outside the image extent"),
+    ({**PERSON, "box": [100.0, 120.0, 960.5, 260.0]}, "outside the image extent"),
+    ({**PERSON, "box": [100.0, 120.0, 140.0, 541.0]}, "outside the image extent"),
+    ({**PERSON, "score": 0.01}, r"score 0.01 outside \[0.05, 1\]"),
+    ({**PERSON, "score": 1.2}, "outside"),
+    ({**PERSON, "score": float("inf")}, "not a finite number"),
+    ({**PERSON, "score": True}, "not a finite number"),
+    ({**PERSON, "score": "0.5"}, "not a finite number"),
+    (["person", [100, 120, 140, 260], 0.5], "detection is not an object"),
+]
+
+
+@needs_1001
+@pytest.mark.parametrize("bad, why", S2_MALFORMED)
+def test_s2_detection_breaking_the_existing_record_contract_is_rejected(tmp_path, bad, why):
+    p = _copy(tmp_path)
+    _s2_frame(p, "ceiling", 20, [PERSON, bad])
+    with pytest.raises(val.X4InputError, match=f"S2 detector records malformed: ceiling frame 20: detection 1: .*{why}"):
+        val.validate_clip(M, "E1_1001", p)
+
+
+@needs_1001
+def test_s2_frame_record_that_is_not_a_list_is_rejected(tmp_path):
+    p = _copy(tmp_path)
+    _s2_frame(p, "eye", 33, {"0": PERSON})
+    with pytest.raises(val.X4InputError, match="eye frame 33: record is dict, not a list"):
+        val.validate_clip(M, "E1_1001", p)
+
+
+@needs_1001
+def test_s2_unknown_class_stops_the_run_before_scientific_evaluation(tmp_path, monkeypatch):
+    """Through x4_stage2.run (approved manifest, pin checked): the gate rejects the artifact before clip_rows, the
+    only place estimates are made, and before any output is written."""
+    p = _copy(tmp_path)
+    _s2_frame(p, "eye", 10, [PERSON, {"class": "truck", "box": [10.0, 10.0, 50.0, 50.0], "score": 0.9}])
+    def never(*a, **k):
+        raise AssertionError("scientific evaluation started")
+    monkeypatch.setattr(s2, "clip_rows", never)
+    monkeypatch.setattr(val, "check_loaded_modules", lambda m: [])  # this pytest process also holds other suites' modules
+    with pytest.raises(val.X4InputError, match="undeclared class 'truck'"):
+        s2.run("qualification", out_dir=tmp_path / "out", paths_of=lambda c: p, require_clean=False)
+    assert not (tmp_path / "out").exists()
+
+
+@needs_1001
+def test_evaluator_rejects_an_unknown_s2_class_even_behind_the_gate(tmp_path):
+    """Defence in depth: clip_rows never filters an undeclared class away (p0.dets would drop it silently)."""
+    p = _copy(tmp_path)
+    _s2_frame(p, "eye", 40, [{"class": "truck", "box": [10.0, 10.0, 50.0, 50.0], "score": 0.9}])
+    with pytest.raises(val.X4InputError, match="S2 detector record record_corrupt: eye frame 40: detection 0: undeclared class 'truck'"):
+        s2.clip_rows(M, "E1_1001", p)

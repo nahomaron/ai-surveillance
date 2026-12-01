@@ -275,9 +275,10 @@ def clip_rows(m: dict, clip: str, paths: dict) -> tuple[list, dict]:
                 el = [k for k in idx if refs[(view, k)].get(cls)]
                 hit = 0
                 for k in el:
-                    st, recs = core.detector_record(s2, view, k)
-                    if st != "ok":  # the gate has already required every record; never read a missing one as empty
-                        raise val.X4InputError(f"[{clip}] S2 detector record {st}: {view} frame {k}")
+                    c = cal["cameras"][view]
+                    st, recs = val.s2_record(s2, view, k, m["s2"], c["width"], c["height"])
+                    if st != "ok":  # the gate has already required every record; never read a bad one as empty or filtered
+                        raise val.X4InputError(f"[{clip}] S2 detector record {st}: {view} frame {k}: {recs}")
                     one = {"detections": {view: {str(k): recs}}, "_cal": cal["cameras"]}
                     b = p0.best_box(p0.dets(one, "s2", view, k), cls)
                     hit += b is not None and p0.iou(b, refs[(view, k)][cls][0]) >= core.IOU_MATCH

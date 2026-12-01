@@ -19,7 +19,9 @@ Checked per clip:
   declared stride, and every expected frame's record present and well formed (tolerance 0 missing, 0 corrupt);
 - registered S2 output (YOLO-World): arm, vocabulary, score floor, staged digest, views, stride, the exact set of
   expected frame keys, every record well formed (an empty list is a valid record; a missing or malformed record stops
-  the run), weight hashes where recorded (correction B);
+  the run), weight hashes where recorded (correction B); every detection meets the S2 record contract
+  (`s2_detection_problem`: exactly class/box/score, class in the frozen vocabulary, finite in-image box with positive
+  extent, finite score in [floor, 1]); an undeclared class stops the run, it is never ignored or remapped;
 - reference artifacts (correction C): the clip's reference seal equals the digest committed in `x4_reference_seals.json`;
   every sealed file (scene spec, renderer provenance, landmarks, every mask) re-hashed; the mask set is exactly the
   declared views x all frames; the landmark rows are exactly the declared views x frames x landmarks, each well formed.
@@ -297,12 +299,62 @@ def validate_clip(m: dict, clip: str, paths: dict) -> dict:
 
     if m["s2"]["required"]:
         s2 = json.loads((raw_dir / "s2.json").read_text())
-        rep["s2_record_states"] = check_s2(m, e, clip, s2, digest)
+        rep["s2_record_states"] = check_s2(m, e, clip, s2, digest, {v: (cal["cameras"][v]["width"], cal["cameras"][v]["height"]) for v in m["s2"]["views"]})
         rep["s2_sha256"] = sha256_file(raw_dir / "s2.json")
     return rep
 
 
-def check_s2(m: dict, e: dict, clip: str, s2: dict, staged_digest: str) -> dict:
+S2_FIELDS = ("box", "class", "score")  # exactly what p0_detect.yolo_world writes per detection
+
+
+def _num(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def s2_detection_problem(d, classes, score_floor: float, width: float, height: float) -> str | None:
+    """None for a detection that meets the existing S2 record contract (p0_detect.yolo_world; manifest `s2`), else why
+    not. The contract: exactly the fields class, box, score; class a string in the frozen S2 vocabulary (no remapping);
+    box a list of 4 finite numbers, x0 < x1, y0 < y1, inside the image extent [0, W] x [0, H] of the declared pixel
+    convention (Ultralytics clips its boxes to the image); score a finite number in [score floor, 1] (the writer
+    predicts with conf = score floor). Nothing is repaired, dropped or remapped."""
+    if not isinstance(d, dict):
+        return "detection is not an object"
+    if sorted(d) != sorted(S2_FIELDS):
+        return f"fields {sorted(d)} != {sorted(S2_FIELDS)}"
+    c, b, s = d["class"], d["box"], d["score"]
+    if not isinstance(c, str):
+        return f"class {c!r} is not a string"
+    if c not in classes:
+        return f"undeclared class {c!r} (declared {list(classes)})"
+    if not isinstance(b, list) or len(b) != 4 or not all(_num(v) for v in b):
+        return f"box {b!r} is not 4 finite numbers"
+    if not (b[0] < b[2] and b[1] < b[3]):
+        return f"box {b!r} has non-positive extent"
+    if b[0] < 0 or b[1] < 0 or b[2] > width or b[3] > height:
+        return f"box {b!r} outside the image extent [0, {width}] x [0, {height}]"
+    if not _num(s):
+        return f"score {s!r} is not a finite number"
+    if not score_floor <= s <= 1.0:
+        return f"score {s!r} outside [{score_floor}, 1]"
+    return None
+
+
+def s2_record(s2: dict, view: str, k: int, sd: dict, width: float, height: float):
+    """('ok', rows) or (state, reason) for one S2 frame record: missing, not a list, or a detection that breaks the
+    contract. A valid empty list is 'ok' (a frame with no detection)."""
+    rec = s2.get("detections", {}).get(view, {}).get(str(k))
+    if rec is None:
+        return "record_missing", "no record"
+    if not isinstance(rec, list):
+        return "record_corrupt", f"record is {type(rec).__name__}, not a list"
+    for i, d in enumerate(rec):
+        why = s2_detection_problem(d, sd["classes"], sd["score_floor"], width, height)
+        if why is not None:
+            return "record_corrupt", f"detection {i}: {why}"
+    return "ok", rec
+
+
+def check_s2(m: dict, e: dict, clip: str, s2: dict, staged_digest: str, sizes: dict | None = None) -> dict:
     """Correction B: the registered S2 output is complete on its declared views, stride and frame keys, every record is
     well formed, and its provenance is the declared one. A valid empty list is a frame with no detection; a missing or
     malformed record stops the run (it never becomes zero detections)."""
@@ -315,6 +367,8 @@ def check_s2(m: dict, e: dict, clip: str, s2: dict, staged_digest: str) -> dict:
     _eq(clip, "S2 frame stride", s2.get("frame_stride", 1 if legacy else None), sd["stride"])
     if e["detector_provenance"] == "recorded":
         _eq(clip, "S2 model weights", (s2.get("model") or {}).get("weights_sha256"), sd["weights_sha256"])
+    if sizes is None:
+        sizes = {v: (m["staging"]["width"], m["staging"]["height"]) for v in sd["views"]}
     det = s2.get("detections")
     if not isinstance(det, dict):
         fail(clip, "S2 detector records malformed", "no detections map")
@@ -330,10 +384,12 @@ def check_s2(m: dict, e: dict, clip: str, s2: dict, staged_digest: str) -> dict:
             fail(clip, "S2 detector records missing", f"{view}: {len(missing)} expected frames have no record, e.g. {missing[:5]}")
         if extra:
             fail(clip, "S2 detector frame keys off the declared timeline or stride", f"{view}: {extra[:5]}")
-        states = [core.detector_record(s2, view, int(k))[0] for k in want]
-        acc[view] = {s: states.count(s) for s in ("ok", "record_missing", "record_corrupt")}
-        if acc[view]["ok"] != len(want):
-            fail(clip, "S2 detector records malformed", f"{view}: {acc[view]}")
+        acc[view] = {"ok": 0, "record_missing": 0, "record_corrupt": 0}
+        for k in want:
+            st, why = s2_record(s2, view, int(k), sd, *sizes[view])
+            acc[view][st] += 1
+            if st != "ok":
+                fail(clip, "S2 detector records malformed", f"{view} frame {k}: {why}")
     return acc
 
 

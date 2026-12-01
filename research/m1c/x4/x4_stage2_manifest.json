@@ -162,7 +162,8 @@
    "eye"
   ],
   "expected_frames": "every frame 0..99 in each view (stride 1); exactly these keys; an empty list is a valid record, a missing or malformed record stops the run",
-  "provenance": "weights_sha256 required where the clip's detector_provenance is 'recorded'; E1_1001 S2 output predates identity recording (legacy)"
+  "provenance": "weights_sha256 required where the clip's detector_provenance is 'recorded'; E1_1001 S2 output predates identity recording (legacy)",
+  "record_contract": "each frame record is a list (an empty list is a valid frame with no detection); each detection has exactly the fields class, box, score as written by p0_detect.yolo_world; class is a string in s2.classes (no remapping; an undeclared class stops the run); box is 4 finite numbers, xyxy pixels, x0 < x1, y0 < y1, inside the image extent [0, W] x [0, H] of the staged calibration; score is a finite number in [score_floor, 1]. Enforced by x4_s2_validate.s2_detection_problem."
  },
  "method_m": {
   "module": "src/rq1/measure/model_fit.py",
@@ -206,8 +207,8 @@
   "research/m1c/x1_screen.py": "94674d6fd0a21196b148f676841569fabf35addb8a1a5c2f4046cac45accc672",
   "research/m1c/x4/x4_reference_seal.py": "010f1eedffefcd8cf3726e2761191885d9a2831ece8d60d0cbe15b71d7cb54cb",
   "research/m1c/x4/x4_s2_core.py": "171b75a581d1eb67ea0842afcb7db3996cfce4c3ac31a85f2732b15a594cfc69",
-  "research/m1c/x4/x4_s2_validate.py": "0d358e74105fbcfa6077131e1b2b9aeb1a895fb66784b6c3c417c8e4a3f320d3",
-  "research/m1c/x4/x4_stage2.py": "b298dad3a668e1fdff2abd152f0c3b5746cf11fdf7b8500e76a42fc0168e6ecc",
+  "research/m1c/x4/x4_s2_validate.py": "62c19dddf1a75462c5f2938a36b8e121978d24f6f99e11936208360554626a5f",
+  "research/m1c/x4/x4_stage2.py": "1db4100e12084d802628c4fd83b1b376e824a72f45a7e1a33908566d87e8d97e",
   "research/m1c/x4/x4_stage2_recompute.py": "ae285ba50920ee7cec96fb31b4a1c250898bdbf1c2641571f41306b06c37d37b",
   "research/m1c/x4/x4_stage2_seeds.json": "90e346a585974d7f4f3b292c42a703f8e6503d451708f412e1cf2a16d5cc274f",
   "src/rq1/__init__.py": "1675a139607f7f7bd4ba2c650bec24c44cc1e24b77f4513c3a84c42ffaf2c2e0",
