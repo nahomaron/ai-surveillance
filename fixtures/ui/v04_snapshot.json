@@ -1,0 +1,3770 @@
+{
+ "exports": {
+  "301.csv": "Equivalent-form data for manual transcription. Not a submission to OSHA.\n\"Simulated demo data. Descriptive workflow measure, not a validated safety-performance measure.\"\nfictional demo entry\nitem,value\nreport_id,rpt_01900000-0000-7000-8000-00000000000e\nestablishment,Fixture establishment\narea,Fixture area 1\nDate of injury or illness,\nTime the employee began work,\n\"Time of event, or \"\"cannot be determined\"\"\",\nWhat the employee was doing just before,\nWhat happened,Pallet edge hit the shin.\nThe injury or illness,\nThe object or substance that directly harmed the employee,\n\"Date of death, if any\",\nTreated in an emergency room (yes/no),\nHospitalized overnight (yes/no),\nEmployee pseudonym,\nHealth care professional (optional),\nrecordability,\"yes (set by the safety manager, user usr_01900000-0000-7000-8000-000000000003)\"\ncriteria (29 CFR 1904.7),days_away\ndays,days_away 3\nrecordability note,Three days away.\n",
+  "301.json": "{\n \"area\": \"Fixture area 1\",\n \"banner\": \"Equivalent-form data for manual transcription. Not a submission to OSHA.\",\n \"demo\": \"fictional demo entry\",\n \"establishment\": \"Fixture establishment\",\n \"fields\": {\n  \"date_of_death\": null,\n  \"date_of_injury_or_illness\": null,\n  \"doing_just_before\": null,\n  \"employee_pseudonym\": null,\n  \"health_care_professional\": null,\n  \"hospitalized_overnight\": null,\n  \"injury_or_illness\": null,\n  \"object_or_substance\": null,\n  \"time_employee_began_work\": null,\n  \"time_of_event\": null,\n  \"treated_in_emergency_room\": null,\n  \"what_happened\": \"Pallet edge hit the shin.\"\n },\n \"labels\": {\n  \"date_of_death\": \"Date of death, if any\",\n  \"date_of_injury_or_illness\": \"Date of injury or illness\",\n  \"doing_just_before\": \"What the employee was doing just before\",\n  \"employee_pseudonym\": \"Employee pseudonym\",\n  \"health_care_professional\": \"Health care professional (optional)\",\n  \"hospitalized_overnight\": \"Hospitalized overnight (yes/no)\",\n  \"injury_or_illness\": \"The injury or illness\",\n  \"object_or_substance\": \"The object or substance that directly harmed the employee\",\n  \"time_employee_began_work\": \"Time the employee began work\",\n  \"time_of_event\": \"Time of event, or \\\"cannot be determined\\\"\",\n  \"treated_in_emergency_room\": \"Treated in an emergency room (yes/no)\",\n  \"what_happened\": \"What happened\"\n },\n \"recordability\": {\n  \"criteria\": [\n   \"days_away\"\n  ],\n  \"days\": {\n   \"days_away\": 3\n  },\n  \"decided_by\": \"usr_01900000-0000-7000-8000-000000000003\",\n  \"note\": \"Three days away.\",\n  \"recordable\": \"yes\"\n },\n \"report_id\": \"rpt_01900000-0000-7000-8000-00000000000e\",\n \"state\": \"recorded\",\n \"statement\": \"Simulated demo data. Descriptive workflow measure, not a validated safety-performance measure.\"\n}",
+  "regulator.csv": "Simulated regulator view: a proposal. No data leaves this computer.\n\"Simulated demo data. Descriptive workflow measure, not a validated safety-performance measure.\"\n\"AI alerts in this demo come from a source this store does not name; accuracy of the alert source: not reported. Workflow measures describe the workflow, not the system's accuracy.\"\nsection,item,value\nscope,establishment,Fixture establishment\nscope,period,2026-W47\nscope,as_of,2026-12-31T00:00:00.000000Z\nlogs,report_log,\"17 entries, head f62447872ba91bce6a880856940b0395d38c38f186caa9f69e1a989281891a97, intact\"\nlogs,status_log,intact\nindicator,I1 AI alert reports created (count; not an event or hazard frequency),1; excluding closed_duplicate: 1; closed_duplicate: 0\nindicator,I2 area-manager approval share (AI-started reports),0/1 = 0.000 (n = 1; Wilson 95 % interval 0.000 to 0.793); undecided: 0; am_duplicate: 0; split: 0; revised after first decision: 1\nindicator,I3 area-manager rejection share (AI-started reports; not a verified false alert),1/1 = 1.000 (n = 1; Wilson 95 % interval 0.207 to 1.000); undecided: 0; am_duplicate: 0; split: 0; revised after first decision: 1\nindicator,\"I4 safety-manager overturn share of rejections (AI-started reports, latest decision per report)\",1/1 = 1.000 (n = 1; Wilson 95 % interval 0.207 to 1.000); undecided: 0; sm_confirm_duplicate (reports): 0; overturn of a duplicate (reports): 0; revised after first decision: 1\nindicator,I5 reclassification of AI-started reports ever recorded,1/1 = 1.000 (n = 1; Wilson 95 % interval 0.207 to 1.000); undecided: 0; revised after first decision: 1\nindicator,\"I6 reports pending longer than t_pending_days since entering their current state, by state\",\"pending_am 0, pending_sm 0; age since creation: pending_am 0, pending_sm 0\"\nindicator,I7 recorded reports of kind near_miss: AI-started,0; group_resolution = cannot_tell: 0; revised after first decision: 0\nindicator,I7 recorded reports of kind near_miss: human-started (own line; feeds no flag),0; revised after first decision: 0\nindicator,\"Usable, usable_degraded, processed and monitored area-hours; camera-hours (descriptive only); unprocessed cameras\",\"usable_h 1.0000, usable_degraded_h 0.0000, processed_h 1.0000, monitored_area_h 1.0000, camera_h 3.0000, unprocessed_cameras 0\"\nindicator,\"I7 AI-started, per monitored area-hour\",\"0 in 1.0000 monitored area-hours. Absence of an alert is not absence of an event. (numerator 0, denominator 1.0000 h, unprocessed cameras 0); numerator: 0; denominator_h: 1.0000; unprocessed cameras: 0\"\nindicator,I8 human-started reports by observability category (I8 = category 5),\"0; categories: unmonitored 1, monitored, not observable 0, observability undetermined 0, observable, matched 0, observable, no matching AI alert 0; reports (category 5): none; revised after first decision: 1\"\nindicator,Share of areas with any monitored time,1/1 = 1.000 (n = 1; Wilson 95 % interval 0.207 to 1.000)\nindicator,I9 definitive cases: recorded incidents with recordability yes (set by the safety manager),\"1 case(s); by criterion: death 0, days_away 1, restricted_or_transfer 0, medical_treatment_beyond_first_aid 0, loss_of_consciousness 0, significant_diagnosed 0; not_set: 1; undetermined: 0; withdrawn: 0; yes on reports not currently recorded: 0; revised after first decision: 2\"\nindicator,\"I9 incidence rate = cases × 200,000 / hours worked entered for the period (BLS formula; view time only)\",100.0000 (provisional: an incident report in the period is not_set or undetermined); provisional: True\nindicator,Hours worked (entered),2000\nflag,F1,not evaluated: insufficient n (1 < 10)\nflag,F2,not evaluated: insufficient n (1 < 5)\nflag,F3,not raised\nflag,F4,not raised\nparameter,wf_source_config,BL-6\nparameter,t_group_s,2\nparameter,t_pending_days,7\nparameter,theta_rej,0.5\nparameter,theta_over,0.3\nparameter,n_flag_min,10\nparameter,n_flag_min_sm,5\nparameter,t_link_s,60\nparameter,k_miss,2\n",
+  "regulator.json": "{\n \"as_of\": \"2026-12-31T00:00:00.000000Z\",\n \"banner\": \"Simulated regulator view: a proposal. No data leaves this computer.\",\n \"demo\": true,\n \"establishment\": \"Fixture establishment\",\n \"flags\": {\n  \"F1\": {\n   \"state\": \"not evaluated: insufficient n (1 < 10)\",\n   \"text\": \"\"\n  },\n  \"F2\": {\n   \"state\": \"not evaluated: insufficient n (1 < 5)\",\n   \"text\": \"\"\n  },\n  \"F3\": {\n   \"state\": \"not raised\",\n   \"text\": \"\"\n  },\n  \"F4\": {\n   \"state\": \"not raised\",\n   \"text\": \"\"\n  }\n },\n \"indicators\": {\n  \"I1\": {\n   \"label\": \"I1 AI alert reports created (count; not an event or hazard frequency)\",\n   \"notes\": {\n    \"closed_duplicate\": \"0\",\n    \"excluding closed_duplicate\": \"1\"\n   },\n   \"value\": \"1\"\n  },\n  \"I2\": {\n   \"label\": \"I2 area-manager approval share (AI-started reports)\",\n   \"notes\": {\n    \"am_duplicate\": \"0\",\n    \"revised after first decision\": \"1\",\n    \"split\": \"0\",\n    \"undecided\": \"0\"\n   },\n   \"value\": \"0/1 = 0.000 (n = 1; Wilson 95 % interval 0.000 to 0.793)\"\n  },\n  \"I3\": {\n   \"label\": \"I3 area-manager rejection share (AI-started reports; not a verified false alert)\",\n   \"notes\": {\n    \"am_duplicate\": \"0\",\n    \"revised after first decision\": \"1\",\n    \"split\": \"0\",\n    \"undecided\": \"0\"\n   },\n   \"value\": \"1/1 = 1.000 (n = 1; Wilson 95 % interval 0.207 to 1.000)\"\n  },\n  \"I4\": {\n   \"label\": \"I4 safety-manager overturn share of rejections (AI-started reports, latest decision per report)\",\n   \"notes\": {\n    \"overturn of a duplicate (reports)\": \"0\",\n    \"revised after first decision\": \"1\",\n    \"sm_confirm_duplicate (reports)\": \"0\",\n    \"undecided\": \"0\"\n   },\n   \"value\": \"1/1 = 1.000 (n = 1; Wilson 95 % interval 0.207 to 1.000)\"\n  },\n  \"I5\": {\n   \"label\": \"I5 reclassification of AI-started reports ever recorded\",\n   \"notes\": {\n    \"revised after first decision\": \"1\",\n    \"undecided\": \"0\"\n   },\n   \"value\": \"1/1 = 1.000 (n = 1; Wilson 95 % interval 0.207 to 1.000)\"\n  },\n  \"I6\": {\n   \"label\": \"I6 reports pending longer than t_pending_days since entering their current state, by state\",\n   \"notes\": {\n    \"age since creation\": \"pending_am 0, pending_sm 0\"\n   },\n   \"value\": \"pending_am 0, pending_sm 0\"\n  },\n  \"I7_ai\": {\n   \"label\": \"I7 recorded reports of kind near_miss: AI-started\",\n   \"notes\": {\n    \"group_resolution = cannot_tell\": \"0\",\n    \"revised after first decision\": \"0\"\n   },\n   \"value\": \"0\"\n  },\n  \"I7_ai_rate\": {\n   \"label\": \"I7 AI-started, per monitored area-hour\",\n   \"notes\": {\n    \"denominator_h\": \"1.0000\",\n    \"numerator\": \"0\",\n    \"unprocessed cameras\": \"0\"\n   },\n   \"value\": \"0 in 1.0000 monitored area-hours. Absence of an alert is not absence of an event. (numerator 0, denominator 1.0000 h, unprocessed cameras 0)\"\n  },\n  \"I7_human\": {\n   \"label\": \"I7 recorded reports of kind near_miss: human-started (own line; feeds no flag)\",\n   \"notes\": {\n    \"revised after first decision\": \"0\"\n   },\n   \"value\": \"0\"\n  },\n  \"I8\": {\n   \"label\": \"I8 human-started reports by observability category (I8 = category 5)\",\n   \"notes\": {\n    \"categories\": \"unmonitored 1, monitored, not observable 0, observability undetermined 0, observable, matched 0, observable, no matching AI alert 0\",\n    \"reports (category 5)\": \"none\",\n    \"revised after first decision\": \"1\"\n   },\n   \"value\": \"0\"\n  },\n  \"I9\": {\n   \"label\": \"I9 definitive cases: recorded incidents with recordability yes (set by the safety manager)\",\n   \"notes\": {\n    \"not_set\": \"1\",\n    \"revised after first decision\": \"2\",\n    \"undetermined\": \"0\",\n    \"withdrawn\": \"0\",\n    \"yes on reports not currently recorded\": \"0\"\n   },\n   \"value\": \"1 case(s); by criterion: death 0, days_away 1, restricted_or_transfer 0, medical_treatment_beyond_first_aid 0, loss_of_consciousness 0, significant_diagnosed 0\"\n  },\n  \"area_monitoring_share\": {\n   \"label\": \"Share of areas with any monitored time\",\n   \"notes\": {},\n   \"value\": \"1/1 = 1.000 (n = 1; Wilson 95 % interval 0.207 to 1.000)\"\n  },\n  \"hours_worked\": {\n   \"label\": \"Hours worked (entered)\",\n   \"notes\": {},\n   \"value\": \"2000\"\n  },\n  \"incidence_rate\": {\n   \"label\": \"I9 incidence rate = cases × 200,000 / hours worked entered for the period (BLS formula; view time only)\",\n   \"notes\": {\n    \"provisional\": \"True\"\n   },\n   \"value\": \"100.0000 (provisional: an incident report in the period is not_set or undetermined)\"\n  },\n  \"monitoring\": {\n   \"label\": \"Usable, usable_degraded, processed and monitored area-hours; camera-hours (descriptive only); unprocessed cameras\",\n   \"notes\": {},\n   \"value\": \"usable_h 1.0000, usable_degraded_h 0.0000, processed_h 1.0000, monitored_area_h 1.0000, camera_h 3.0000, unprocessed_cameras 0\"\n  }\n },\n \"parameters\": {\n  \"k_miss\": 2,\n  \"n_flag_min\": 10,\n  \"n_flag_min_sm\": 5,\n  \"t_group_s\": 2,\n  \"t_link_s\": 60,\n  \"t_pending_days\": 7,\n  \"theta_over\": 0.3,\n  \"theta_rej\": 0.5,\n  \"wf_source_config\": \"BL-6\"\n },\n \"period\": \"2026-W47\",\n \"report_log\": {\n  \"head_hash\": \"f62447872ba91bce6a880856940b0395d38c38f186caa9f69e1a989281891a97\",\n  \"length\": 17,\n  \"verification\": \"intact\"\n },\n \"source_banner\": \"AI alerts in this demo come from a source this store does not name; accuracy of the alert source: not reported. Workflow measures describe the workflow, not the system's accuracy.\",\n \"statement\": \"Simulated demo data. Descriptive workflow measure, not a validated safety-performance measure.\",\n \"status_log\": {\n  \"verification\": \"intact\"\n },\n \"wf_config_store_version\": 1\n}"
+ },
+ "forms": {
+  "1-ai-pending_am:AM-1:am_approve": [
+   {
+    "action": {
+     "default": "am_approve",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_approve"
+     ]
+    },
+    "confidence": {
+     "default": "3.0",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1.0",
+      "2.0",
+      "3.0"
+     ]
+    },
+    "group_resolution": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "cannot_tell",
+      "one_interaction"
+     ]
+    },
+    "label": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "ct",
+      "nm"
+     ]
+    },
+    "rationale": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "am_approve",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_approve"
+     ]
+    },
+    "confidence": {
+     "default": "3.0",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1.0",
+      "2.0",
+      "3.0"
+     ]
+    },
+    "group_resolution": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "cannot_tell",
+      "one_interaction"
+     ]
+    },
+    "label": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "ct",
+      "nm"
+     ]
+    },
+    "rationale": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "1-ai-pending_am:AM-1:am_duplicate": [
+   {
+    "action": {
+     "default": "am_duplicate",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_duplicate"
+     ]
+    },
+    "duplicate_of": {
+     "default": "rpt_01900000-0000-7000-8000-00000000000c",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "rpt_01900000-0000-7000-8000-00000000000c",
+      "rpt_01900000-0000-7000-8000-00000000000e",
+      "rpt_01900000-0000-7000-8000-000000000010"
+     ]
+    }
+   },
+   {
+    "action": {
+     "default": "am_duplicate",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_duplicate"
+     ]
+    },
+    "duplicate_of": {
+     "default": "rpt_01900000-0000-7000-8000-00000000000c",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "rpt_01900000-0000-7000-8000-00000000000c",
+      "rpt_01900000-0000-7000-8000-00000000000e",
+      "rpt_01900000-0000-7000-8000-000000000010"
+     ]
+    }
+   }
+  ],
+  "1-ai-pending_am:AM-1:am_reject": [
+   {
+    "action": {
+     "default": "am_reject",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_reject"
+     ]
+    },
+    "rationale": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "reason": {
+     "default": "not_hazardous",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "cannot_tell_from_video",
+      "no_person_or_no_forklift",
+      "not_hazardous",
+      "other"
+     ]
+    }
+   },
+   {
+    "action": {
+     "default": "am_reject",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_reject"
+     ]
+    },
+    "rationale": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "reason": {
+     "default": "not_hazardous",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "cannot_tell_from_video",
+      "no_person_or_no_forklift",
+      "not_hazardous",
+      "other"
+     ]
+    }
+   }
+  ],
+  "1-ai-pending_am:AM-1:edit_fields": [
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "The system flagged a candidate near miss between a person and a forklift in Fixture area 1 at 2026-11-16 08:00:00 UTC (simulated calendar). Smallest estimated separation: not combined: the geometry method or calibration tier is not recorded for every member. Review the clip before deciding.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "kind": {
+     "default": "near_miss",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "incident",
+      "near_miss"
+     ]
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T08:00:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "The system flagged a candidate near miss between a person and a forklift in Fixture area 1 at 2026-11-16 08:00:00 UTC (simulated calendar). Smallest estimated separation: not combined: the geometry method or calibration tier is not recorded for every member. Review the clip before deciding.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "kind": {
+     "default": "near_miss",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "incident",
+      "near_miss"
+     ]
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T08:00:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   }
+  ],
+  "1-ai-pending_am:AM-1:split": [
+   {
+    "action": {
+     "default": "split",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "split"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "part_ep_fx14e100000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "part_ep_fx14e200000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "part_ep_fx14e300000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   },
+   {
+    "action": {
+     "default": "split",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "split"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "part_ep_fx14e100000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "part_ep_fx14e200000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "part_ep_fx14e300000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   }
+  ],
+  "1-human-pending_am:AM-1:am_approve": [
+   {
+    "action": {
+     "default": "am_approve",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_approve"
+     ]
+    },
+    "camera_observability": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "not_observable",
+      "observable",
+      "undetermined"
+     ]
+    },
+    "label": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "ct",
+      "nm"
+     ]
+    },
+    "observability_cameras": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "cam_fx14c100000000000000000000",
+      "cam_fx14c200000000000000000000",
+      "cam_fx14c300000000000000000000"
+     ]
+    }
+   },
+   {
+    "action": {
+     "default": "am_approve",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_approve"
+     ]
+    },
+    "camera_observability": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "not_observable",
+      "observable",
+      "undetermined"
+     ]
+    },
+    "label": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "ct",
+      "nm"
+     ]
+    },
+    "observability_cameras": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "cam_fx14c100000000000000000000",
+      "cam_fx14c200000000000000000000",
+      "cam_fx14c300000000000000000000"
+     ]
+    }
+   }
+  ],
+  "1-human-pending_am:AM-1:am_duplicate": [
+   {
+    "action": {
+     "default": "am_duplicate",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_duplicate"
+     ]
+    },
+    "duplicate_of": {
+     "default": "rpt_01900000-0000-7000-8000-00000000000a",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "rpt_01900000-0000-7000-8000-00000000000a",
+      "rpt_01900000-0000-7000-8000-00000000000e",
+      "rpt_01900000-0000-7000-8000-000000000010"
+     ]
+    }
+   },
+   {
+    "action": {
+     "default": "am_duplicate",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_duplicate"
+     ]
+    },
+    "duplicate_of": {
+     "default": "rpt_01900000-0000-7000-8000-00000000000a",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "rpt_01900000-0000-7000-8000-00000000000a",
+      "rpt_01900000-0000-7000-8000-00000000000e",
+      "rpt_01900000-0000-7000-8000-000000000010"
+     ]
+    }
+   }
+  ],
+  "1-human-pending_am:AM-1:am_reject": [
+   {
+    "action": {
+     "default": "am_reject",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_reject"
+     ]
+    },
+    "camera_observability": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "not_observable",
+      "observable",
+      "undetermined"
+     ]
+    },
+    "observability_cameras": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "cam_fx14c100000000000000000000",
+      "cam_fx14c200000000000000000000",
+      "cam_fx14c300000000000000000000"
+     ]
+    },
+    "reason": {
+     "default": "not_hazardous",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "cannot_tell_from_video",
+      "no_person_or_no_forklift",
+      "not_hazardous",
+      "other"
+     ]
+    }
+   },
+   {
+    "action": {
+     "default": "am_reject",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "am_reject"
+     ]
+    },
+    "camera_observability": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "not_observable",
+      "observable",
+      "undetermined"
+     ]
+    },
+    "observability_cameras": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "cam_fx14c100000000000000000000",
+      "cam_fx14c200000000000000000000",
+      "cam_fx14c300000000000000000000"
+     ]
+    },
+    "reason": {
+     "default": "not_hazardous",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "cannot_tell_from_video",
+      "no_person_or_no_forklift",
+      "not_hazardous",
+      "other"
+     ]
+    }
+   }
+  ],
+  "1-human-pending_am:AM-1:edit_fields": [
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "camera_observability": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "not_observable",
+      "observable",
+      "undetermined"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "Forklift passed close to W-2 at the rack end.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "kind": {
+     "default": "near_miss",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "incident",
+      "near_miss"
+     ]
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "observability_cameras": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "cam_fx14c100000000000000000000",
+      "cam_fx14c200000000000000000000",
+      "cam_fx14c300000000000000000000"
+     ]
+    },
+    "occurred_at": {
+     "default": "2026-11-16T09:30:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "camera_observability": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "not_observable",
+      "observable",
+      "undetermined"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "Forklift passed close to W-2 at the rack end.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "kind": {
+     "default": "near_miss",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "incident",
+      "near_miss"
+     ]
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "observability_cameras": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "cam_fx14c100000000000000000000",
+      "cam_fx14c200000000000000000000",
+      "cam_fx14c300000000000000000000"
+     ]
+    },
+    "occurred_at": {
+     "default": "2026-11-16T09:30:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   }
+  ],
+  "2-ai-pending_sm:SM-1:edit_fields": [
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": [
+      "blind corner",
+      "speed"
+     ],
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "Edited by AM-1 before deciding.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "immediate_action": {
+     "default": "Stopped traffic.",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "kind": {
+     "default": "near_miss",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "incident",
+      "near_miss"
+     ]
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T08:00:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "W-4, W-5",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": [
+      "blind corner",
+      "speed"
+     ],
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "Edited by AM-1 before deciding.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "immediate_action": {
+     "default": "Stopped traffic.",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "kind": {
+     "default": "near_miss",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "incident",
+      "near_miss"
+     ]
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T08:00:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "W-4, W-5",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   }
+  ],
+  "2-ai-pending_sm:SM-1:sm_note": [
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "2-ai-pending_sm:SM-1:sm_overturn": [
+   {
+    "action": {
+     "default": "sm_overturn",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_overturn"
+     ]
+    },
+    "group_resolution": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "cannot_tell",
+      "one_interaction"
+     ]
+    },
+    "label": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "ct",
+      "nm"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_overturn",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_overturn"
+     ]
+    },
+    "group_resolution": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "cannot_tell",
+      "one_interaction"
+     ]
+    },
+    "label": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "ct",
+      "nm"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "2-ai-pending_sm:SM-1:sm_uphold": [
+   {
+    "action": {
+     "default": "sm_uphold",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_uphold"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_uphold",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_uphold"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "2-ai-pending_sm:SM-1:split": [
+   {
+    "action": {
+     "default": "split",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "split"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "part_ep_fx14e100000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "part_ep_fx14e200000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "part_ep_fx14e300000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   },
+   {
+    "action": {
+     "default": "split",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "split"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "part_ep_fx14e100000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "part_ep_fx14e200000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "part_ep_fx14e300000000000000000000": {
+     "default": "1",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   }
+  ],
+  "2-human-pending_sm:SM-1:edit_fields": [
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "Forklift passed close to W-2 at the rack end.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "kind": {
+     "default": "near_miss",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "incident",
+      "near_miss"
+     ]
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T09:30:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "Forklift passed close to W-2 at the rack end.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "kind": {
+     "default": "near_miss",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "incident",
+      "near_miss"
+     ]
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T09:30:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   }
+  ],
+  "2-human-pending_sm:SM-1:sm_note": [
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "2-human-pending_sm:SM-1:sm_overturn": [
+   {
+    "action": {
+     "default": "sm_overturn",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_overturn"
+     ]
+    },
+    "label": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "ct",
+      "nm"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_overturn",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_overturn"
+     ]
+    },
+    "label": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "ct",
+      "nm"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "2-human-pending_sm:SM-1:sm_uphold": [
+   {
+    "action": {
+     "default": "sm_uphold",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_uphold"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_uphold",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_uphold"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "2-incident-recorded:SM-1:edit_fields": [
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_death": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "W-3 struck by a pallet edge.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "doing_just_before": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "employee_pseudonym": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "health_care_professional": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "hospitalized_overnight": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "object_or_substance": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T10:15:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_employee_began_work": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_of_event": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "treated_in_emergency_room": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "what_happened": {
+     "default": "Pallet edge hit the shin.",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_death": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "W-3 struck by a pallet edge.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "doing_just_before": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "employee_pseudonym": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "health_care_professional": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "hospitalized_overnight": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "object_or_substance": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T10:15:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_employee_began_work": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_of_event": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "treated_in_emergency_room": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "what_happened": {
+     "default": "Pallet edge hit the shin.",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   }
+  ],
+  "2-incident-recorded:SM-1:set_recordability": [
+   {
+    "action": {
+     "default": "set_recordability",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "set_recordability"
+     ]
+    },
+    "criteria": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "days_away",
+      "death",
+      "loss_of_consciousness",
+      "medical_treatment_beyond_first_aid",
+      "restricted_or_transfer",
+      "significant_diagnosed"
+     ]
+    },
+    "days_days_away": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "days_restricted_or_transfer": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "recordable": {
+     "default": "undetermined",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "no",
+      "undetermined",
+      "yes"
+     ]
+    }
+   },
+   {
+    "action": {
+     "default": "set_recordability",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "set_recordability"
+     ]
+    },
+    "criteria": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "days_away",
+      "death",
+      "loss_of_consciousness",
+      "medical_treatment_beyond_first_aid",
+      "restricted_or_transfer",
+      "significant_diagnosed"
+     ]
+    },
+    "days_days_away": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "days_restricted_or_transfer": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "recordable": {
+     "default": "undetermined",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "no",
+      "undetermined",
+      "yes"
+     ]
+    }
+   }
+  ],
+  "2-incident-recorded:SM-1:sm_note": [
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "2-incident-recorded:SM-1:sm_reclassify": [
+   {
+    "action": {
+     "default": "sm_reclassify",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_reclassify"
+     ]
+    },
+    "label": {
+     "default": "not_hazardous",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "not_hazardous",
+      "ud"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "reason": {
+     "default": "",
+     "kind": "text",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_reclassify",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_reclassify"
+     ]
+    },
+    "label": {
+     "default": "not_hazardous",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "not_hazardous",
+      "ud"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "reason": {
+     "default": "",
+     "kind": "text",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "3-dup-reopened:SM-1:edit_fields": [
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_death": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "Same pallet event, second report.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "doing_just_before": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "employee_pseudonym": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "health_care_professional": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "hospitalized_overnight": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "kind": {
+     "default": "incident",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "incident",
+      "near_miss"
+     ]
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "object_or_substance": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T10:16:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_employee_began_work": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_of_event": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "treated_in_emergency_room": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "what_happened": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_death": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "Same pallet event, second report.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "doing_just_before": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "employee_pseudonym": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "health_care_professional": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "hospitalized_overnight": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "kind": {
+     "default": "incident",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "incident",
+      "near_miss"
+     ]
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "object_or_substance": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T10:16:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_employee_began_work": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_of_event": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "treated_in_emergency_room": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "what_happened": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   }
+  ],
+  "3-dup-reopened:SM-1:sm_confirm_duplicate": [
+   {
+    "action": {
+     "default": "sm_confirm_duplicate",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_confirm_duplicate"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_confirm_duplicate",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_confirm_duplicate"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "3-dup-reopened:SM-1:sm_note": [
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "3-dup-reopened:SM-1:sm_overturn": [
+   {
+    "action": {
+     "default": "sm_overturn",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_overturn"
+     ]
+    },
+    "label": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "ct",
+      "nm"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_overturn",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_overturn"
+     ]
+    },
+    "label": {
+     "default": null,
+     "kind": "radio",
+     "required": true,
+     "values": [
+      "ct",
+      "nm"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "3-dup-reopened:SM-1:sm_uphold": [
+   {
+    "action": {
+     "default": "sm_uphold",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_uphold"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_uphold",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_uphold"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "3-human-closed_rejected:SM-1:sm_note": [
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "3-human-closed_rejected:SM-1:sm_reopen": [
+   {
+    "action": {
+     "default": "sm_reopen",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_reopen"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_reopen",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_reopen"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "3-incident-recordable:SM-1:edit_fields": [
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_death": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "W-3 struck by a pallet edge.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "doing_just_before": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "employee_pseudonym": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "health_care_professional": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "hospitalized_overnight": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "object_or_substance": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T10:15:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_employee_began_work": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_of_event": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "treated_in_emergency_room": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "what_happened": {
+     "default": "Pallet edge hit the shin.",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "edit_fields",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "edit_fields"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_death": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "W-3 struck by a pallet edge.",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "doing_just_before": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "employee_pseudonym": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "health_care_professional": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "hospitalized_overnight": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "object_or_substance": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "2026-11-16T10:15:00.000000Z",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_employee_began_work": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_of_event": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "treated_in_emergency_room": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "what_happened": {
+     "default": "Pallet edge hit the shin.",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   }
+  ],
+  "3-incident-recordable:SM-1:set_recordability": [
+   {
+    "action": {
+     "default": "set_recordability",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "set_recordability"
+     ]
+    },
+    "criteria": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "days_away",
+      "death",
+      "loss_of_consciousness",
+      "medical_treatment_beyond_first_aid",
+      "restricted_or_transfer",
+      "significant_diagnosed"
+     ]
+    },
+    "days_days_away": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "days_restricted_or_transfer": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "recordable": {
+     "default": "undetermined",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "no",
+      "undetermined",
+      "yes"
+     ]
+    }
+   },
+   {
+    "action": {
+     "default": "set_recordability",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "set_recordability"
+     ]
+    },
+    "criteria": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "days_away",
+      "death",
+      "loss_of_consciousness",
+      "medical_treatment_beyond_first_aid",
+      "restricted_or_transfer",
+      "significant_diagnosed"
+     ]
+    },
+    "days_days_away": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "days_restricted_or_transfer": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "recordable": {
+     "default": "undetermined",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "no",
+      "undetermined",
+      "yes"
+     ]
+    }
+   }
+  ],
+  "3-incident-recordable:SM-1:sm_note": [
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_note",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_note"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "3-incident-recordable:SM-1:sm_reclassify": [
+   {
+    "action": {
+     "default": "sm_reclassify",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_reclassify"
+     ]
+    },
+    "label": {
+     "default": "not_hazardous",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "not_hazardous",
+      "ud"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "reason": {
+     "default": "",
+     "kind": "text",
+     "required": true,
+     "values": []
+    }
+   },
+   {
+    "action": {
+     "default": "sm_reclassify",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "sm_reclassify"
+     ]
+    },
+    "label": {
+     "default": "not_hazardous",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "not_hazardous",
+      "ud"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "reason": {
+     "default": "",
+     "kind": "text",
+     "required": true,
+     "values": []
+    }
+   }
+  ],
+  "3-incident-recordable:SM-1:withdraw_recordability": [
+   {
+    "action": {
+     "default": "withdraw_recordability",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "withdraw_recordability"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "reason": {
+     "default": "classification_changed",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "classification_changed",
+      "entered_in_error",
+      "event_not_work_related",
+      "other"
+     ]
+    }
+   },
+   {
+    "action": {
+     "default": "withdraw_recordability",
+     "kind": "hidden",
+     "required": false,
+     "values": [
+      "withdraw_recordability"
+     ]
+    },
+    "note": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "reason": {
+     "default": "classification_changed",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "classification_changed",
+      "entered_in_error",
+      "event_not_work_related",
+      "other"
+     ]
+    }
+   }
+  ],
+  "file:W-1": [
+   {
+    "area_id": {
+     "default": "area_fx14a100000000000000000000",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "area_fx14a100000000000000000000"
+     ]
+    },
+    "contributing_factors": {
+     "default": null,
+     "kind": "checkbox",
+     "required": false,
+     "values": [
+      "blind corner",
+      "load obstructing view",
+      "other",
+      "pedestrian route",
+      "procedure",
+      "speed",
+      "training",
+      "visibility"
+     ]
+    },
+    "corrective_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_death": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "date_of_injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "description": {
+     "default": "",
+     "kind": "textarea",
+     "required": true,
+     "values": []
+    },
+    "doing_just_before": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "employee_pseudonym": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "health_care_professional": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "hospitalized_overnight": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "immediate_action": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "injury_or_illness": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "kind": {
+     "default": "near_miss",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "incident",
+      "near_miss"
+     ]
+    },
+    "notes": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "object_or_substance": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "occurred_at": {
+     "default": "",
+     "kind": "text",
+     "required": true,
+     "values": []
+    },
+    "people_involved": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_employee_began_work": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "time_of_event": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    },
+    "treated_in_emergency_room": {
+     "default": "",
+     "kind": "select",
+     "required": false,
+     "values": [
+      "",
+      "no",
+      "yes"
+     ]
+    },
+    "what_happened": {
+     "default": "",
+     "kind": "text",
+     "required": false,
+     "values": []
+    }
+   }
+  ]
+ },
+ "log": [
+  {
+   "action": "create_ai",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "system",
+   "field_changes": {
+    "ai_label": {
+     "after": "\"candidate near miss\"",
+     "before": "null"
+    },
+    "area_id": {
+     "after": "\"area_fx14a100000000000000000000\"",
+     "before": "null"
+    },
+    "camera_ids": {
+     "after": "[\"cam_fx14c100000000000000000000\",\"cam_fx14c200000000000000000000\",\"cam_fx14c300000000000000000000\"]",
+     "before": "null"
+    },
+    "description": {
+     "after": "\"The system flagged a candidate near miss between a person and a forklift in Fixture area 1 at 2026-11-16 08:00:00 UTC (simulated calendar). Smallest estimated separation: not combined: the geometry method or calibration tier is not recorded for every member. Review the clip before deciding.\"",
+     "before": "null"
+    },
+    "duration_s": {
+     "after": "4.2",
+     "before": "null"
+    },
+    "est_id": {
+     "after": "\"est_fx140000000000000000000000\"",
+     "before": "null"
+    },
+    "evasive_action_observed": {
+     "after": "\"true\"",
+     "before": "null"
+    },
+    "evidence_clip_ids": {
+     "after": "[\"ecl_01900000-0000-7000-8000-000000000006\",\"ecl_01900000-0000-7000-8000-000000000008\",\"ecl_01900000-0000-7000-8000-000000000009\"]",
+     "before": "null"
+    },
+    "grouping_basis": {
+     "after": "\"grouped on a declared common axis (aligned_session)\"",
+     "before": "null"
+    },
+    "kind": {
+     "after": "\"near_miss\"",
+     "before": "null"
+    },
+    "objects_involved": {
+     "after": "[\"person\",\"forklift\"]",
+     "before": "null"
+    },
+    "occurred_at": {
+     "after": "\"2026-11-16T08:00:00.000000Z\"",
+     "before": "null"
+    }
+   },
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": null,
+   "note_null_reason": "not_applicable",
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000a",
+   "seq": 0,
+   "state_after": "pending_am",
+   "state_before": null,
+   "state_before_null_reason": "not_applicable"
+  },
+  {
+   "action": "create_human",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000004",
+   "field_changes": {
+    "area_id": {
+     "after": "\"area_fx14a100000000000000000000\"",
+     "before": "null"
+    },
+    "description": {
+     "after": "\"Forklift passed close to W-2 at the rack end.\"",
+     "before": "null"
+    },
+    "est_id": {
+     "after": "\"est_fx140000000000000000000000\"",
+     "before": "null"
+    },
+    "kind": {
+     "after": "\"near_miss\"",
+     "before": "null"
+    },
+    "occurred_at": {
+     "after": "\"2026-11-16T09:30:00.000000Z\"",
+     "before": "null"
+    }
+   },
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": null,
+   "note_null_reason": "not_applicable",
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000c",
+   "seq": 1,
+   "state_after": "pending_am",
+   "state_before": null,
+   "state_before_null_reason": "not_applicable"
+  },
+  {
+   "action": "create_human",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000004",
+   "field_changes": {
+    "area_id": {
+     "after": "\"area_fx14a100000000000000000000\"",
+     "before": "null"
+    },
+    "description": {
+     "after": "\"W-3 struck by a pallet edge.\"",
+     "before": "null"
+    },
+    "est_id": {
+     "after": "\"est_fx140000000000000000000000\"",
+     "before": "null"
+    },
+    "kind": {
+     "after": "\"incident\"",
+     "before": "null"
+    },
+    "occurred_at": {
+     "after": "\"2026-11-16T10:15:00.000000Z\"",
+     "before": "null"
+    },
+    "what_happened": {
+     "after": "\"Pallet edge hit the shin.\"",
+     "before": "null"
+    }
+   },
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": null,
+   "note_null_reason": "not_applicable",
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000e",
+   "seq": 2,
+   "state_after": "pending_am",
+   "state_before": null,
+   "state_before_null_reason": "not_applicable"
+  },
+  {
+   "action": "create_human",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000004",
+   "field_changes": {
+    "area_id": {
+     "after": "\"area_fx14a100000000000000000000\"",
+     "before": "null"
+    },
+    "description": {
+     "after": "\"Same pallet event, second report.\"",
+     "before": "null"
+    },
+    "est_id": {
+     "after": "\"est_fx140000000000000000000000\"",
+     "before": "null"
+    },
+    "kind": {
+     "after": "\"incident\"",
+     "before": "null"
+    },
+    "occurred_at": {
+     "after": "\"2026-11-16T10:16:00.000000Z\"",
+     "before": "null"
+    }
+   },
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": null,
+   "note_null_reason": "not_applicable",
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-000000000010",
+   "seq": 3,
+   "state_after": "pending_am",
+   "state_before": null,
+   "state_before_null_reason": "not_applicable"
+  },
+  {
+   "action": "edit_fields",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000002",
+   "field_changes": {
+    "contributing_factors": {
+     "after": "[\"speed\",\"blind corner\"]",
+     "before": "null"
+    },
+    "description": {
+     "after": "\"Edited by AM-1 before deciding.\"",
+     "before": "\"The system flagged a candidate near miss between a person and a forklift in Fixture area 1 at 2026-11-16 08:00:00 UTC (simulated calendar). Smallest estimated separation: not combined: the geometry method or calibration tier is not recorded for every member. Review the clip before deciding.\""
+    },
+    "immediate_action": {
+     "after": "\"Stopped traffic.\"",
+     "before": "null"
+    },
+    "people_involved": {
+     "after": "[\"W-4\",\"W-5\"]",
+     "before": "null"
+    }
+   },
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": null,
+   "note_null_reason": "not_applicable",
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000a",
+   "seq": 4,
+   "state_after": "pending_am",
+   "state_before": "pending_am",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "am_reject",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000002",
+   "field_changes": {},
+   "label": "ud",
+   "label_null_reason": null,
+   "linked_record_ids": [
+    "rva_01900000-0000-7000-8000-000000000014",
+    "sts_01900000-0000-7000-8000-000000000015",
+    "rva_01900000-0000-7000-8000-000000000016",
+    "sts_01900000-0000-7000-8000-000000000017",
+    "rva_01900000-0000-7000-8000-000000000018",
+    "sts_01900000-0000-7000-8000-000000000019"
+   ],
+   "note": null,
+   "note_null_reason": "not_applicable",
+   "reason": "cannot_tell_from_video",
+   "reason_null_reason": null,
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000a",
+   "seq": 5,
+   "state_after": "pending_sm",
+   "state_before": "pending_am",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "am_reject",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000002",
+   "field_changes": {
+    "camera_observability": {
+     "after": "\"observable\"",
+     "before": "null"
+    },
+    "observability_cameras": {
+     "after": "[\"cam_fx14c100000000000000000000\"]",
+     "before": "null"
+    }
+   },
+   "label": "not_hazardous",
+   "label_null_reason": null,
+   "linked_record_ids": [],
+   "note": null,
+   "note_null_reason": "not_applicable",
+   "reason": "not_hazardous",
+   "reason_null_reason": null,
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000c",
+   "seq": 6,
+   "state_after": "pending_sm",
+   "state_before": "pending_am",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "am_approve",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000002",
+   "field_changes": {},
+   "label": "ct",
+   "label_null_reason": null,
+   "linked_record_ids": [],
+   "note": null,
+   "note_null_reason": "not_applicable",
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000e",
+   "seq": 7,
+   "state_after": "recorded",
+   "state_before": "pending_am",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "am_duplicate",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000002",
+   "field_changes": {
+    "duplicate_of": {
+     "after": "\"rpt_01900000-0000-7000-8000-00000000000e\"",
+     "before": "null"
+    }
+   },
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": null,
+   "note_null_reason": "not_applicable",
+   "reason": "duplicate_of rpt_01900000-0000-7000-8000-00000000000e",
+   "reason_null_reason": null,
+   "report_id": "rpt_01900000-0000-7000-8000-000000000010",
+   "seq": 8,
+   "state_after": "closed_duplicate",
+   "state_before": "pending_am",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "sm_overturn",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000003",
+   "field_changes": {
+    "group_resolution": {
+     "after": "\"cannot_tell\"",
+     "before": "null"
+    }
+   },
+   "label": "nm",
+   "label_null_reason": null,
+   "linked_record_ids": [
+    "adj_01900000-0000-7000-8000-00000000001f",
+    "sts_01900000-0000-7000-8000-000000000020",
+    "adj_01900000-0000-7000-8000-000000000021",
+    "sts_01900000-0000-7000-8000-000000000022",
+    "adj_01900000-0000-7000-8000-000000000023",
+    "sts_01900000-0000-7000-8000-000000000024"
+   ],
+   "note": "All three views show the approach.",
+   "note_null_reason": null,
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000a",
+   "seq": 9,
+   "state_after": "recorded",
+   "state_before": "pending_sm",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "edit_fields",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000003",
+   "field_changes": {
+    "corrective_action": {
+     "after": "\"Mirror at the rack end.\"",
+     "before": "null"
+    },
+    "notes": {
+     "after": "\"Added by SM-1 after overturn.\"",
+     "before": "null"
+    }
+   },
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": null,
+   "note_null_reason": "not_applicable",
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000a",
+   "seq": 10,
+   "state_after": "recorded",
+   "state_before": "recorded",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "sm_uphold",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000003",
+   "field_changes": {},
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": "Agree: not hazardous.",
+   "note_null_reason": null,
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000c",
+   "seq": 11,
+   "state_after": "closed_rejected",
+   "state_before": "pending_sm",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "set_recordability",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000003",
+   "field_changes": {
+    "recordability": {
+     "after": "{\"criteria\":[\"days_away\"],\"days\":{\"days_away\":3},\"decided_by\":\"usr_01900000-0000-7000-8000-000000000003\",\"note\":\"Three days away.\",\"recordable\":\"yes\"}",
+     "before": "null"
+    }
+   },
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": "Three days away.",
+   "note_null_reason": null,
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000e",
+   "seq": 12,
+   "state_after": "recorded",
+   "state_before": "recorded",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "sm_reopen",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000003",
+   "field_changes": {},
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": "Check whether this is a separate event.",
+   "note_null_reason": null,
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-000000000010",
+   "seq": 13,
+   "state_after": "pending_sm",
+   "state_before": "closed_duplicate",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "sm_confirm_duplicate",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000003",
+   "field_changes": {},
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": "Same event as the first report.",
+   "note_null_reason": null,
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-000000000010",
+   "seq": 14,
+   "state_after": "closed_duplicate",
+   "state_before": "pending_sm",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "sm_reclassify",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000003",
+   "field_changes": {},
+   "label": "ud",
+   "label_null_reason": null,
+   "linked_record_ids": [
+    "adj_01900000-0000-7000-8000-00000000002b",
+    "sts_01900000-0000-7000-8000-00000000002c",
+    "adj_01900000-0000-7000-8000-00000000002d",
+    "sts_01900000-0000-7000-8000-00000000002e",
+    "adj_01900000-0000-7000-8000-00000000002f",
+    "sts_01900000-0000-7000-8000-000000000030"
+   ],
+   "note": "Closed as unclear.",
+   "note_null_reason": null,
+   "reason": "Second look: unclear.",
+   "reason_null_reason": null,
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000a",
+   "seq": 15,
+   "state_after": "closed_rejected",
+   "state_before": "recorded",
+   "state_before_null_reason": null
+  },
+  {
+   "action": "sm_note",
+   "actor_role": null,
+   "actor_role_null_reason": "not_applicable",
+   "actor_user_id": "usr_01900000-0000-7000-8000-000000000003",
+   "field_changes": {},
+   "label": null,
+   "label_null_reason": "not_applicable",
+   "linked_record_ids": [],
+   "note": "Follow-up booked.",
+   "note_null_reason": null,
+   "reason": null,
+   "reason_null_reason": "not_applicable",
+   "report_id": "rpt_01900000-0000-7000-8000-00000000000e",
+   "seq": 16,
+   "state_after": "recorded",
+   "state_before": "recorded",
+   "state_before_null_reason": null
+  }
+ ],
+ "reports": {
+  "ra": "rpt_01900000-0000-7000-8000-00000000000a",
+  "rc": "rpt_01900000-0000-7000-8000-00000000000e",
+  "rd": "rpt_01900000-0000-7000-8000-000000000010",
+  "rh": "rpt_01900000-0000-7000-8000-00000000000c"
+ },
+ "routes": {
+  "AM-1": {
+   "/audit": 403,
+   "/batches": 403,
+   "/home": 303,
+   "/setup": 403,
+   "/statuslog": 403,
+   "/wf": 200,
+   "/wf/file": 200,
+   "/wf/inbox": 200,
+   "/wf/indicators": 200,
+   "/wf/queue": 403,
+   "/wf/regulator": 403,
+   "/wf/setup": 403
+  },
+  "OV-1": {
+   "/audit": 403,
+   "/batches": 403,
+   "/home": 303,
+   "/setup": 403,
+   "/statuslog": 403,
+   "/wf": 200,
+   "/wf/file": 200,
+   "/wf/inbox": 403,
+   "/wf/indicators": 403,
+   "/wf/queue": 403,
+   "/wf/regulator": 200,
+   "/wf/setup": 403
+  },
+  "Owner": {
+   "/audit": 200,
+   "/batches": 200,
+   "/home": 200,
+   "/setup": 200,
+   "/statuslog": 200,
+   "/wf": 200,
+   "/wf/file": 200,
+   "/wf/inbox": 403,
+   "/wf/indicators": 200,
+   "/wf/queue": 403,
+   "/wf/regulator": 200,
+   "/wf/setup": 200
+  },
+  "SM-1": {
+   "/audit": 403,
+   "/batches": 403,
+   "/home": 303,
+   "/setup": 403,
+   "/statuslog": 403,
+   "/wf": 200,
+   "/wf/file": 200,
+   "/wf/inbox": 403,
+   "/wf/indicators": 200,
+   "/wf/queue": 200,
+   "/wf/regulator": 403,
+   "/wf/setup": 403
+  },
+  "W-1": {
+   "/audit": 403,
+   "/batches": 403,
+   "/home": 303,
+   "/setup": 403,
+   "/statuslog": 403,
+   "/wf": 200,
+   "/wf/file": 200,
+   "/wf/inbox": 403,
+   "/wf/indicators": 403,
+   "/wf/queue": 403,
+   "/wf/regulator": 403,
+   "/wf/setup": 403
+  }
+ },
+ "source": {
+  "as_of": "2026-12-31T00:00:00.000000Z",
+  "fixture": "FX-14e",
+  "note": "written by research/workflow/v04_snapshot.py from the dad3eae UI (D-77 R8 items 3, 4, 8)",
+  "ui_commit": "dad3eae"
+ }
+}

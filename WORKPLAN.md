@@ -1519,3 +1519,24 @@ _(the agent appends entries here)_
   - `research/workflow/V-04_ui_text_inventory.md`: every manager-facing string with its source, category and proposed text; ⚑ marks strings for Owner approval; wireframes of the queue, the alert page at 1366×768 and Add details.
   - Three blocking questions (Q1 Add-details order versus T23.4 permissions; Q2 whitelist matching; Q3 Activity wording), recorded in DECISIONS_NEEDED.md D-77.
 - STOP: no UI code is changed until the Owner approves the inventory.
+
+**2026-12-01 — D-77 STEP 1 approved; STEP 2 tests first (Claude Code, `v03`)**
+- The Owner approved the inventory:
+  - Q1: option A, a two-step Confirm whose step 1 (Add details) is optional; Overturn → Add details for the safety manager.
+  - Q2: a whitelisted phrase passes only as the whole text of its element.
+  - Q3: as recommended.
+  - Distance: an exact half rounds down.
+  - No camera-angle hint.
+  - The rulings are recorded at the top of `research/workflow/V-04_ui_text_inventory.md`.
+- `research/workflow/v04_snapshot.py` wrote `fixtures/ui/v04_snapshot.json` from the dad3eae UI. It refuses to write unless `src/` equals dad3eae, and a second build was byte-identical (`--check`). The snapshot holds:
+  - 35 action-form specs (field names, allowed values, required-ness, defaults);
+  - the route status per role for 12 routes;
+  - the 17-entry normalised report log;
+  - the 301 and regulator CSV/JSON exports at a fixed as_of.
+
+  It is built from one scripted world on FX-14e, with record IDs made deterministic for the run.
+- `tests/workflow/test_v04_ux.py` (R8 items 1–11) and `tests/workflow/v04_support.py`. On the unchanged UI:
+  - **6 pass**: R8 items 3 (×2), 4 and 8 (route statuses), item 11, and a self-check of the scan helper;
+  - **20 fail**: items 1, 2, 5, 6, 7, 9 and 10, plus the navigation, landing and header half of item 8.
+
+  The 20 are marked `xfail(strict=True)`, so they are recorded as failing now; each marker is removed in the step that implements its behaviour.

@@ -1,6 +1,15 @@
 # V-04 UI text inventory (D-77 STEP 1, 1 Dec 2026)
 
-**Status: DRAFT, waiting for Owner approval. No UI code has changed.** Branch `v03` at `dad3eae`.
+**Status: APPROVED by the Owner on 1 Dec 2026, with the answers and changes below.** Branch `v03`; inventory drafted at `dad3eae`.
+
+**Owner rulings (1 Dec 2026):**
+- **Q1: option A.** Confirm opens two steps. *Step 1 of 2, Add details (optional):* Save posts `edit_fields` while the alert is still `pending_am`; Skip for now moves on without saving. *Step 2 of 2, Confirm decision:* the same inputs as today, posting `am_approve`, then the next alert. The step labels say plainly that step 1 is optional. For the safety manager, Overturn → Add details is approved.
+- **Q2: approved.** A whitelisted phrase passes only when it is the whole text of its on-screen element. The chip is two elements, `AI ·` and `Possible near miss`. "Type:" and its value are separate elements wherever "Near miss" is shown: Activity, the type of reports by a person, and form options. R8 test 5 also proves that "Possible near miss detected" fails, and that the chip and the "Type: Near miss" lines pass as rendered.
+- **Q3: approved as recommended:** "am_demo (Area manager) confirmed this report · Type: Near miss". No fourth whitelisted phrase.
+- **5.1.15 changed:** round to the nearest 0.5 m, but an exact half rounds **down**, toward the smaller distance: 0.75 → "about 0.5 m", 1.25 → "about 1 m". Reason: the screen should never make a person look farther from the forklift than the estimate says. "under 0.5 m (estimate)" stays for values below 0.5.
+- **Camera-angle hint: not built.** The store records no eye-level cameras, so it could never show. This is a known gap for the STEP 8 entry.
+- **Q4 to Q6:** approved as proposed. **All other ⚑ items:** approved as written.
+- **Register gap:** D-75 and D-76 are missing from the register. This is reported as a finding in the STEP 8 entry, not fixed in this task (D-76's records belong on its own branch).
 
 Workstream B, presentation only. Every stored value, log entry, state name, action name, posted field name, posted value and export stays as it is (R0). This file lists every visible string on the pages managers see, by page and role. For each string it gives:
 
@@ -184,7 +193,7 @@ Item 9 is the plain form of "time pending runs on real time", CR-030.4.
 | 5.1.12 | not combined: "not combined: the geometry method or calibration tier is not recorded for every member" | R:121 | reword + tech | **No single estimate**; Technical details: "Not every camera recorded how it estimated distance, so the values are not combined." + raw | ⚑ distance |
 | 5.1.13 | "not available (not_observable)" | R:259-260 | reword + tech | **Closest distance: Not available**; Technical details: "The cameras could not estimate the distance." + raw | ⚑ distance |
 | 5.1.14 | combined value under 0.5 m | R5 | new | **Closest distance: under 0.5 m (estimate)** | ⚑ distance |
-| 5.1.15 | rounding | R5 | new | nearest 0.5 m, **halves round up** (0.75 → 1, 1.25 → 1.5); printed "about 1 m", "about 1.5 m" | ⚑ distance |
+| 5.1.15 | rounding | R5 | new | nearest 0.5 m, **an exact half rounds down** (0.75 → 0.5, 1.25 → 1; Owner, 1 Dec); printed "about 1 m", "about 1.5 m" | ⚑ distance (approved) |
 | 5.1.16 | `evasive_action_observed` "observed by the system in at least one member" (`R.EVASIVE_TRUE`) | R:122, S:321-322 | reword + tech | **Evasive action: seen by the system in at least one clip**; "false" → **not seen by the system**; "unknown" → **Couldn't tell**. EVASIVE_TRUE stays in Technical details | |
 | 5.1.17 | state pill | S:376 | reword | fact **Status:** per 3.8 | |
 | 5.1.18 | "duplicates: n …" / "duplicate_of …" / "Split into n reports" / "Split from …" | S:367-373 | reword | **Duplicates of this report: [links]** / **Duplicate of: [link]** / **Split into n reports: [links]** / **Split from: [link]**, links labelled "Area · time" | ⚑ count |
@@ -384,4 +393,4 @@ These are the expectations so far. The STEP 7 report lists the actual changes. M
 | `tests/workflow/test_t23_e1223.py:477` | the order of blocks on the report page | the order is now video → panel → Activity → Technical details; to be confirmed at STEP 5 | R6 |
 | `tests/workflow/test_t23_acceptance.py:273` (page crawl) | walks the `/wf` links on each page | new pages (`/wf/all`, `/details`) join the crawl; no assertion changes expected | R6 |
 
-**Approval.** Reply "approved", or paste this file back with your edits. Answer Q1 to Q3 at least. Q4 to Q6 go ahead as proposed unless you object.
+**Approval.** Given by the Owner on 1 Dec 2026 (see the top of this file).
