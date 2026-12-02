@@ -1508,3 +1508,14 @@ _(the agent appends entries here)_
 - Visual check: before and after headless-Chrome screenshots of 11 pages on a scratch copy of the detector rehearsal store (never the live store; sign-in bypassed in a scratch-only harness).
 - Not screenshotted: the blind review and adjudication pages (the render store has no review batch). They use the same stylesheet and are covered by the existing V-02 tests.
 - Next: Owner review of the screenshots. `v03` is not merged into `v02-review-ui`; the approved D-72 build is unchanged.
+
+**2026-12-01 — D-77 STEPS 0–1 (Claude Code, `v03`)**
+- STEP 0:
+  - worktree `ai-surveillance--v03`, HEAD `dad3eae`, clean;
+  - the Owner confirmed that no other agent is running;
+  - D-77 is free;
+  - offline suite twice (`tools/offline_tests.sh`): 3,125 passed, 34 skipped, identical runs.
+- STEP 1:
+  - `research/workflow/V-04_ui_text_inventory.md`: every manager-facing string with its source, category and proposed text; ⚑ marks strings for Owner approval; wireframes of the queue, the alert page at 1366×768 and Add details.
+  - Three blocking questions (Q1 Add-details order versus T23.4 permissions; Q2 whitelist matching; Q3 Activity wording), recorded in DECISIONS_NEEDED.md D-77.
+- STOP: no UI code is changed until the Owner approves the inventory.

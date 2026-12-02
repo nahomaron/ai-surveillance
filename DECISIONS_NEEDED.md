@@ -1249,3 +1249,24 @@ The final direction:
 8. D-70 remains deferred.
 
 After the demonstration, priorities move to measurement accuracy, detector performance, candidate-event classification reliability, experimental evaluation and research deliverables (scientific validation of the instrument). No implementation before rehearsal unless a functional defect is found.
+
+## D-77 (2026-12-01) — Make the reporting app usable by real managers (workstream B, presentation only)        status: STOP after STEP 1 — inventory waiting for Owner approval
+
+**Source.** The Owner's decision D-77, pasted on 1 Dec 2026 (rulings R0–R8, Owner decisions O1–O11, steps 0–8). Branch `v03` in the `ai-surveillance--v03` worktree. Not `v02-demo`.
+
+**STEP 0 (done).**
+- HEAD `dad3eae`, status clean.
+- The Owner confirmed that no other implementation agent is running.
+- D-77 is free. D-75 and D-76 are not recorded in this register either.
+- Suite offline, twice: 3,125 passed, 34 skipped (identical runs). Two more tests ran than at V-03 (3,123 / 36), because of local files; 3,159 collected either way.
+- The camera viewpoint is not recorded in the workflow store, so no eye-level hint is shown (R5).
+
+**STEP 1 (done): `research/workflow/V-04_ui_text_inventory.md`.**
+
+**Owner, please answer:**
+- **Q1 (blocking).** Confirm → Add details cannot run after `am_approve`: in `recorded`, only the safety manager may use `edit_fields` (T23.4). Recommended: Add details as step 1, before the decision is posted.
+- **Q2 (blocking, scientific wording).** The R4 whitelist as written (substring) lets "Possible near miss detected" pass; W3 does not cover "detected". Recommended: accept a phrase only when it is the whole text of its element.
+- **Q3 (blocking, scientific wording).** The R3 Activity example "confirmed as near miss" fails W2. Recommended: "confirmed this report · Type: Near miss".
+- **Q4–Q6.** Go ahead as proposed unless the Owner objects.
+
+All ⚑ strings need approval. No UI code changes until the inventory is approved.
