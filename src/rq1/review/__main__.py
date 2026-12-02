@@ -14,6 +14,7 @@ from pathlib import Path
 from rq1.review.frame import SdgFrame
 from rq1.review.registry import StoreRegistry
 from rq1.workflow.demo import SdgDemoSource
+from rq1.workflow.display import DEFAULT_TZ, local_text
 from rq1.workflow.server import make_server
 from rq1.workflow.store import WorkflowStore
 
@@ -29,7 +30,7 @@ def demo_users(store: WorkflowStore, passphrase) -> list[str]:
     return made
 
 
-def main(argv: list[str] | None = None) -> None:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m rq1.review")
     sub = parser.add_subparsers(dest="command", required=True)
     reg = sub.add_parser("register", help="list a store in out/review/registry.json (T23.25 a)")
@@ -44,7 +45,13 @@ def main(argv: list[str] | None = None) -> None:
     serve.add_argument("--port", type=int, default=8765)
     serve.add_argument("--root", default=".", help="repository root holding out/ and data/")
     serve.add_argument("--configuration", default="BL-6")
-    args = parser.parse_args(argv)
+    serve.add_argument("--display-tz", default=DEFAULT_TZ,
+                       help="time zone the pages show times in (D-77 O7; display only, never stored), e.g. America/New_York")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = build_parser().parse_args(argv)
     if args.command == "register":
         StoreRegistry.default().register(Path(args.store))
         print(f"{args.store} is listed in {StoreRegistry.default().path}.")
@@ -68,6 +75,8 @@ def main(argv: list[str] | None = None) -> None:
     else:
         frames = {args.configuration: SdgFrame(args.root, args.configuration)}
         server = make_server(store, frames, port=args.port, demo_source=lambda: SdgDemoSource(args.root))
+    local_text("2026-01-01T00:00:00.000000Z", args.display_tz)  # an unknown time zone stops here
+    server.display_tz = args.display_tz  # D-77 O7: display only
     print(f"Review application on http://127.0.0.1:{server.server_address[1]}/  (Ctrl-C stops it)")
     try:
         server.serve_forever()

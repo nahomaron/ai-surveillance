@@ -37,7 +37,7 @@ def build() -> str:
     from rq1.fixtures import review_video
     with tempfile.TemporaryDirectory() as tmp, sup.deterministic_ids():
         video = review_video.write(Path(tmp) / "fixture.mp4")
-        app = conf.WfApp(Path(tmp) / "wf", video, conf.load_fixture("FX-14e"))
+        app = conf.WfApp(Path(tmp) / "wf", video, conf.load_fixture("FX-14e"), display_tz=None)  # dad3eae: no time-zone option
         try:
             world = sup.run_world(app, when_text=lambda utc_text: utc_text)  # dad3eae: the box takes UTC
         finally:

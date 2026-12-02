@@ -1540,3 +1540,31 @@ _(the agent appends entries here)_
   - **20 fail**: items 1, 2, 5, 6, 7, 9 and 10, plus the navigation, landing and header half of item 8.
 
   The 20 are marked `xfail(strict=True)`, so they are recorded as failing now; each marker is removed in the step that implements its behaviour.
+
+**2026-12-01 — D-77 STEPS 3–6: manager UX (Claude Code, `v03`; presentation only)**
+- **New** `src/rq1/workflow/display.py`: site-time display and local→UTC input (ambiguous and non-existent hours refused); distance rounded to the nearest 0.5 m with exact halves rounding down; chips; plain names for states, reasons and actions; Activity lines.
+- **`rules.UI_PHRASES`** (R4): three phrases, accepted on HTML pages only and only as the whole text of an element.
+- **`ui.py`**:
+  - `APP_NAME` "Site Safety Review";
+  - the header badge "Prototype · demo data" and the About panel (`<details>`, no JavaScript);
+  - review profiles (reviewer, adjudicator) keep the V-03 banner strip and get no panel;
+  - the sign-in page panel shows the review banner only, as before.
+- **`server.py`**:
+  - role navigation and sign-in landing (R6, O1);
+  - the Admin page for the Owner;
+  - queues with empty states, and `/wf/all` (Q5);
+  - the alert page: one-line title; one video with a clip switcher; facts and decisions in the right column; Activity; Technical details holding every value the dad3eae page printed; More actions with a "This is permanent." confirmation;
+  - the Confirm flow: step 1, Add details (optional, `edit_fields` while `pending_am`); step 2, `am_approve`; then the next alert (Q1 A);
+  - Reject → next alert; Uphold → next; Overturn → Add details → next;
+  - Report something, with site time and the "If incident" section;
+  - a plain error page with the raw message in Technical details.
+  - Export, indicator, regulator and setup code is unchanged; the admin pages keep their inline notices.
+- **Server option** `--display-tz` (default `America/New_York`): display only, never stored.
+- **New routes** (no route removed, no permission changed): `GET /wf/all`, `GET /wf/report/<id>/details`. "Next" is carried in the form action's query string (`?then=…`); every posted body is unchanged (R8 item 3).
+- **Existing tests changed** (wording or navigation only, R8 item 12):
+  1. `tests/workflow/test_t23_acceptance.py:47`: `"candidate near miss" in inbox` → `"Possible near miss"` (R3 chip).
+  2. `tests/workflow/test_t23_acceptance.py:301`: the same, on the crawled inbox pages (R3).
+  3. `tests/workflow/test_v03_ui.py::test_every_app_bar_link_opens_for_its_profile`: the expected navigation per role → the R6/O1 navigation.
+  - **Test infrastructure:** `tests/workflow/conftest.py` `WfApp` gained `display_tz` (default `"UTC"`). The existing fixtures type UTC into the filing form; a UTC site time keeps that meaning, so no existing assertion or input changed. The V-04 tests use `America/New_York`.
+  - No test of store, export, state, action or research behaviour was changed.
+- **Full suite:** 3,151 passed, 34 skipped (the 20 strict xfails of STEP 2 now pass, unmarked).

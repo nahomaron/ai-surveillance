@@ -81,7 +81,7 @@ def episode(e: dict, video: Path) -> dict:
 
 class WfApp:
     def __init__(self, tmp: Path, video: Path, fixture: dict, params: dict | None = None, demo_source=None,
-                 registry: StoreRegistry | None = None, monitoring: list | None = None) -> None:
+                 registry: StoreRegistry | None = None, monitoring: list | None = None, display_tz: str | None = "UTC") -> None:
         self.fixture, self.video = fixture, video
         w = fixture["inputs"]["world"]
         self.calendar = R.parse_utc(w["calendar_start_utc"])
@@ -98,7 +98,8 @@ class WfApp:
             self.ids[u["pseudonym"]] = self.store.add_user(u["pseudonym"], u["roles"], u["est_id"], u["area_ids"], f"pw-{u['pseudonym']}")["user_id"]
         for m in (monitoring if monitoring is not None else fixture["inputs"].get("monitoring", w["monitoring"])):
             self.monitor(m)
-        self.server = make_server(self.store, {}, demo_source=demo_source)
+        # D-77 O7: these fixtures type UTC into the filing form; a UTC site time keeps that meaning (None: the server default)
+        self.server = make_server(self.store, {}, demo_source=demo_source, **({} if display_tz is None else {"display_tz": display_tz}))
         self.port = self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.area_id, self.est_id, self.period = a["area_id"], a["est_id"], w["period"]

@@ -132,6 +132,10 @@ FIXED_TEXTS = (EXPORT_301_BANNER, FLAG_TEXT, REGULATOR_BANNER, MISS_CAPTION, DEM
 # T23.12: the only qualified forms of "near miss" besides "candidate near miss", workflow pages only.
 RECORDED_NM = {"am_approve": "recorded near miss (manager-approved)", "sm_overturn": "recorded near miss (safety-manager overturn)"}
 RECORDABLE_BADGE = '<span class="recordable-yes">Recordable</span>'  # the only place the word is printed (T23.12)
+# D-77 R4 (Owner, 1 Dec 2026; Q2): the only manager-UI phrases with "near miss" besides the T23.12 forms. Accepted on
+# workflow HTML pages only, and only as the whole text of an element. Exports and report text never accept them. A closed
+# tuple: adding a phrase is an Owner decision.
+UI_PHRASES = ("Possible near miss", "Near miss", "Confirm as near miss")
 # Section 5: terms refused on workflow pages outside the fixed T23.9 and T23.23 (d) texts.
 TERMS = re.compile(r"\bfalse[- ]positives?\b|\bfalse[- ]negatives?\b|\bprecision\b|\brecall\b|\baccuracy\b|\bmiss[- ]rates?\b", re.I)
 
@@ -737,13 +741,14 @@ def visible_text(page: str) -> str:
 
 def lint_workflow(text: str, html_page: bool = True, exempt: Iterable[str] = ()) -> list[str]:
     """W1-W6 (rq1.export.report.WORDING), T23.12 and the section 5 term list on a workflow page or export. Accepted only
-    here: the two "recorded near miss (...)" forms, the fixed texts, "Recordable" printed by `RECORDABLE_BADGE`, and the
+    here: the two "recorded near miss (...)" forms, the fixed texts, on HTML pages the D-77 UI_PHRASES as the whole text of an
+    element, "Recordable" printed by `RECORDABLE_BADGE`, and the
     user-entered and source-banner blocks (T23.22, T23.26)."""
     body = visible_text(text) if html_page else text
     issues = []
     for line in body.splitlines():
         line = line.strip()
-        if not line:
+        if not line or (html_page and line in UI_PHRASES):  # R4: the whole text of an element, exact and case-sensitive
             continue
         for fixed in tuple(exempt) + tuple(FIXED_TEXTS):
             line = line.replace(fixed, " ")

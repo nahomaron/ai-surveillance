@@ -44,7 +44,7 @@ def test_fx14_approve_nm_recorded_confirmed(make_wf):
     exp = app.fixture["expected"]
     [rid] = app.intake()
     status, page = app.client("AM-1").text("/wf/inbox")
-    assert status == 200 and rid in page and "candidate near miss" in page
+    assert status == 200 and rid in page and "Possible near miss" in page  # D-77 R3: the AI chip (was "candidate near miss")
     app.run_steps(rid)
     r = only_report(app)
     assert r.state == exp["state"] and r.wording() == exp["wording"]
@@ -298,7 +298,7 @@ def test_fx14h_every_workflow_page_and_export_passes_the_linter(make_wf):
         assert issues == [] or name.endswith(".json"), (name, issues)
         assert not re.search(r"(https?:)?//(?!127\.0\.0\.1)[a-z0-9.-]+\.[a-z]{2,}", text.replace("http://www.w3.org", "")), name
     any_ai = [v for k, v in pages.items() if "/wf/inbox" in k]
-    assert any("candidate near miss" in v for v in any_ai)
+    assert any("Possible near miss" in v for v in any_ai)  # D-77 R3: the AI chip (was "candidate near miss")
 
 
 # --- FX-14i is in test_t23_demo.py ------------------------------------------------------------------------------------

@@ -2,6 +2,11 @@
 server, one sign-in. Every page carries the T23.27 (f) statement; pages that show AI alerts and the regulator view carry the
 T23.26 source banner; user-entered text is shown in "entered by" blocks (T23.22).
 
+D-77 (V-04, presentation only): manager pages show plain words; every research caveat above is kept word for word in the
+header's "About this prototype" panel (R2), and internal names, IDs, UTC times and the raw log sit in a collapsed
+"Technical details" block (R7). Every form posts the same field names, values and required-ness as at dad3eae; Confirm,
+Add details and Next alert use only the existing actions (R0). Stored values, logs and exports are unchanged.
+
 `WorkflowHandler` extends the V-02 `Handler` with the /wf pages. Every workflow page and export passes
 `rules.lint_workflow` before it is sent (T23.12); a page that fails is not sent (HTTP 500). 127.0.0.1 only; no network URL.
 """
@@ -19,8 +24,9 @@ from typing import Any
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from rq1.review import ui
-from rq1.review.server import HOST, Handler, ReviewServer, esc
+from rq1.review.server import BANNER, HOST, Handler, ReviewServer, esc
 from rq1.schema.errors import ContractError
+from rq1.workflow import display as D
 from rq1.workflow import rules as R
 from rq1.workflow.render_demo import banner as render_banner
 from rq1.workflow.render_demo import outlines as render_outlines
@@ -28,6 +34,55 @@ from rq1.workflow.store import OWNER, SYSTEM, WorkflowStore
 
 WF_BANNER = "Reporting workflow (research prototype). Manager decisions are records of what managers decided, not references."
 RID = r"(rpt_[0-9a-f-]+)"
+DEMO_EST_NOTE = f"Demo establishment: {R.DEMO_NOTE}; every incident field is fictional."
+PRIVACY_HINT = "Use pseudonyms only — no real names."
+WAITING_NOTE = "Time waiting is counted in real time."  # CR-030.4, in plain words
+
+# D-77: the workflow player. One <video>; the clip switcher swaps the clip in place (no reload, no scroll jump). Each clip
+# keeps its own AI boxes. Without JavaScript the switcher's links reload the page with ?member=k, as at dad3eae.
+WF_PLAYER_JS = """
+(function(){
+const v=document.getElementById('clip'), c=document.getElementById('overlay');
+const clips=JSON.parse(document.getElementById('clips').textContent);
+const bar=document.getElementById('seek'), t=document.getElementById('t'), play=document.getElementById('play');
+let s=0, e=0, fps=25, outlines=[];
+function load(k, first){ const x=clips[k]; s=x.start_s; e=x.end_s; fps=x.fps; outlines=x.outlines;
+  bar.min=0; bar.max=(e-s).toFixed(3); bar.step=(1/fps).toFixed(4);
+  if(!first){ v.pause(); v.src=x.clip; }
+  document.querySelectorAll('.clip-tab').forEach(a=>a.classList.toggle('active', +a.dataset.k===k)); }
+load(+v.dataset.k, true);
+function clamp(){ if(v.currentTime<s) v.currentTime=s; if(v.currentTime>=e){ v.pause(); v.currentTime=e; } }
+v.addEventListener('loadedmetadata',()=>{ v.currentTime=s; c.width=v.videoWidth; c.height=v.videoHeight; });
+v.addEventListener('timeupdate',()=>{ clamp(); bar.value=(v.currentTime-s).toFixed(3); t.textContent=(v.currentTime-s).toFixed(2)+' s / '+(e-s).toFixed(2)+' s'; });
+v.addEventListener('seeking',clamp);
+play.onclick=()=>{ if(v.paused){ if(v.currentTime>=e) v.currentTime=s; v.play(); } else v.pause(); };
+document.getElementById('restart').onclick=()=>{ v.currentTime=s; };
+document.getElementById('back').onclick=()=>{ v.pause(); v.currentTime=Math.max(s, v.currentTime-1/fps); };
+document.getElementById('fwd').onclick=()=>{ v.pause(); v.currentTime=Math.min(e, v.currentTime+1/fps); };
+bar.oninput=()=>{ v.currentTime=s+(+bar.value); };
+document.getElementById('rate').onchange=(ev)=>{ v.playbackRate=+ev.target.value; };
+document.querySelectorAll('.clip-tab').forEach(a=>a.addEventListener('click',ev=>{ ev.preventDefault();
+  load(+a.dataset.k, false); history.replaceState(null,'','?member='+a.dataset.k); }));
+let mt=null; const rvfc=('requestVideoFrameCallback' in HTMLVideoElement.prototype);
+if(rvfc){ const cb=(now,meta)=>{ mt=meta.mediaTime; v.requestVideoFrameCallback(cb); }; v.requestVideoFrameCallback(cb); }
+const tog=document.getElementById('showboxes'), note=document.getElementById('approx');
+if(note && !rvfc) note.hidden=false;
+function draw(){ const g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height); g.lineWidth=4;
+  const now=(mt===null||v.seeking)?v.currentTime:mt;
+  if(!tog || tog.checked){ for(const o of outlines){ let best=null, d=0.5/fps;
+    for(const b of o.boxes){ const x=Math.abs(b[0]-now); if(x<=d){ best=b; d=x; } }
+    if(best){ g.strokeStyle=o.colour; g.strokeRect(best[1],best[2],best[3]-best[1],best[4]-best[2]);
+      if(o.label){ g.font='bold 18px sans-serif'; g.fillStyle=o.colour; g.fillText(o.label,best[1],Math.max(18,best[2]-6)); } } } }
+  requestAnimationFrame(draw); }
+requestAnimationFrame(draw);
+})();
+"""
+
+# D-77 R6: the "If incident" fields show only for Type = Incident; without JavaScript they stay visible.
+INCIDENT_TOGGLE_JS = """
+(function(){ const k=document.getElementById('kind'), box=document.getElementById('incident-fields');
+if(!k||!box) return; const f=()=>{ box.hidden = k.value!=='incident'; }; k.addEventListener('change',f); f(); })();
+"""
 
 
 def _q(handler: Handler) -> dict[str, str]:
@@ -40,6 +95,10 @@ def _multi(body: str) -> dict[str, Any]:
     for k, v in parse_qs(body, keep_blank_values=True).items():
         out[k] = v if len(v) > 1 or k in ("roles", "area_ids", "contributing_factors", "criteria", "observability_cameras") else v[-1]
     return out
+
+
+def _plain(error: ContractError) -> str:
+    return str(error).split(": ", 1)[-1]
 
 
 SKIP_KEYS = set(R.USER_TEXT) | {"note", "rationale"}  # T23.22: user-entered values are not linted
@@ -60,12 +119,16 @@ def lint_json(value: Any, exempt: tuple[str, ...] = ()) -> list[str]:
     return issues
 
 
+def _p(label: str, control: str, hint: str = "") -> str:
+    return f'<p><label class="lbl">{esc(label)}{control}</label>{f"<span class=hint>{esc(hint)}</span>" if hint else ""}</p>'
+
+
 class WorkflowHandler(Handler):
     server: "WorkflowServer"
 
     ROUTES_GET = Handler.ROUTES_GET + [
-        (r"/wf", "wf_home"), (r"/wf/inbox", "wf_inbox"), (r"/wf/queue", "wf_queue"), (r"/wf/file", "wf_file_form"),
-        (rf"/wf/report/{RID}", "wf_report"), (rf"/wf/report/{RID}/301\.json", "wf_301_json"),
+        (r"/wf", "wf_home"), (r"/wf/inbox", "wf_inbox"), (r"/wf/queue", "wf_queue"), (r"/wf/all", "wf_all"), (r"/wf/file", "wf_file_form"),
+        (rf"/wf/report/{RID}", "wf_report"), (rf"/wf/report/{RID}/details", "wf_details"), (rf"/wf/report/{RID}/301\.json", "wf_301_json"),
         (rf"/wf/report/{RID}/301\.csv", "wf_301_csv"), (r"/wf/indicators", "wf_indicators"),
         (r"/wf/regulator", "wf_regulator"), (r"/wf/regulator\.json", "wf_regulator_json"),
         (r"/wf/regulator\.csv", "wf_regulator_csv"), (r"/wf/setup", "wf_setup"), (r"/wf/clip/([A-Za-z0-9_-]+)", "wf_clip"),
@@ -78,42 +141,99 @@ class WorkflowHandler(Handler):
     def wstore(self) -> WorkflowStore:
         return self.server.store  # type: ignore[return-value]
 
+    @property
+    def tz(self) -> str:
+        return self.server.display_tz
+
     # --- plumbing ----------------------------------------------------------------------------------------------------
 
-    def nav(self, who: dict[str, Any] | None) -> list[tuple[str, str, str]]:
-        """App-bar links: the workflow pages this profile's roles open (same rules as the workflow home list)."""
+    def _wf_roles(self, who: dict[str, Any] | None) -> set[str] | None:
+        """The workflow roles of a signed-in profile; None for a V-02 review profile (reviewer, adjudicator)."""
         if who is None:
-            return []
-        try:
-            roles = set(self.wstore.actor(who)["roles"])
-        except ContractError:
+            return None
+        if who["profile_id"] == OWNER:
+            return {"owner"}
+        u = self.wstore.users().get(who["profile_id"])
+        return set(u["roles"]) if u else None
+
+    def nav(self, who: dict[str, Any] | None) -> list[tuple[str, str, str]]:
+        """D-77 R6: the pages each role uses. Pages that leave the navigation keep their routes and access rules."""
+        roles = self._wf_roles(who)
+        if roles is None:
             return super().nav(who)
-        items = [("/home", "Home", "home")] if "owner" in roles else []
-        items.append(("/wf", "Workflow", "layers"))
-        if "area_manager" in roles:
-            items.append(("/wf/inbox", "Inbox", "inbox"))
-        if "safety_manager" in roles:
-            items.append(("/wf/queue", "Queue", "queue"))
-        items.append(("/wf/file", "File a report", "file"))
-        if roles & {"area_manager", "safety_manager", "owner"}:
-            items.append(("/wf/indicators", "Indicators", "chart"))
-        if roles & {"oversight", "owner"}:
-            items.append(("/wf/regulator", "Simulated regulator view", "eye"))
         if "owner" in roles:
-            items.append(("/wf/setup", "Workflow setup", "settings"))  # review pages (batches, audit) stay on the Owner home
+            return [("/home", "Admin", "settings"), ("/wf/all", "All reports", "queue"), ("/wf/file", "Report something", "file")]
+        items: list[tuple[str, str, str]] = []
+        if "area_manager" in roles:
+            items.append(("/wf/inbox", "Alerts to review", "inbox"))
+        if "safety_manager" in roles:
+            items += [("/wf/queue", "Rejected alerts to check", "queue"), ("/wf/all", "All reports", "layers")]
+        if "oversight" in roles and not roles & {"area_manager", "safety_manager", "worker"}:
+            items.append(("/wf", "Home", "home"))
+        items.append(("/wf/file", "Report something", "file"))
+        if "oversight" in roles:
+            items.append(("/wf/regulator", "Simulated regulator view", "eye"))
+        if roles & {"area_manager", "worker"}:
+            items.append(("/wf", "My reports", "audit"))
         return items
 
-    def wsend(self, title: str, body: str, who: dict[str, Any], alerts: bool = True) -> None:
-        mode = render_banner(((self.wstore.demo_manifest() or {}).get("source_path")))
-        top = '<div class="notices">'
+    def _about(self, who: dict[str, Any] | None) -> str | None:
+        """D-77 R2: the About panel, every caveat word for word. Sign-in shows the review banner only (a reviewer may see
+        it before signing in, T23.25 c); review profiles keep the V-03 banner strip and no panel."""
+        if who is None:
+            return ui.about_panel([f"<p>{esc(BANNER)}</p>"])
+        if self._wf_roles(who) is None:
+            return None
+        store = self.wstore
+        texts = [f"<p>{esc(BANNER)}</p>", f"<p>{esc(WF_BANNER)}</p>"]
+        mode = render_banner((store.demo_manifest() or {}).get("source_path"))
         if mode:
-            top += f'<div class="notice notice-source">{ui.icon("film")}<div class="source-banner"><strong>{esc(mode)}</strong></div></div>'
-        top += (f'<div class="notice notice-workflow">{ui.icon("info")}<div><p><strong>{esc(WF_BANNER)}</strong> <a href="/wf">Workflow home</a></p>'
-                f'<p class="muted">{esc(R.DEMO_DATA_NOTE)}</p></div></div>')
-        if alerts:
-            top += f'<div class="notice notice-alerts">{ui.icon("alert")}{self.wstore.banner_block()}</div>'
-        top += '</div>'
-        html_text = self.page(title, top + body, who)
+            texts.append(f'<div class="source-banner"><p><strong>{esc(mode)}</strong></p></div>')
+        texts += [store.banner_block(), f"<p>{esc(R.DEMO_DATA_NOTE)}</p>", f"<p>{esc(R.ZERO_COUNT)}</p>",
+                  f"<p>{esc(R.PRIVACY_NOTICE)}</p>"]
+        if any(e["demo"] for e in store.establishments().values()):
+            texts.append(f"<p>{esc(DEMO_EST_NOTE)}</p>")
+        texts.append(f"<p>{esc(WAITING_NOTE)}</p>")
+        return ui.about_panel(texts)
+
+    def _role_label(self, who: dict[str, Any] | None) -> str | None:
+        roles = self._wf_roles(who)
+        if who is None:
+            return None
+        if roles is None:
+            return D.ROLE_TEXT.get(who["role"], who["role"])
+        return ", ".join(D.ROLE_TEXT[r] for r in R.ROLES if r in roles)
+
+    def page(self, title: str, body: str, who: dict[str, Any] | None = None, heading: str | None = None) -> str:
+        return ui.shell(title, body, BANNER, who, self.nav(who) if who else None, urlsplit(self.path).path,
+                        about=self._about(who), role_label=self._role_label(who), heading=heading)
+
+    def fail(self, status: int, message: str, who: dict[str, str] | None = None) -> None:
+        """D-77 Q6: a plain message; a coded store message goes to Technical details as it is."""
+        tech = ""
+        if re.match(r"ERR-[A-Z-]+: ", message):
+            tech = (f'<details class="tech-details"><summary>Technical details</summary><p><code>{esc(message)}</code></p></details>')
+            message = "This couldn't be done. The alert may have changed since you opened it."
+        elif message == "This page is not available to this profile.":
+            message = "This page isn't available to your account."
+        body = f'<div class="card err"><p>{esc(message)}</p><p><a href="javascript:history.back()">Back</a></p>{tech}</div>'
+        self.send(self.page("Couldn't do that", body, who), status)
+
+    def wsend(self, title: str, body: str, who: dict[str, Any], alerts: bool = True, heading: str | None = None,
+              admin: bool = False) -> None:
+        """Send a workflow page after the wording check. Admin pages (indicators, regulator view, setup) keep their V-03
+        notices inline as well (D-77: admin pages may keep their banners); manager pages carry them in the About panel."""
+        if admin:
+            mode = render_banner(((self.wstore.demo_manifest() or {}).get("source_path")))
+            top = '<div class="notices">'
+            if mode:
+                top += f'<div class="notice notice-source">{ui.icon("film")}<div class="source-banner"><strong>{esc(mode)}</strong></div></div>'
+            top += (f'<div class="notice notice-workflow">{ui.icon("info")}<div><p><strong>{esc(WF_BANNER)}</strong></p>'
+                    f'<p class="muted">{esc(R.DEMO_DATA_NOTE)}</p></div></div>')
+            if alerts:
+                top += f'<div class="notice notice-alerts">{ui.icon("alert")}{self.wstore.banner_block()}</div>'
+            body = top + '</div>' + body
+        html_text = self.page(title, body, who, heading)
         issues = R.lint_workflow(html_text)
         if issues:
             return self.send(self.page("Not sent", f'<div class="card err"><p>Wording rule (T23.12): {esc("; ".join(issues))}</p></div>', who),
@@ -150,76 +270,151 @@ class WorkflowHandler(Handler):
         out.update({OWNER: "Owner", SYSTEM: "system"})
         return out
 
+    # --- sign-in and landing (D-77 R6) ----------------------------------------------------------------------------------
+
+    def get_index(self) -> None:
+        if self.who():
+            return self.redirect("/home")
+        profiles = self.wstore.profiles()
+        if not profiles:
+            return super().get_index()
+        users = self.wstore.users()
+        opts = "".join(f'<option value="{esc(p["profile_id"])}">'
+                       f'{esc(D.person(p["pseudonym"], users[p["profile_id"]]["roles"] if p["profile_id"] in users else p["role"]))}</option>'
+                       for p in profiles)
+        body = (f'<form class="card" method="post" action="/login"><p><label>Name <select name="profile">{opts}</select></label></p>'
+                f'<p><label>Passphrase <input type="password" name="passphrase" required autofocus></label></p><p><button>Sign in</button></p>'
+                f'<p class="muted">Sign-in separates the sessions of people who share this computer. It is not a security boundary.</p></form>')
+        self.send(self.page("Sign in", body))
+
     def get_home(self) -> None:
         who = self.who()
-        if who and (who["profile_id"] == OWNER or who["profile_id"] in self.wstore.users()):
-            if who["profile_id"] != OWNER:
-                return self.redirect("/wf")
-            body = (f'<h2 class="section-title">{ui.icon("review")}Review (V-02)</h2>'
-                    + ui.tiles([("/setup", "Annotators (setup)", "users"), ("/batches", "Batches", "batch"), ("/audit", "Audit trail", "audit"),
-                                ("/statuslog", "Status log check", "chain")])
-                    + f'<h2 class="section-title">{ui.icon("layers")}Reporting workflow (T23)</h2>'
-                    + ui.tiles([("/wf", "Workflow home", "layers"), ("/wf/setup", "Workflow setup", "settings")]))
-            return self.send(self.page("Owner", body, who))
-        super().get_home()
+        roles = self._wf_roles(who)
+        if roles is None:
+            return super().get_home()
+        if "owner" not in roles:
+            for role, where in (("area_manager", "/wf/inbox"), ("safety_manager", "/wf/queue"), ("worker", "/wf/file")):
+                if role in roles:
+                    return self.redirect(where)
+            return self.redirect("/wf")
+        body = (f'<h2 class="section-title">{ui.icon("layers")}Reporting</h2>'
+                + ui.tiles([("/wf/all", "All reports", "queue"), ("/wf/setup", "Workflow setup", "settings"),
+                            ("/wf/indicators", "Indicators and flags", "chart"), ("/wf/regulator", "Simulated regulator view", "eye")])
+                + f'<h2 class="section-title">{ui.icon("review")}Reference review</h2>'
+                + ui.tiles([("/setup", "Annotators (setup)", "users"), ("/batches", "Batches", "batch"), ("/audit", "Audit trail", "audit"),
+                            ("/statuslog", "Status log check", "chain")]))
+        self.send(self.page("Admin", body, who))
 
-    # --- home, inbox, queue -----------------------------------------------------------------------------------------------
+    # --- lists (D-77 R6) ------------------------------------------------------------------------------------------------
+
+    def _when(self, r: R.Report) -> str:
+        at = r.fields.get("occurred_at")
+        return D.local_text(at, self.tz) if at else "Time not given"
+
+    def _what(self, r: R.Report) -> str:
+        if r.origin == "ai":
+            return D.ai_chips(r.fields.get("ai_label", ""))
+        return D.human_chip() + " " + D.type_line(r.fields.get("kind", ""))
+
+    def _rejected_by(self, r: R.Report, people: dict[str, str]) -> str:
+        rej = [e for e in r.entries if e["action"] == "am_reject"]
+        if not rej:
+            return ""
+        e = rej[-1]
+        return f'Rejected by {people.get(e["actor_user_id"], e["actor_user_id"])}: {D.REJECT_TEXT.get(e["reason"] or "", e["reason"] or "")}'
+
+    def _waiting_queue(self, user: dict[str, Any], level: str) -> list[R.Report]:
+        """Items waiting for this person, oldest first: an area manager's pending_am items in their areas, or a safety
+        manager's pending_sm items in their establishment (the same sets as the dad3eae inbox and queue)."""
+        if level == "am":
+            rs = [r for r in self.wstore.reports() if r.state == "pending_am" and r.fields.get("area_id") in user["area_ids"]]
+        else:
+            rs = [r for r in self.wstore.reports() if r.state == "pending_sm" and r.fields.get("est_id") == user.get("est_id")]
+        return sorted(rs, key=lambda r: (r.fields.get("occurred_at", ""), r.report_id))
+
+    def _level(self, user: dict[str, Any], r: R.Report) -> str | None:
+        if r.state == "pending_am" and "area_manager" in user["roles"] and r.fields.get("area_id") in user["area_ids"]:
+            return "am"
+        if r.state == "pending_sm" and "safety_manager" in user["roles"] and r.fields.get("est_id") == user.get("est_id"):
+            return "sm"
+        return None
+
+    def _next_url(self, user: dict[str, Any], level: str, current: str | None = None) -> str:
+        """The next waiting item after `current` in the queue (wrapping round), or the queue page when none is left."""
+        queue = [r.report_id for r in self._waiting_queue(user, level)]
+        if current in queue:
+            k = queue.index(current)
+            queue = queue[k + 1:] + queue[:k]
+        return f"/wf/report/{queue[0]}" if queue else ("/wf/inbox" if level == "am" else "/wf/queue")
+
+    def _qtable(self, reports: list[R.Report], rejected: bool = False) -> str:
+        areas, people = self.wstore.areas(), self._people()
+        now = self.wstore.clock() if any(r.state in R.PENDING for r in reports) else None
+        rows = []
+        for r in reports:
+            href = f"/wf/report/{r.report_id}"
+            cell = lambda inner: f'<td><a class="row-a" href="{href}">{inner}</a></td>'
+            video = (f'{len(r.members)} view{"s" if len(r.members) != 1 else ""}' if r.origin == "ai" else "—")
+            waited = (D.waiting_text((now - R.parse_utc(r.entered_state_at())).total_seconds()) if now and r.state in R.PENDING else "—")
+            rows.append("<tr>" + cell(esc(areas[r.fields["area_id"]]["name"])) + cell(esc(self._when(r))) + cell(self._what(r))
+                        + cell(esc(video)) + cell(esc(waited)) + cell(D.state_pill(r.state))
+                        + (cell(esc(self._rejected_by(r, people))) if rejected else "") + "</tr>")
+        head = ("<tr><th>Area</th><th>When</th><th>What</th><th>Video</th><th>Waiting</th><th>Status</th>"
+                + ("<th>Rejected by</th>" if rejected else "") + "</tr>")
+        return f'<table class="queue">{head}{"".join(rows)}</table>'
+
+    def _list(self, reports: list[R.Report], empty: str, rejected: bool = False) -> str:
+        if not reports:
+            return f'<div class="card"><p class="empty-state">{esc(empty)}</p></div>'
+        return f'<div class="card">{self._qtable(reports, rejected)}</div>'
 
     def wf_home(self) -> None:
         got = self.wneed()
         if not got:
             return
         who, user = got
-        links = [("/wf/file", "File a report", "file")]
-        if "area_manager" in user["roles"]:
-            links.append(("/wf/inbox", "Area manager inbox", "inbox"))
-        if "safety_manager" in user["roles"]:
-            links.append(("/wf/queue", "Safety manager queue", "queue"))
-        if set(user["roles"]) & {"area_manager", "safety_manager", "owner"}:
-            links.append(("/wf/indicators", "Indicators and flags", "chart"))
-        if set(user["roles"]) & {"oversight", "owner"}:
-            links.append(("/wf/regulator", "Simulated regulator view", "eye"))
-        if "owner" in user["roles"]:
-            links.append(("/wf/setup", "Workflow setup", "settings"))
-        mine = [r for r in self.wstore.reports() if r.entries and r.entries[0]["actor_user_id"] == user["user_id"]]
-        body = (ui.tiles(links) + '<div style="height:16px"></div>'
-                f'<div class="card"><h2>{ui.icon("file")}Reports you filed</h2>{self._table(mine) if mine else "<p class=empty>None.</p>"}</div>')
-        self.wsend("Workflow", body, who)
-
-    def _table(self, reports: list[R.Report]) -> str:
-        areas, ests = self.wstore.areas(), self.wstore.establishments()
-        rows = []
-        for r in sorted(reports, key=lambda r: (r.fields.get("occurred_at", ""), r.report_id)):
-            f = r.fields
-            ai = ui.pill(f.get("ai_label", ""), "ai") if r.origin == "ai" else ui.pill("human-started", "human")
-            rows.append(f'<tr><td><a class="rid" href="/wf/report/{r.report_id}">{esc(r.report_id[-12:])}</a></td><td>{esc(ests[f["est_id"]]["name"])}</td>'
-                        f'<td>{esc(areas[f["area_id"]]["name"])}</td><td class="nowrap num">{esc(f.get("occurred_at", ""))}</td><td>{esc(f.get("kind", ""))}</td>'
-                        f'<td>{ai}</td><td>{ui.pill(r.state, "s-" + r.state)}</td></tr>')
-        return ('<table><tr><th>Report</th><th>Establishment</th><th>Area</th><th>Occurred (UTC)</th><th>Kind</th><th>Origin / AI label</th>'
-                f'<th>State</th></tr>{"".join(rows)}</table>')
+        mine = sorted((r for r in self.wstore.reports() if r.entries and r.entries[0]["actor_user_id"] == user["user_id"]),
+                      key=lambda r: (r.fields.get("occurred_at", ""), r.report_id))
+        body = (f'<h2 class="section-title">{ui.icon("file")}Reports you filed</h2>'
+                + (self._list(mine, "") if mine else '<div class="card"><p class="empty-state">You haven\'t reported anything yet.</p>'
+                   '<p style="text-align:center"><a class="btn" href="/wf/file">Report something</a></p></div>'))
+        roles = set(user["roles"])
+        self.wsend("Home" if "oversight" in roles and not roles & {"area_manager", "worker"} else "My reports", body, who)
 
     def wf_inbox(self) -> None:
         got = self.wneed("area_manager")
         if not got:
             return
         who, user = got
-        pending = [r for r in self.wstore.reports() if r.state == "pending_am" and r.fields.get("area_id") in user["area_ids"]]
-        self.wsend("Area manager inbox", f'<div class="card"><h2>{ui.icon("inbox")}{len(pending)} pending report(s) in your areas.</h2>{self._table(pending)}</div>', who)
+        pending = self._waiting_queue(user, "am")
+        self.wsend(f"Alerts to review ({len(pending)})", self._list(pending, "No alerts waiting. You're all caught up."), who)
 
     def wf_queue(self) -> None:
         got = self.wneed("safety_manager")
         if not got:
             return
         who, user = got
-        mine = [r for r in self.wstore.reports() if r.fields.get("est_id") == user["est_id"]]
-        groups = [("Rejected by the area manager: uphold or overturn (pending_sm)", [r for r in mine if r.state == "pending_sm"]),
-                  ("Incidents waiting for recordability", [r for r in mine if r.state == "recorded" and r.fields.get("kind") == "incident" and not r.recordability]),
-                  ("Recorded reports (review, reclassify)", [r for r in mine if r.state == "recorded"]),
-                  ("Closed reports (reopen)", [r for r in mine if r.state in ("closed_rejected", "closed_duplicate")]),
-                  ("Pending with the area manager", [r for r in mine if r.state == "pending_am"])]
-        body = "".join(f'<div class="card"><h2>{esc(t)} <span class="pill">{len(rs)}</span></h2>{self._table(rs) if rs else "<p class=empty>None.</p>"}</div>'
+        pending = self._waiting_queue(user, "sm")
+        self.wsend(f"Rejected alerts to check ({len(pending)})",
+                   self._list(pending, "No rejected alerts to check. You're all caught up.", rejected=True), who)
+
+    def wf_all(self) -> None:
+        """D-77 Q5: every report of the safety manager's establishment (all establishments for the Owner), by status."""
+        got = self.wneed("safety_manager", "owner")
+        if not got:
+            return
+        who, user = got
+        mine = [r for r in self.wstore.reports() if "owner" in user["roles"] or r.fields.get("est_id") == user["est_id"]]
+        mine.sort(key=lambda r: (r.fields.get("occurred_at", ""), r.report_id))
+        groups = [("Incidents waiting for a recordability decision",
+                   [r for r in mine if r.state == "recorded" and r.fields.get("kind") == "incident" and not r.recordability]),
+                  ("Waiting for safety manager", [r for r in mine if r.state == "pending_sm"]),
+                  ("Waiting for area manager", [r for r in mine if r.state == "pending_am"]),
+                  ("Recorded", [r for r in mine if r.state == "recorded"]),
+                  ("Closed", [r for r in mine if r.state in ("closed_rejected", "closed_duplicate", "closed_split")])]
+        body = "".join(f'<h2 class="section-title">{esc(t)} <span class="pill">{len(rs)}</span></h2>{self._list(rs, "None.")}'
                        for t, rs in groups)
-        self.wsend("Safety manager queue", body, who)
+        self.wsend("All reports", body, who)
 
     # --- filing (T23.6) ------------------------------------------------------------------------------------------------
 
@@ -229,24 +424,29 @@ class WorkflowHandler(Handler):
         for f, label, kind in R.INCIDENT_FIELDS:
             v = values.get(f) or ""
             if kind == "yesno":
-                opts = "".join(f'<option value="{o}"{" selected" if v == o else ""}>{o or "(not given)"}</option>' for o in ("", "yes", "no"))
-                out.append(f'<p><label>{esc(label)} <select name="{f}">{opts}</select></label></p>')
+                opts = "".join(f'<option value="{o}"{" selected" if v == o else ""}>{D.YESNO_TEXT[o]}</option>' for o in ("", "yes", "no"))
+                out.append(_p(label, f'<select name="{f}">{opts}</select>'))
             else:
-                out.append(f'<p><label>{esc(label)} <input name="{f}" size="50" value="{esc(v)}"></label></p>')
+                out.append(_p(label, f'<input name="{f}" size="50" value="{esc(v)}">'))
         return "".join(out)
 
     def _near_miss_inputs(self, values: dict[str, Any] | None = None) -> str:
         values = values or {}
         factors = "".join(f'<label class="opt inline"><input type="checkbox" name="contributing_factors" value="{esc(c)}"'
-                          f'{" checked" if c in (values.get("contributing_factors") or []) else ""}> {esc(c)}</label>' for c in R.CONTRIBUTING)
+                          f'{" checked" if c in (values.get("contributing_factors") or []) else ""}> {esc(D.FACTOR_TEXT.get(c, c))}</label>'
+                          for c in R.CONTRIBUTING)
         people = ", ".join(values.get("people_involved") or [])
-        return (f'<p class="muted">{esc(R.PRIVACY_NOTICE)}</p>'
-                f'<p><label>Description<textarea name="description" required>{esc(values.get("description", ""))}</textarea></label></p>'
-                f'<p><label>People involved (pseudonyms, comma separated) <input name="people_involved" size="50" value="{esc(people)}"></label></p>'
-                f'<p><span class="eyebrow">Contributing factors</span><br>{factors}</p>'
-                f'<p><label>Immediate action <input name="immediate_action" size="60" value="{esc(values.get("immediate_action", ""))}"></label></p>'
-                f'<p><label>Corrective action <input name="corrective_action" size="60" value="{esc(values.get("corrective_action", ""))}"></label></p>'
-                f'<p><label>Notes <input name="notes" size="60" value="{esc(values.get("notes", ""))}"></label></p>')
+        return (f'<p class="hint">{esc(PRIVACY_HINT)}</p>'
+                + _p("What happened", f'<textarea name="description" required>{esc(values.get("description", ""))}</textarea>')
+                + _p("People involved", f'<input name="people_involved" size="50" value="{esc(people)}">', "Pseudonyms, separated by commas")
+                + f'<p><span class="eyebrow">What contributed?</span><br>{factors}</p>'
+                + _p("What was done straight away?", f'<input name="immediate_action" size="60" value="{esc(values.get("immediate_action", ""))}">')
+                + _p("What will stop it happening again?", f'<input name="corrective_action" size="60" value="{esc(values.get("corrective_action", ""))}">')
+                + _p("Notes", f'<input name="notes" size="60" value="{esc(values.get("notes", ""))}">'))
+
+    def _kind_select(self, current: str = "near_miss", element_id: str = "") -> str:
+        opts = "".join(f'<option value="{k}"{" selected" if current == k else ""}>{D.KIND_TEXT[k]}</option>' for k in ("near_miss", "incident"))
+        return f'<select name="kind"{f" id={element_id}" if element_id else ""}>{opts}</select>'
 
     def wf_file_form(self) -> None:
         got = self.wneed()
@@ -256,14 +456,15 @@ class WorkflowHandler(Handler):
         ests = self.wstore.establishments()
         opts = "".join(f'<option value="{a["area_id"]}">{esc(ests[a["est_id"]]["name"])}: {esc(a["name"])}</option>'
                        for e in ests for a in self.wstore.areas().values() if a["est_id"] == e)  # registration order (T23.27 e)
-        body = ('<form class="card" method="post" action="/wf/file" style="max-width:860px"><p class="muted">Anyone signed in can file a report. A report never needs an AI alert '
-                '(T23.6). Use pseudonyms only. In a demo establishment every entry is fictional.</p>'
-                '<p><label>Kind <select name="kind"><option value="near_miss">near_miss</option><option value="incident">incident</option></select></label></p>'
-                f'<p><label>Area <select name="area_id">{opts}</select></label></p>'
-                '<p><label>Occurred at (UTC) <input type="datetime-local" step="1" name="occurred_at" required></label></p>'
-                f'{self._near_miss_inputs()}<h2 style="margin-top:22px">Incident fields (kind incident only)</h2>{self._incident_inputs()}'
-                '<button>File the report</button></form>')
-        self.wsend("File a report", body, who, alerts=False)
+        body = ('<form class="card form-card" method="post" action="/wf/file">'
+                '<p>Anyone can report something they saw. You don\'t need an AI alert.</p>'
+                + _p("Type", self._kind_select(element_id="kind"))
+                + _p("Area", f'<select name="area_id">{opts}</select>')
+                + _p("When", '<input type="datetime-local" step="1" name="occurred_at" required>', f"Site time ({self.tz})")
+                + self._near_miss_inputs()
+                + f'<div id="incident-fields"><h2 style="margin-top:22px">If incident</h2>{self._incident_inputs()}</div>'
+                + f'<button>Send report</button></form><script>{INCIDENT_TOGGLE_JS}</script>')
+        self.wsend("Report something", body, who, alerts=False)
 
     def wf_file_post(self) -> None:
         got = self.wneed()
@@ -271,6 +472,10 @@ class WorkflowHandler(Handler):
             return
         who, _ = got
         form = _multi(self._body)
+        try:
+            form["occurred_at"] = D.local_to_utc(form.get("occurred_at", ""), self.tz)  # D-77 Q4: site time in, UTC stored as before
+        except ContractError as error:
+            return self.fail(HTTPStatus.BAD_REQUEST, _plain(error), who)
         if form.get("kind") == "near_miss":
             for f, _, _ in R.INCIDENT_FIELDS:
                 form.pop(f, None)
@@ -297,7 +502,8 @@ class WorkflowHandler(Handler):
                 "outlines": self._overlay(ep)}
 
     def _overlay(self, ep: dict[str, Any]) -> list[dict[str, Any]]:
-        """D-72 R7: the stitched track boxes the rules used, from the store's overlay file (render stores only)."""
+        """D-72 R7: the stitched track boxes the rules used, from the store's overlay file (render stores only). D-77: the
+        class names start with a capital ("Person (AI)", "Forklift (AI)")."""
         path = self.wstore._path("overlay", f"{ep['recording_id']}.json")
         if not path.is_file():
             return []
@@ -306,6 +512,7 @@ class WorkflowHandler(Handler):
         out = render_outlines(json.loads(path.read_text(encoding="utf-8")), ep["clip_start_s"], ep["clip_end_s"])
         for o in out:
             o["label"] = o["label"].replace("(AI)", suffix)
+            o["label"] = o["label"][:1].upper() + o["label"][1:]
         return out
 
     def wf_clip(self, token: str) -> None:
@@ -324,7 +531,8 @@ class WorkflowHandler(Handler):
         return esc(text)
 
     def _combined_block(self, r: R.Report) -> str:
-        """T23.24 (a)-(c): the combined value with its provenance, or "not combined", and every member's own values."""
+        """T23.24 (a)-(c): the combined value with its provenance, or "not combined", and every member's own values
+        (Technical details)."""
         c = self.wstore.combined(r)
         rows = "".join(
             f'<tr><td><code>{esc(m["ep_id"])}</code></td><td><code>{esc(m["camera_id"])}</code></td>'
@@ -341,45 +549,100 @@ class WorkflowHandler(Handler):
                     f'{esc(b["clearance_sigma_m"] if b["clearance_sigma_m"] is not None else "none")}, sigma_status {esc(b["sigma_status"] or "not recorded")}, '
                     f'evidence sufficiency {esc(b["q_state"] or "not recorded")} {esc(", ".join(b["q_reasons"] or []))}, prov_class '
                     f'{esc(b["prov_class"] or R.PROV_NOT_RECORDED)}, S4 artifact <code>{esc(b["s4_artifact_id"] or "not recorded")}</code>. '
-                    'A review aid: never stored as a measurement (T23.24 d).</p>')
+                    'This distance is worked out when the page is shown. It is never saved as a measurement.</p>')  # T23.24 (d)
         else:
             head = f'<p><strong>Smallest estimated separation</strong>: {esc(c["text"])}.</p>'
-        return (f'<div class="card"><h2>Member clearances (T23.24)</h2>{head}<table><tr><th>Episode</th><th>Camera</th><th>Clearance</th>'
+        return (f'<div class="card"><h2>Member clearances</h2><p>On screen: {esc(D.closest_distance(c))}. {esc(D.closest_reason(c))}</p>'
+                f'{head}<table><tr><th>Episode</th><th>Camera</th><th>Clearance</th>'
                 '<th>geometry_method</th><th>Calibration tier</th><th>clearance_sigma_m / sigma_status</th><th>q_state</th>'
                 f'<th>prov_class</th><th>S4 artifact</th></tr>{rows}</table></div>')
 
-    def wf_report(self, report_id: str) -> None:
-        got = self.wneed()
-        if not got:
-            return
-        who, user = got
-        r = self.wstore.report(report_id)
-        if not self._visible(user, r):
-            return self.fail(HTTPStatus.FORBIDDEN, "This report is not in your areas or establishment.", who)
-        self.wstore.note_display(report_id, user["user_id"])
+    def _camera_letter(self, r: R.Report, camera_id: str) -> str:
+        cams = self.wstore.areas()[r.fields["area_id"]]["camera_ids"]
+        return chr(65 + cams.index(camera_id)) if camera_id in cams and len(cams) <= 26 else "?"
+
+    def _video(self, who: dict[str, Any], r: R.Report) -> str:
+        """One player and a clip switcher (D-77 R6). The first clip, or ?member=k, is loaded."""
+        eps = self.wstore.episodes()
+        sel = self._q_member(r)
+        sel = sel if sel < len(r.members) else 0
+        clips = [self._wf_clip(who, eps[m]) for m in r.members]
+        first, ep0 = clips[sel], eps[r.members[sel]]
+        tabs = "".join(f'<a class="clip-tab{" active" if k == sel else ""}" href="?member={k}" data-k="{k}">'
+                       f'<span>Clip {k + 1} · Camera {self._camera_letter(r, eps[m]["camera_id"])}</span>'
+                       f'{D.ai_chips(R.AI_LABEL.get(eps[m]["g2_label"], ""))}</a>' for k, m in enumerate(r.members))
+        boxes = any(o.get("label") for c in clips for o in c["outlines"])
+        data = json.dumps(clips).replace("</", "<\\/")
+        w, h = ep0.get("width") or 16, ep0.get("height") or 9
+        return (f'<div class="card player-card"><div class="player" style="--ar:{w}/{h};aspect-ratio:{w}/{h}">'
+                f'<video id="clip" src="{first["clip"]}" preload="auto" playsinline muted data-k="{sel}"></video><canvas id="overlay"></canvas></div>'
+                '<div class="controls"><button type="button" id="play">Play / Pause</button><button type="button" id="restart">Restart</button>'
+                '<button type="button" id="back">◀ Frame</button><button type="button" id="fwd">Frame ▶</button>'
+                '<input type="range" id="seek"><span id="t" class="muted"></span>'
+                '<select id="rate"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>'
+                + ('<label><input type="checkbox" id="showboxes" checked> Show AI boxes</label>'
+                   '<span id="approx" class="muted" hidden> Box timing is approximate in this browser.</span>' if boxes else "")
+                + f'</div><script type="application/json" id="clips">{data}</script><script>{WF_PLAYER_JS}</script></div>'
+                f'<div class="clip-switcher">{tabs}</div>')
+
+    def _details_card(self, r: R.Report, people: dict[str, str]) -> str:
+        """What people entered (shown in "entered by" blocks); system pre-filled text stays in Technical details."""
+        labels = {"description": "What happened", "people_involved": "People involved", "contributing_factors": "What contributed?",
+                  "immediate_action": "What was done straight away?", "corrective_action": "What will stop it happening again?",
+                  "notes": "Notes", **{f: label for f, label, _ in R.INCIDENT_FIELDS}}
+        rows = []
+        for k, label in labels.items():
+            v = r.fields.get(k)
+            if v in (None, "", []) or k in r.prefilled:
+                continue
+            if k == "contributing_factors":
+                value = esc(", ".join(D.FACTOR_TEXT.get(c, c) for c in v))
+            elif k in R.USER_TEXT:
+                value = R.user_block(people.get(r.entered_by.get(k, ""), r.entered_by.get(k, "")), v)
+            else:
+                value = esc(D.YESNO_TEXT.get(v, v))
+            rows.append(f"<tr><td>{esc(label)}</td><td>{value}</td></tr>")
+        return f'<div class="card"><h2>{ui.icon("file")}Details</h2><table class="kv">{"".join(rows)}</table></div>' if rows else ""
+
+    def _activity(self, r: R.Report, chain: dict[str, Any], people: dict[str, str]) -> str:
+        ok = not chain["report_log"] and not chain["status_log"]
+        badge = '<span class="ok">History is tamper-evident ✓</span>' if ok else '<span class="bad">⚠ History check failed</span>'
+        items = []
+        for e in r.entries:
+            who = people.get(e["actor_user_id"], e["actor_user_id"])
+            line = D.activity(e, who, self.tz)
+            if e["note"]:
+                line = line[:-5] + R.user_block(who, e["note"]) + "</li>"
+            items.append(line)
+        return f'<section class="card activity"><h2>Activity {badge}</h2><ol>{"".join(items)}</ol></section>'
+
+    def _tech(self, r: R.Report, chain: dict[str, Any], people: dict[str, str]) -> str:
+        """D-77 R7: every internal value the dad3eae page printed, in one closed block."""
         store, f = self.wstore, r.fields
-        est, area = store.establishments()[f["est_id"]], store.areas()[f["area_id"]]
-        people = self._people()
-        chain = store.verify()
         chain_txt = (f'Report log hash chain: <strong>{"intact" if not chain["report_log"] else "BROKEN: " + esc(chain["report_log"][0].message)}</strong>. '
                      f'Status log hash chain: <strong>{"intact" if not chain["status_log"] else "BROKEN: " + esc(chain["status_log"][0].message)}</strong>.')
-        dups = store.duplicates_of(report_id)
-        dup_txt = (f'<p>duplicates: {len(dups)} ' + " ".join(f'<a href="/wf/report/{d}">{esc(d[-12:])}</a>' for d in dups) + '</p>') if dups else ""
-        parts = [x.report_id for x in store.reports() if x.fields.get("split_from") == report_id]
-        split_txt = (f'<p>Split into {len(parts)} reports: ' + " ".join(f'<a href="/wf/report/{d}">{esc(d[-12:])}</a>' for d in parts) + '</p>') if parts else ""
+        dups = store.duplicates_of(r.report_id)
+        links = lambda ids: " ".join(f'<a href="/wf/report/{d}">{esc(d[-12:])}</a>' for d in ids)
+        dup_txt = (f'<p>duplicates: {len(dups)} {links(dups)}</p>') if dups else ""
+        parts = [x.report_id for x in store.reports() if x.fields.get("split_from") == r.report_id]
+        split_txt = (f'<p>Split into {len(parts)} reports: {links(parts)}</p>') if parts else ""
         if f.get("split_from"):
             split_txt += f'<p>Split from <a href="/wf/report/{f["split_from"]}">{esc(f["split_from"][-12:])}</a>.</p>'
         if f.get("duplicate_of"):
             dup_txt += f'<p>duplicate_of <a href="/wf/report/{f["duplicate_of"]}">{esc(f["duplicate_of"][-12:])}</a></p>'
-        basis = f.get("grouping_basis") or ("grouping basis not recorded (report created before E-1.2.23)" if r.origin == "ai" else "")
-        head = (f'<div class="card{" err" if chain["report_log"] or chain["status_log"] else ""}"><p class="chain">{ui.icon("chain")}{chain_txt}</p>'
-                f'<div class="report-title">{ui.pill(r.state, "s-" + r.state)}<span>{esc(r.wording())}</span><span class="sep">·</span>'
-                f'<span class="muted">{esc(est["name"])}</span><span class="sep">·</span><span class="muted">{esc(area["name"])}</span></div><div class="facts">'
-                + (f'<p>AI label: <strong>{esc(f.get("ai_label"))}</strong> (an automated output; the manager decides). '
-                   f'Alert grouping: {esc(basis)}. A group is a review convenience, not a claim that the members show one interaction (T23.21 a).</p>' if r.origin == "ai" else "")
-                + dup_txt + split_txt
-                + (f'<p class="muted">Demo establishment: {esc(R.DEMO_NOTE)}; every incident field is fictional.</p>' if est["demo"] else "")
-                + '</div></div>')
+        basis = f.get("grouping_basis") or ("not recorded (this alert was created by an older version)" if r.origin == "ai" else "")
+        head = (f'<p class="chain">{ui.icon("chain")}{chain_txt}</p><p>Report ID <code>{esc(r.report_id)}</code> · '
+                f'{esc(r.wording())} · establishment <code>{esc(f.get("est_id"))}</code> · area <code>{esc(f.get("area_id"))}</code></p>'
+                + (f'<p>AI label: <strong>{esc(f.get("ai_label"))}</strong> (an automated output; the manager decides). Grouping basis: '
+                   f'{esc(basis)}. Putting several clips into one alert is a convenience for review. It does not mean the clips show '
+                   'one event.</p>' if r.origin == "ai" else "") + dup_txt + split_txt)
+        members = ""
+        if r.origin == "ai":
+            eps, clip_ids = store.episodes(), f.get("evidence_clip_ids", [])
+            members = "".join(f'<p>Member {k}: episode <code>{esc(m)}</code>, camera <code>{esc(eps[m]["camera_id"])}</code>, '
+                              f'AI label {esc(R.AI_LABEL.get(eps[m]["g2_label"], "none"))}, evidence clip '
+                              f'<code>{esc(clip_ids[k - 1] if len(clip_ids) >= k else "")}</code></p>' for k, m in enumerate(r.members, 1))
+            members = f'<div class="members">{members}</div>' + self._combined_block(r)
         rows = []
         labels = {"duration_s": f"duration_s ({R.DURATION_LABEL})"}
         for k in R.EDITABLE + ("grouping_basis", "group_resolution", "duplicate_of", "split_from") + R.OBS_FIELDS:
@@ -400,27 +663,7 @@ class WorkflowHandler(Handler):
             else:
                 rows.append(f'<tr><td>recordability</td><td>{esc(rec["recordable"])} (set by safety manager {esc(people.get(rec["decided_by"], rec["decided_by"]))}); '
                             f'note: {R.user_block(people.get(rec["decided_by"], rec["decided_by"]), rec["note"])}</td></tr>')
-        fields = f'<div class="card"><h2>{ui.icon("file")}Current fields</h2><table class="kv">{"".join(rows)}</table>'
-        if f.get("kind") == "incident":
-            fields += (f'<p style="margin-top:14px"><a class="btn" href="/wf/report/{report_id}/301.json">{ui.icon("file")}301-style export (JSON)</a> '
-                       f'<a class="btn" href="/wf/report/{report_id}/301.csv">{ui.icon("file")}CSV</a></p>')
-        fields += '</div>'
-        clips = ""
-        if r.origin == "ai":
-            eps = store.episodes()
-            clip_ids = f.get("evidence_clip_ids", [])
-            parts_html = []
-            for k, ep_id in enumerate(r.members, 1):
-                ep = eps[ep_id]
-                parts_html.append(f'<p>Member {k}: episode <code>{esc(ep_id)}</code>, camera <code>{esc(ep["camera_id"])}</code>, '
-                                  f'AI label {esc(R.AI_LABEL.get(ep["g2_label"], "none"))}, evidence clip <code>{esc(clip_ids[k - 1] if len(clip_ids) >= k else "")}</code></p>')
-            sel = self._q_member(r)
-            sel = sel if sel < len(r.members) else 0
-            clips = (f'<div class="card"><h2>{ui.icon("film")}Evidence clips ({len(r.members)})</h2><div class="members">{"".join(parts_html)}</div>'
-                     f'<div class="member-pick"><span>Showing member {sel + 1}.</span><span class="seg">'
-                     + "".join(f'<a href="?member={k}"{" class=active" if k == sel else ""}>member {k + 1}</a>' for k in range(len(r.members)))
-                     + '</span></div></div>'
-                     + self._player(self._wf_clip(who, eps[r.members[sel]])) + self._combined_block(r))
+        fields = f'<div class="card"><h2>Current fields</h2><table class="kv">{"".join(rows)}</table></div>'
         adjs = {e["row"]["adj_id"]: e["row"] for e in store.adjudications()}
         hist = []
         for e in r.entries:
@@ -439,10 +682,96 @@ class WorkflowHandler(Handler):
             hist.append(f'<tr><td>{e["seq"]}</td><td>{esc(e["created_utc"])}</td><td>{esc(actor)}</td>'
                         f'<td>{esc(e["action"])}</td><td>{esc(e["state_before"] or "—")} → {esc(e["state_after"])}</td><td>{esc(e["label"] or "")}</td>'
                         f'<td>{reason}</td><td>{note}</td><td>{esc(ch)}</td><td>{esc(linked)}</td></tr>')
-        history = (f'<div class="card"><h2>{ui.icon("audit")}History (report log, append-only)</h2><table class="dense"><tr><th>seq</th><th>UTC</th><th>Who</th><th>Action</th><th>State</th>'
+        history = (f'<div class="card"><h2>History (report log, append-only)</h2><table class="dense"><tr><th>seq</th><th>UTC</th><th>Who</th><th>Action</th><th>State</th>'
                    f'<th>Label</th><th>Reason</th><th>Note</th><th>Changes</th><th>Linked records</th></tr>{"".join(hist)}</table></div>')
-        side = f'<aside class="report-side"><div class="side-title">{ui.icon("settings")}Actions</div>{self._forms(user, r)}</aside>'
-        self.wsend("Report", f'<div class="report-layout"><div class="report-main">{head + clips + fields + history}</div>{side}</div>', who)
+        return (f'<details class="tech-details"><summary>Technical details</summary>{head}{members}{fields}{history}</details>')
+
+    def _facts(self, user: dict[str, Any], r: R.Report, people: dict[str, str]) -> str:
+        store, f = self.wstore, r.fields
+        est, area = store.establishments()[f["est_id"]], store.areas()[f["area_id"]]
+        rows = [("Site", esc(est["name"])), ("Area", esc(area["name"])), ("When", esc(self._when(r)))]
+        if r.origin == "ai":
+            labels = f.get("ai_label", "")
+            hint = "Suggested by the AI. You decide." + (f" {D.UD_HINT}" if "undetermined" in labels else "")
+            rows.append(("What the AI saw", D.ai_chips(labels) + f'<span class="hint">{esc(hint)}</span>'))
+        else:
+            first = r.entries[0]["actor_user_id"] if r.entries else ""
+            rows.append(("Reported by", D.human_chip() + f' <span>{esc(people.get(first, first))}</span>'))
+        if r.state == "recorded" and r.label in D.LABEL_TYPE:
+            rows.append(("Type", esc(D.LABEL_TYPE[r.label])))
+        elif r.origin != "ai":
+            rows.append(("Type", esc(D.KIND_TEXT.get(f.get("kind", ""), f.get("kind", "")))))
+        if r.origin == "ai":
+            rows.append(("Closest distance", esc(D.closest_distance(store.combined(r)))))
+            ev = f.get("evasive_action_observed")
+            if ev in D.EVASIVE_TEXT:
+                rows.append(("Evasive action", esc(D.EVASIVE_TEXT[ev])))
+        status = r.wording() if r.wording() in R.RECORDED_NM.values() else D.STATE_TEXT.get(r.state, r.state)
+        rows.append(("Status", f'<span class="pill s-{esc(r.state)}">{esc(status)}</span>'))
+        if f.get("kind") == "incident" and r.state == "recorded":
+            rows.append(("Recordability", self._recordability(r, people)))
+        dups = store.duplicates_of(r.report_id)
+        if dups:
+            rows.append(("Duplicates of this", " ".join(self._ref(d) for d in dups)))
+        if f.get("duplicate_of"):
+            rows.append(("Duplicate of", self._ref(f["duplicate_of"])))
+        parts = [x.report_id for x in store.reports() if x.fields.get("split_from") == r.report_id]
+        if parts:
+            rows.append((f"Split into {len(parts)} reports", " ".join(self._ref(d) for d in parts)))
+        if f.get("split_from"):
+            rows.append(("Split from", self._ref(f["split_from"])))
+        dl = "".join(f"<dt>{esc(k)}</dt><dd>{v}</dd>" for k, v in rows)
+        rej = self._rejected_by(r, people) if r.state in ("pending_sm", "closed_rejected") else ""
+        return f'<dl class="facts">{dl}</dl>' + (f'<p class="rejected-by">{esc(rej)}</p>' if rej else "")
+
+    def _ref(self, rid: str) -> str:
+        try:
+            x = self.wstore.report(rid)
+        except ContractError:
+            return esc(rid[-12:])
+        return f'<a href="/wf/report/{rid}">{esc(self.wstore.areas()[x.fields["area_id"]]["name"])} · {esc(self._when(x))}</a>'
+
+    def _recordability(self, r: R.Report, people: dict[str, str]) -> str:
+        if r.determination == "not_set":
+            return "Not set yet"
+        if r.determination == "withdrawn":
+            return "Withdrawn"
+        rec = r.recordability
+        by = esc(people.get(rec["decided_by"], rec["decided_by"]))
+        if rec["recordable"] == "yes":
+            days = "; ".join(f'{D.CRITERIA_TEXT.get(k, k)}: {n} days' for k, n in (rec["days"] or {}).items())
+            crit = ", ".join(D.CRITERIA_TEXT.get(c, c) for c in rec["criteria"])
+            return f'{R.RECORDABLE_BADGE} <span>set by {by} · {esc(crit)}{(" · " + esc(days)) if days else ""}</span>'
+        return f'{esc(D.RECORDABLE_TEXT.get(rec["recordable"], rec["recordable"]))} · set by {by}'
+
+    def wf_report(self, report_id: str) -> None:
+        got = self.wneed()
+        if not got:
+            return
+        who, user = got
+        r = self.wstore.report(report_id)
+        if not self._visible(user, r):
+            return self.fail(HTTPStatus.FORBIDDEN, "This report is not in your areas or establishment.", who)
+        self.wstore.note_display(report_id, user["user_id"])
+        store, f = self.wstore, r.fields
+        area = store.areas()[f["area_id"]]
+        people = self._people()
+        chain = store.verify()
+        level = self._level(user, r)
+        nxt = ""
+        if level:
+            target = self._next_url(user, level, r.report_id)
+            nxt = (f'<a class="btn next-alert" href="{target}">Next alert →</a>' if target.startswith("/wf/report/")
+                   else f'<a class="btn next-alert back" href="{target}">Back to the list</a>')
+        chips = D.ai_chips(f.get("ai_label", "")) if r.origin == "ai" else D.human_chip()
+        heading = f'<div class="alert-title"><h1>{esc(area["name"])} · {esc(self._when(r))}</h1>{chips}{nxt}</div>'
+        video = self._video(who, r) if r.origin == "ai" else '<div class="card novideo">No video: this was reported by a person.</div>'
+        left = (f'<div class="alert-left">{video}{self._details_card(r, people)}{self._activity(r, chain, people)}'
+                f'{self._tech(r, chain, people)}</div>')
+        side = (f'<aside class="report-side"><div class="card decision-panel">{self._facts(user, r, people)}'
+                f'{self._decide(user, r)}</div></aside>')
+        title = "Alert" if r.origin == "ai" and r.state == "pending_am" else "Report"
+        self.wsend(title, f'<div class="alert-layout">{left}{side}</div>', who, heading=heading)
 
     def _q_member(self, r: R.Report) -> int:
         try:
@@ -450,71 +779,160 @@ class WorkflowHandler(Handler):
         except ValueError:
             return 0
 
-    def _forms(self, user: dict[str, Any], r: R.Report) -> str:
-        store, out = self.wstore, []
-        act = f'/wf/report/{r.report_id}/act'
-        privacy = f'<p class="muted">{esc(R.PRIVACY_NOTICE)}</p>'
+    # --- decisions (the dad3eae forms, in plain words; D-77 R0, R3, R6) ---------------------------------------------------
 
-        tone = {"am_reject": "danger", "am_duplicate": "secondary", "split": "secondary", "sm_note": "secondary", "sm_reopen": "secondary",
-                "withdraw_recordability": "secondary", "sm_uphold": "secondary", "sm_confirm_duplicate": "secondary"}
+    def _label_radios(self) -> str:
+        return ('<p><span class="eyebrow">Your decision</span><br>'
+                '<label class="opt"><input type="radio" name="label" value="nm" required> <span>Confirm as near miss</span></label>'
+                '<label class="opt"><input type="radio" name="label" value="ct"> <span>Confirm as incident (contact)</span></label></p>')
 
-        def form(action: str, title: str, inner: str) -> None:
-            if store.permitted(user, r, action) is None:
-                out.append(f'<form class="card" method="post" action="{act}"><h3>{esc(title)}</h3><input type="hidden" name="action" value="{action}">'
-                           f'{inner}<button class="{tone.get(action, "")}">{esc(title)}</button></form>')
-        ai = r.origin == "ai"
+    def _group(self) -> str:
+        return ('<p><span class="eyebrow">Do all clips show the same event?</span><br><label class="opt inline"><input type="radio" '
+                'name="group_resolution" value="one_interaction" required> Yes, one event</label><label class="opt inline"><input '
+                'type="radio" name="group_resolution" value="cannot_tell"> Can\'t tell</label>'
+                '<span class="hint">If the clips show different events, split the alert first (More actions).</span></p>')
+
+    def _obs(self, r: R.Report) -> str:
+        cams = self.wstore.areas()[r.fields["area_id"]]["camera_ids"]
+        boxes = "".join(f'<label class="opt inline"><input type="checkbox" name="observability_cameras" value="{esc(c)}"> '
+                        f'Camera {self._camera_letter(r, c)}</label>' for c in cams)
+        opts = "".join(f'<option value="{o}">{esc(D.OBS_TEXT[o])}</option>' for o in ("",) + R.OBSERVABILITY)
+        return (_p("Could the cameras see it?", f'<select name="camera_observability">{opts}</select>')
+                + f'<p><span class="eyebrow">Cameras checked</span><br>{boxes}</p>')
+
+    def _note(self, label: str = "Note") -> str:
+        return _p(label, '<textarea name="note" required></textarea>', PRIVACY_HINT)
+
+    def _form(self, user: dict[str, Any], r: R.Report, action: str, inner: str, button: str, then: str = "",
+              permanent: bool = False, cls: str = "") -> str:
+        if self.wstore.permitted(user, r, action) is not None:
+            return ""
+        url = f'/wf/report/{r.report_id}/act' + (f"?then={then}" if then else "")
+        sure = '<p><label class="opt inline"><input type="checkbox" required> This is permanent.</label></p>' if permanent else ""
+        return (f'<form method="post" action="{url}"><input type="hidden" name="action" value="{action}">{inner}{sure}'
+                f'<button class="{cls}">{esc(button)}</button></form>')
+
+    def _decide(self, user: dict[str, Any], r: R.Report) -> str:
+        """Main decisions first (Confirm / Reject, or Uphold / Overturn), then More actions, closed."""
+        store, ai = self.wstore, r.origin == "ai"
         multi = ai and len(r.members) >= 2
-        rationale = (privacy + '<p><label>What you saw in the clip (rationale)<textarea name="rationale" required></textarea></label></p>') if ai else ""
-        conf = ('<p><label>Confidence <select name="confidence"><option value="3.0">high (3.0)</option><option value="2.0">medium (2.0)</option>'
-                '<option value="1.0">low (1.0)</option></select></label></p>' if ai else "")
-        note = privacy + '<p><label>Note<textarea name="note" required></textarea></label></p>'
-        group = ('<p>How many interactions do the members show (T23.21 d)?</p><p><label class="opt inline"><input type="radio" name="group_resolution" '
-                 'value="one_interaction" required> one interaction</label><label class="opt inline"><input type="radio" name="group_resolution" '
-                 'value="cannot_tell"> cannot tell</label></p><p class="muted">If they show several interactions, split the report first.</p>')
-        obs = ""
-        if not ai:
-            cams = "".join(f'<label class="opt"><input type="checkbox" name="observability_cameras" value="{esc(c)}"> {esc(c)}</label>'
-                           for c in store.areas()[r.fields["area_id"]]["camera_ids"])
-            obs = ('<p>Camera observability of the event (T23.23 c) <select name="camera_observability"><option value="">not set</option>'
-                   + "".join(f'<option>{o}</option>' for o in R.OBSERVABILITY) + f'</select></p><p>Cameras checked: {cams}</p>')
-        labels = ('<p><span class="eyebrow">Label</span><br><label class="opt inline"><input type="radio" name="label" value="nm" required> nm</label>'
-                  '<label class="opt inline"><input type="radio" name="label" value="ct"> ct</label></p>')
-        form("am_approve", "Approve (record the report)", labels + (group if multi else "") + conf + rationale + obs)
-        form("am_reject", "Reject (goes to the safety manager)", '<p>Reason <select name="reason">' +
-             "".join(f'<option value="{k}">{k}</option>' for k in R.REJECT_REASONS) + '</select></p>' + rationale + obs)
-        if multi:
-            sel = "".join(f'<p>Member <code>{esc(m)}</code>: part <select name="part_{esc(m)}">' +
-                          "".join(f'<option>{k}</option>' for k in range(1, len(r.members) + 1)) + '</select></p>' for m in r.members)
-            form("split", "Split into separate reports (T23.20 e, T23.28 a)", sel + note)
+        rationale = _p("What did you see in the video?", '<textarea name="rationale" required></textarea>', PRIVACY_HINT) if ai else ""
+        conf = ('<p><label class="lbl">How sure are you?<select name="confidence"><option value="3.0">Very sure</option>'
+                '<option value="2.0">Fairly sure</option><option value="1.0">Not very sure</option></select></label></p>' if ai else "")
+        obs = "" if ai else self._obs(r)
+        main = []
+        step2 = _q(self).get("step") == "confirm"
+        if store.permitted(user, r, "am_approve") is None:
+            if step2:
+                form = self._form(user, r, "am_approve", '<p class="step">Step 2 of 2 · Confirm decision</p>' + self._label_radios()
+                                  + (self._group() if multi else "") + conf + rationale + obs
+                                  + f'<p><a href="/wf/report/{r.report_id}/details?then=confirm">Back to step 1: Add details (optional)</a></p>',
+                                  "Confirm", then="next")
+                main.append(f'<details class="decide primary" id="confirm" open><summary>Confirm</summary>{form}</details>')
+            else:
+                main.append(f'<a class="btn-primary" href="/wf/report/{r.report_id}/details?then=confirm">Confirm</a>')
+            reasons = "".join(f'<option value="{k}">{esc(D.REJECT_TEXT[k])}</option>' for k in R.REJECT_REASONS)
+            form = self._form(user, r, "am_reject", '<p class="hint">A safety manager will check this.</p>'
+                              + _p("Reason", f'<select name="reason">{reasons}</select>') + rationale + obs, "Reject", then="next", cls="danger")
+            main.append(f'<details class="decide reject"><summary>Reject</summary>{form}</details>')
+        uphold = self._form(user, r, "sm_uphold", self._note(), "Uphold the rejection", then="next")
+        if uphold:
+            main.append(f'<details class="decide primary"><summary>Uphold the rejection</summary>{uphold}</details>')
+        overturn = self._form(user, r, "sm_overturn", self._label_radios() + (self._group() if multi else "") + self._note(),
+                              "Overturn", then="details")
+        if overturn:
+            main.append(f'<details class="decide"><summary>Overturn</summary>{overturn}</details>')
+        more = self._more(user, r)
+        if not main and not more:
+            return '<p class="muted">Nothing for you to do on this report right now.</p>'
+        return (f'<div class="main-actions">{"".join(main)}</div>'
+                + (f'<details class="more-actions"><summary>More actions</summary>{more}</details>' if more else ""))
+
+    def _more(self, user: dict[str, Any], r: R.Report) -> str:
+        store, out = self.wstore, []
+        ai = r.origin == "ai"
+
+        def one(title: str, form: str) -> None:
+            if form:
+                out.append(f'<details class="one-action"><summary>{esc(title)}</summary>{form}</details>')
+
+        if ai and len(r.members) >= 2:
+            eps = store.episodes()
+            sel = "".join(_p(f'Clip {k + 1} · Camera {self._camera_letter(r, eps[m]["camera_id"])} → report',
+                             f'<select name="part_{esc(m)}">' + "".join(f'<option>{n}</option>' for n in range(1, len(r.members) + 1)) + '</select>')
+                          for k, m in enumerate(r.members))
+            one("Split into separate reports", self._form(user, r, "split", sel + self._note(), "Split", permanent=True))
         others = [x for x in store.reports() if x.report_id != r.report_id and x.fields.get("est_id") == r.fields.get("est_id")
                   and x.state not in ("closed_duplicate", "closed_split")]
-        form("am_duplicate", "Mark duplicate", '<p>Duplicate of <select name="duplicate_of">' +
-             "".join(f'<option value="{x.report_id}">{x.report_id[-12:]}</option>' for x in others) + '</select></p>' + privacy)
-        form("sm_uphold", "Uphold the rejection", note)
-        form("sm_overturn", "Overturn (record the report)", labels + (group if multi else "") + note)
-        form("sm_confirm_duplicate", "Confirm the duplicate", note)
-        form("sm_reclassify", "Reclassify (close as rejected)", privacy + '<p><label>Reason <input name="reason" required size="50"></label></p>'
-             '<p>Label <select name="label"><option value="not_hazardous">not_hazardous</option><option value="ud">ud</option></select></p>' + note)
-        form("sm_reopen", "Reopen", note)
-        crit = "".join(f'<label class="opt"><input type="checkbox" name="criteria" value="{c}"> {c}</label>' for c in R.CRITERIA)
-        form("set_recordability", "Set recordability", '<p>Recordability <select name="recordable"><option>undetermined</option><option>yes</option>'
-             f'<option>no</option></select></p><p>Criteria (when yes; 29 CFR 1904.7)</p>{crit}'
-             '<p><label>Days away (if that criterion) <input name="days_days_away" size="5"></label> '
-             '<label>Days restricted or transferred (if that criterion) <input name="days_restricted_or_transfer" size="5"></label></p>' + note)
-        form("withdraw_recordability", "Withdraw the recordability determination (T23.19 c)", '<p>Reason <select name="reason">'
-             + "".join(f'<option>{w}</option>' for w in R.WITHDRAW_REASONS) + '</select></p>' + note)
-        form("sm_note", "Add a note", note)
-        if store.permitted(user, r, "edit_fields") is None:
-            kind = ""
-            if r.state in R.PENDING:
-                kind = ('<p><label>Kind <select name="kind">' + "".join(f'<option{" selected" if r.fields.get("kind") == k else ""}>{k}</option>'
-                                                                         for k in ("near_miss", "incident")) + '</select></label></p>')
-            inner = (kind + f'<p><label>Occurred at (UTC) <input name="occurred_at" value="{esc(r.fields.get("occurred_at", ""))}" size="30"></label></p>'
-                     + self._near_miss_inputs(r.fields) + (self._incident_inputs(r.fields) if r.fields.get("kind") == "incident" else "")
-                     + (obs if r.state == "pending_am" else ""))
-            out.append(f'<form class="card" method="post" action="{act}"><h3>Edit fields</h3><input type="hidden" name="action" value="edit_fields">'
-                       f'{inner}<button>Save changes</button></form>')
-        return "".join(out) or '<div class="card"><p class="muted">No action is open to you on this report now.</p></div>'
+        areas = store.areas()
+        dup_opts = "".join(f'<option value="{x.report_id}">{esc(areas[x.fields["area_id"]]["name"])} · {esc(self._when(x))}</option>' for x in others)
+        one("Mark as duplicate", self._form(user, r, "am_duplicate", _p("Same event as", f'<select name="duplicate_of">{dup_opts}</select>')
+                                            + f'<p class="hint">{esc(PRIVACY_HINT)}</p>', "Mark as duplicate", permanent=True))
+        one("Confirm it is a duplicate", self._form(user, r, "sm_confirm_duplicate", self._note(), "Confirm it is a duplicate", permanent=True))
+        closes = "".join(f'<option value="{k}">{esc(D.LABEL_CLOSE[k])}</option>' for k in R.RECLASSIFY_LABELS)
+        one("Close as not a hazard or unclear", self._form(
+            user, r, "sm_reclassify", _p("Reason", '<input name="reason" required size="50">', PRIVACY_HINT)
+            + _p("Close as", f'<select name="label">{closes}</select>') + self._note(), "Close", permanent=True))
+        one("Reopen", self._form(user, r, "sm_reopen", self._note(), "Reopen", permanent=True))
+        crit = "".join(f'<label class="opt"><input type="checkbox" name="criteria" value="{c}"> {esc(D.CRITERIA_TEXT[c])}</label>' for c in R.CRITERIA)
+        recs = "".join(f'<option value="{k}"{" selected" if k == "undetermined" else ""}>{esc(D.RECORDABLE_TEXT[k])}</option>'
+                       for k in ("undetermined", "yes", "no"))
+        one("Set recordability", self._form(
+            user, r, "set_recordability", _p("Recordability", f'<select name="recordable">{recs}</select>')
+            + f'<p><span class="eyebrow">Criteria (if Yes; 29 CFR 1904.7)</span><br>{crit}</p>'
+            + _p("Days away from work (if that applies)", '<input name="days_days_away" size="5">')
+            + _p("Days on restricted work or transfer (if that applies)", '<input name="days_restricted_or_transfer" size="5">')
+            + self._note(), "Set recordability", permanent=True))
+        withdraw = "".join(f'<option value="{w}">{esc(D.WITHDRAW_TEXT[w])}</option>' for w in R.WITHDRAW_REASONS)
+        one("Withdraw recordability", self._form(user, r, "withdraw_recordability", _p("Reason", f'<select name="reason">{withdraw}</select>')
+                                                 + self._note(), "Withdraw recordability", permanent=True))
+        one("Add a note", self._form(user, r, "sm_note", self._note(), "Add a note"))
+        one("Edit all fields", self._edit_all(user, r))
+        if r.fields.get("kind") == "incident" and set(user["roles"]) & {"safety_manager", "owner", "area_manager"}:
+            out.append(f'<p><a class="btn" href="/wf/report/{r.report_id}/301.csv">{ui.icon("file")}Download incident record (CSV)</a> '
+                       f'<a class="btn" href="/wf/report/{r.report_id}/301.json">{ui.icon("file")}Download incident record (JSON)</a></p>')
+        return "".join(out)
+
+    def _edit_all(self, user: dict[str, Any], r: R.Report) -> str:
+        """The dad3eae "Edit fields" form, every field, plain labels; the time in site time (Q4)."""
+        if self.wstore.permitted(user, r, "edit_fields") is not None:
+            return ""
+        kind = _p("Type", self._kind_select(r.fields.get("kind", ""))) if r.state in R.PENDING else ""
+        at = r.fields.get("occurred_at", "")
+        inner = (kind + _p("When", f'<input name="occurred_at" value="{esc(D.local_input(at, self.tz) if at else "")}" size="30">',
+                           f"Site time ({self.tz})")
+                 + self._near_miss_inputs(r.fields) + (self._incident_inputs(r.fields) if r.fields.get("kind") == "incident" else "")
+                 + (self._obs(r) if r.state == "pending_am" and r.origin != "ai" else ""))  # as at dad3eae: a person's report only
+        return (f'<form method="post" action="/wf/report/{r.report_id}/act"><input type="hidden" name="action" value="edit_fields">'
+                f'{inner}<button>Save changes</button></form>')
+
+    def wf_details(self, report_id: str) -> None:
+        """D-77 Add details (Q1 option A): the editable details of a report, posted with the existing edit_fields action.
+        Before a Confirm (then=confirm) it is step 1 of 2 and optional; after an Overturn (then=next) it leads on."""
+        got = self.wneed()
+        if not got:
+            return
+        who, user = got
+        r = self.wstore.report(report_id)
+        if not self._visible(user, r):
+            return self.fail(HTTPStatus.FORBIDDEN, "This report is not in your areas or establishment.", who)
+        then = _q(self).get("then", "")
+        then = then if then in ("confirm", "next") else ""
+        level = "am" if r.state == "pending_am" or "safety_manager" not in user["roles"] else "sm"
+        skip = {"confirm": f"/wf/report/{report_id}?step=confirm#confirm", "next": self._next_url(user, level, report_id)}.get(
+            then, f"/wf/report/{report_id}")
+        area = self.wstore.areas()[r.fields["area_id"]]
+        step = '<p class="step">Step 1 of 2 · Add details (optional)</p>' if then == "confirm" else ""
+        heading = f'<div class="page-head"><div>{step}<h1>Add details</h1><p class="muted">{esc(area["name"])} · {esc(self._when(r))}</p></div></div>'
+        if self.wstore.permitted(user, r, "edit_fields") is None:
+            url = f"/wf/report/{report_id}/act" + (f"?then={'confirm-step' if then == 'confirm' else 'next'}" if then else "")
+            body = (f'<form class="card form-card" method="post" action="{url}"><input type="hidden" name="action" value="edit_fields">'
+                    + ('<p>These details are optional. You can add them now or skip to your decision.</p>' if then == "confirm" else "")
+                    + self._near_miss_inputs(r.fields)
+                    + f'<p><button>Save</button> <a class="btn" href="{skip}">Skip for now</a></p></form>')
+        else:
+            body = f'<div class="card"><p>Nothing to add here right now.</p><p><a class="btn" href="{skip}">Continue</a></p></div>'
+        self.wsend("Add details", body, who, heading=heading)
 
     def wf_act(self, report_id: str) -> None:
         got = self.wneed()
@@ -525,6 +943,15 @@ class WorkflowHandler(Handler):
         action = form.pop("action", "")
         if action == "edit_fields":
             current = self.wstore.report(report_id).fields
+            if "occurred_at" in form:  # D-77 Q4: the box holds site time; an unchanged time is not posted as a change
+                try:
+                    utc = D.local_to_utc(form["occurred_at"], self.tz)
+                except ContractError as error:
+                    return self.fail(HTTPStatus.BAD_REQUEST, _plain(error), who)
+                if (current.get("occurred_at") or "")[:19] == utc:
+                    form["occurred_at"] = current["occurred_at"]
+                else:
+                    form["occurred_at"] = utc
             form = {k: v for k, v in form.items() if k in R.EDITABLE or (k in R.OBS_FIELDS and v not in ("", []))}
             if "contributing_factors" not in form and "description" in form:
                 form["contributing_factors"] = []
@@ -534,6 +961,16 @@ class WorkflowHandler(Handler):
         if isinstance(form.get("criteria"), str):
             form["criteria"] = [form["criteria"]]
         self.wstore.act(who, report_id, action, form)
+        then = _q(self).get("then", "")
+        if then == "confirm-step":
+            return self.redirect(f"/wf/report/{report_id}?step=confirm#confirm")
+        if then == "details":
+            return self.redirect(f"/wf/report/{report_id}/details?then=next")
+        if then == "next":
+            level = "am" if action in R.AM_DECISIONS or (action == "split" and "area_manager" in user["roles"]) else "sm"
+            if action == "edit_fields":
+                level = "sm" if "safety_manager" in user["roles"] else "am"
+            return self.redirect(self._next_url(user, level))
         self.redirect(f"/wf/report/{report_id}")
 
     def wf_301_json(self, report_id: str) -> None:
@@ -684,7 +1121,7 @@ class WorkflowHandler(Handler):
                 f'<div class="card"><h2>{ui.icon("chart")}Indicators (T23.8; D-49.1 section 5)</h2><table class="kv">{self._ind_rows(c)}</table></div>' + miss +
                 f'<div class="card"><h2>{ui.icon("alert")}Disagreement flags (T23.9)</h2><table class="kv">{self._flag_rows(c)}</table><p class="muted">Flags change no report, state or record.</p></div>'
                 f'<div class="card"><p class="muted">Parameters: {self._params(c)}</p></div>')
-        self.wsend("Indicators and flags", body, who)
+        self.wsend("Indicators and flags", body, who, admin=True)
 
     def regulator_data(self, est: str, period: str, as_of: str | None = None) -> dict[str, Any]:
         c = self.compute(est, None, period, as_of)
@@ -740,7 +1177,7 @@ class WorkflowHandler(Handler):
                 f'<p><a class="btn" href="/wf/regulator.json?{qq}">{ui.icon("file")}Export JSON</a> <a class="btn" href="/wf/regulator.csv?{qq}">{ui.icon("file")}Export CSV</a></p></div>'
                 f'<div class="card"><h2>{ui.icon("chart")}Indicators</h2><table class="kv">{rows}</table></div><div class="card"><h2>{ui.icon("alert")}Flags</h2><table class="kv">{frows}</table></div>'
                 f'<div class="card"><p class="muted">Workflow parameters in force: {esc(json.dumps(d["parameters"]))} (store_version {d["wf_config_store_version"]}).</p></div>')
-        self.wsend("Simulated regulator view", body, who)
+        self.wsend("Simulated regulator view", body, who, admin=True)
 
     def wf_regulator_json(self) -> None:
         got = self.wneed("oversight", "owner")
@@ -812,7 +1249,7 @@ class WorkflowHandler(Handler):
                 '<input name="period" placeholder="2026-W47" required> <input name="hours_worked" placeholder="hours" required> <button>Enter</button></form></div>'
                 f'<div class="card"><h2>Workflow parameters (T23.14)</h2><form class="row-form" method="post" action="/wf/setup/config">{params}<button>Save as a new store version</button></form></div>'
                 f'<div class="card"><h2>Demo draw (T23.11)</h2>{demo_txt}</div>')
-        self.wsend("Workflow setup", body, who, alerts=False)
+        self.wsend("Workflow setup", body, who, alerts=False, admin=True)
 
     def wf_setup_post(self, what: str) -> None:
         got = self.wneed("owner")
@@ -849,11 +1286,15 @@ class WorkflowHandler(Handler):
 
 
 class WorkflowServer(ReviewServer):
-    def __init__(self, store: WorkflowStore, frames: dict[str, Any], port: int = 0, host: str = HOST, demo_source: Any = None) -> None:
+    def __init__(self, store: WorkflowStore, frames: dict[str, Any], port: int = 0, host: str = HOST, demo_source: Any = None,
+                 display_tz: str = D.DEFAULT_TZ) -> None:
         super().__init__(store, frames, port=port, host=host, handler=WorkflowHandler)
         self.wf_clips: dict[str, tuple[str, str]] = {}
         self.demo_source = demo_source
+        D.local_text("2026-01-01T00:00:00.000000Z", display_tz)  # an unknown zone fails here, at start-up
+        self.display_tz = display_tz  # D-77 O7: a display setting only; never stored
 
 
-def make_server(store: WorkflowStore, frames: dict[str, Any], port: int = 0, host: str = HOST, demo_source: Any = None) -> WorkflowServer:
-    return WorkflowServer(store, frames, port=port, host=host, demo_source=demo_source)
+def make_server(store: WorkflowStore, frames: dict[str, Any], port: int = 0, host: str = HOST, demo_source: Any = None,
+                display_tz: str = D.DEFAULT_TZ) -> WorkflowServer:
+    return WorkflowServer(store, frames, port=port, host=host, demo_source=demo_source, display_tz=display_tz)

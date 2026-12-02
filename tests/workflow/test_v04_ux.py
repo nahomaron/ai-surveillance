@@ -37,9 +37,9 @@ def display():
 
 # --- helpers ---------------------------------------------------------------------------------------------------------
 
-def world(make_wf, fixture: str = "FX-14e"):
+def world(make_wf, fixture: str = "FX-14e"):  # site time America/New_York
     """FX-14e: one AI alert with three clips (not combined), plus a near-miss report filed by W-1."""
-    app = make_wf(fixture)
+    app = make_wf(fixture, display_tz=TZ)
     [ra] = app.intake()[:1]
     rh = S.file_report(app.client("W-1"), {"kind": "near_miss", "area_id": app.area_id,
                                            "occurred_at": "2026-11-16T04:30:00", "description": "Forklift passed close to W-2."})
@@ -76,7 +76,6 @@ def jargon(page: str) -> list[str]:
 
 # --- R8 item 1: jargon scan --------------------------------------------------------------------------------------------
 
-@PENDING
 def test_r8_1_no_research_jargon_on_manager_pages(make_wf):
     app, ra, rh = world(make_wf)
     for who, pages in manager_pages(app, ra, rh).items():
@@ -94,7 +93,6 @@ def test_r8_1_scan_reads_the_visible_text_only():
 
 # --- R8 item 2: the Prototype badge and the About panel -----------------------------------------------------------------
 
-@PENDING
 def test_r8_2_every_manager_page_has_the_panel_with_every_caveat_verbatim(make_wf):
     app, ra, rh = world(make_wf)
     texts = [BANNER, WF_BANNER, R.DEMO_DATA_NOTE, R.PRIVACY_NOTICE, R.ZERO_COUNT, app.store.banner(), DEMO_EST]
@@ -110,7 +108,6 @@ def test_r8_2_every_manager_page_has_the_panel_with_every_caveat_verbatim(make_w
                 assert t not in rest, (who, path, t)
 
 
-@PENDING
 def test_r8_2_render_store_banner_is_in_the_panel(make_wf, monkeypatch):
     from rq1.workflow.render_demo import banner as render_banner
     app, ra, rh = world(make_wf)
@@ -121,7 +118,6 @@ def test_r8_2_render_store_banner_is_in_the_panel(make_wf, monkeypatch):
     assert jargon(page) == []
 
 
-@PENDING
 def test_r8_2_forms_show_the_short_privacy_hint(make_wf):
     app, ra, rh = world(make_wf)
     for path in ("/wf/file", f"/wf/report/{ra}/details"):
@@ -141,7 +137,7 @@ def _same(old: dict, new: dict, name: str) -> bool:
 
 def test_r8_3_every_action_form_posts_the_same_fields_values_and_requiredness(make_wf):
     with S.deterministic_ids():
-        app = make_wf("FX-14e")
+        app = make_wf("FX-14e", display_tz=TZ)
         new = S.run_world(app, when_text=_when())
     assert set(new["forms"]) == set(SNAP["forms"])
     for key, olds in SNAP["forms"].items():
@@ -183,7 +179,7 @@ def _when():
 
 def test_r8_4_same_decisions_give_the_same_log_and_byte_identical_exports(make_wf):
     with S.deterministic_ids():
-        app = make_wf("FX-14e")
+        app = make_wf("FX-14e", display_tz=TZ)
         new = S.run_world(app, when_text=_when())
     assert new["log"] == SNAP["log"]
     for name, text in SNAP["exports"].items():
@@ -192,12 +188,10 @@ def test_r8_4_same_decisions_give_the_same_log_and_byte_identical_exports(make_w
 
 # --- R8 item 5: the whitelist (R4, Q2) ---------------------------------------------------------------------------------
 
-@PENDING
 def test_r8_5_whitelist_is_exactly_three_phrases():
     assert R.UI_PHRASES == ("Possible near miss", "Near miss", "Confirm as near miss")
 
 
-@PENDING
 def test_r8_5_each_phrase_passes_only_as_the_whole_text_of_an_element():
     for p in R.UI_PHRASES:
         assert R.lint_workflow(f"<p><span>{p}</span></p>") == [], p
@@ -209,7 +203,6 @@ def test_r8_5_each_phrase_passes_only_as_the_whole_text_of_an_element():
         assert R.lint_workflow(f"<p>{bad}</p>"), bad
 
 
-@PENDING
 def test_r8_5_chip_and_type_lines_pass_as_rendered(make_wf):
     D = display()
     chip = D.ai_chips("candidate near miss")
@@ -228,7 +221,6 @@ def test_r8_5_chip_and_type_lines_pass_as_rendered(make_wf):
 
 # --- R8 item 6: time zone (R5) -------------------------------------------------------------------------------------------
 
-@PENDING
 def test_r8_6_local_display():
     D = display()
     assert D.DEFAULT_TZ == TZ
@@ -238,7 +230,6 @@ def test_r8_6_local_display():
     assert D.local_text("2026-07-15T13:30:00.000000Z", TZ) == "Wed 15 Jul, 9:30 AM"
 
 
-@PENDING
 def test_r8_6_local_input_to_stored_utc():
     D = display()
     assert D.local_to_utc("2026-01-15T09:30", TZ) == "2026-01-15T14:30:00"  # standard time, UTC-5
@@ -251,9 +242,8 @@ def test_r8_6_local_input_to_stored_utc():
         D.local_to_utc("yesterday", TZ)
 
 
-@PENDING
 def test_r8_6_filing_form_stores_the_unchanged_utc_format(make_wf):
-    app = make_wf("FX-14e")
+    app = make_wf("FX-14e", display_tz=TZ)
     w = app.client("W-1")
     for typed, stored in (("2026-01-15T09:30", "2026-01-15T14:30:00.000000Z"), ("2026-07-15T09:30", "2026-07-15T13:30:00.000000Z")):
         rid = S.file_report(w, {"kind": "near_miss", "area_id": app.area_id, "occurred_at": typed, "description": "x"})
@@ -266,7 +256,6 @@ def test_r8_6_filing_form_stores_the_unchanged_utc_format(make_wf):
     assert status == 400 and b"twice" in raw and len(app.store.report_log.entries()) == n
 
 
-@PENDING
 def test_r8_6_server_option_display_tz():
     from rq1.review.__main__ import build_parser
     args = build_parser().parse_args(["serve", "--store", "x"])
@@ -276,7 +265,6 @@ def test_r8_6_server_option_display_tz():
 
 # --- R8 item 7: distance (R5, Owner change to 5.1.15) --------------------------------------------------------------------
 
-@PENDING
 def test_r8_7_distance_rounding_halves_round_down():
     D = display()
     # Hand calculation: nearest 0.5 m; an exact half rounds toward the smaller distance.
@@ -288,7 +276,6 @@ def test_r8_7_distance_rounding_halves_round_down():
         assert D.distance_text(value) == text, value
 
 
-@PENDING
 def test_r8_7_not_combined_and_not_available():
     D = display()
     member = {"ep_id": "ep_a", "camera_id": "c", "minclr_m": 1.0, "minclr_m_null_reason": None, "geometry_method": "full_camera",
@@ -300,10 +287,9 @@ def test_r8_7_not_combined_and_not_available():
     assert D.closest_distance(R.combined([{**member, "minclr_m": None, "minclr_m_null_reason": "not_observable"}])) == "Not available"
 
 
-@PENDING
 def test_r8_7_alert_pages_show_the_estimate_and_never_a_camera_angle_hint(make_wf):
     for fixture, text in (("FX-14q", "under 0.5 m (estimate)"), ("FX-14e", "No single estimate")):
-        app = make_wf(fixture)
+        app = make_wf(fixture, display_tz=TZ)
         rid = app.intake()[0]
         page = app.client("AM-1").text(f"/wf/report/{rid}")[1]
         facts = S.visible(S.section(page, "decision-panel"))
@@ -336,7 +322,6 @@ def test_r8_8_routes_answer_as_before_for_every_role(make_wf):
             assert c.get(route)[0] == status, (who, route)
 
 
-@PENDING
 def test_r8_8_navigation_per_role(make_wf):
     app, ra, rh = world(make_wf)
     for who in NAV:
@@ -344,7 +329,6 @@ def test_r8_8_navigation_per_role(make_wf):
         assert hrefs == NAV[who] and text == NAV_TEXT[who], (who, hrefs, text)
 
 
-@PENDING
 def test_r8_8_sign_in_lands_on_the_role_page(make_wf):
     app, ra, rh = world(make_wf)
     for who, landing in (("AM-1", "/wf/inbox"), ("SM-1", "/wf/queue"), ("W-1", "/wf/file"), ("OV-1", "/wf")):
@@ -358,7 +342,6 @@ def test_r8_8_sign_in_lands_on_the_role_page(make_wf):
     assert "Site Safety Review" in signin and "Prototype · demo data" in signin and "AM-1 · Area manager" in signin
 
 
-@PENDING
 def test_r8_8_header_names_the_person_and_role(make_wf):
     app, ra, rh = world(make_wf)
     head = app.client("SM-1").text("/wf/queue")[1].split("</header>", 1)[0]
@@ -374,7 +357,6 @@ def _loc(resp) -> str:
     return headers["Location"]
 
 
-@PENDING
 def test_r8_9_confirm_add_details_next_reject_empty(make_wf):
     app, ra, rh = world(make_wf)
     am = app.client("AM-1")
@@ -414,7 +396,6 @@ def test_r8_9_confirm_add_details_next_reject_empty(make_wf):
     assert "No rejected alerts to check. You're all caught up." in S.visible(sm.text("/wf/queue")[1])
 
 
-@PENDING
 def test_r8_9_uphold_goes_to_the_next_rejected_alert(make_wf):
     app, ra, rh = world(make_wf)
     am, sm = app.client("AM-1"), app.client("SM-1")
@@ -426,7 +407,6 @@ def test_r8_9_uphold_goes_to_the_next_rejected_alert(make_wf):
 
 # --- R8 item 10: video first ---------------------------------------------------------------------------------------------
 
-@PENDING
 def test_r8_10_video_first_one_player_three_clips_panel_beside(make_wf):
     app, ra, rh = world(make_wf)
     page = app.client("AM-1").text(f"/wf/report/{ra}")[1]

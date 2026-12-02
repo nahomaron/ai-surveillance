@@ -18,11 +18,12 @@ def _nav(page: str) -> list[str]:
 def test_every_app_bar_link_opens_for_its_profile(make_wf):
     app = make_wf("FX-14c")
     app.intake()
-    expected = {"AM-1": {"/wf", "/wf/inbox", "/wf/file", "/wf/indicators"},
-                "SM-1": {"/wf", "/wf/queue", "/wf/file", "/wf/indicators"},
+    # D-77 R6 (O1): managers' pages only; Indicators, setup and the regulator view moved to the Owner's Admin page
+    expected = {"AM-1": {"/wf/inbox", "/wf/file", "/wf"},
+                "SM-1": {"/wf/queue", "/wf/all", "/wf/file"},
                 "OV-1": {"/wf", "/wf/file", "/wf/regulator"},
                 "W-1": {"/wf", "/wf/file"},
-                "Owner": {"/home", "/wf", "/wf/file", "/wf/indicators", "/wf/regulator", "/wf/setup"}}
+                "Owner": {"/home", "/wf/all", "/wf/file"}}
     for who, hrefs in expected.items():
         c = app.client(who)
         status, page = c.text("/wf")

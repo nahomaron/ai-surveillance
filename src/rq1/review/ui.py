@@ -11,6 +11,9 @@ import html
 from typing import Any
 
 
+APP_NAME = "Site Safety Review"  # D-77 O10: the application's name, in one place
+
+
 def esc(value: Any) -> str:
     return html.escape(str(value), quote=True)
 
@@ -278,6 +281,84 @@ label.opt.inline input{margin-top:0}
  main{padding:18px 14px 48px}.banner{padding:7px 14px}.card{padding:14px}
  table.kv td:first-child{width:40%}
 }
+/* D-77 manager pages: badge and About panel */
+.spacer{flex:1}
+.about-panel{position:relative;margin-left:auto}
+.who{margin-left:12px}
+.about-panel + .who{margin-left:12px}
+.proto-badge{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;white-space:nowrap;padding:4px 10px;border-radius:999px;
+ background:var(--note-bg);color:var(--note-fg);border:1px solid var(--note-line);font-size:12px;font-weight:650}
+.proto-badge::-webkit-details-marker{display:none}
+.about-body{position:absolute;right:0;top:calc(100% + 8px);width:min(560px,92vw);max-height:70vh;overflow:auto;background:var(--surface);color:var(--fg);
+ border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:16px 18px;font-size:13px;z-index:40}
+.about-body h2{font-size:15px;margin:0 0 10px}
+.about-item{padding:8px 0;border-top:1px solid var(--line)}.about-item p{margin:0}
+.auth-head + .card{margin-top:0}
+
+/* chips */
+.chips{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+.chip-ai,.chip-human{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:650;white-space:nowrap;
+ background:var(--violet-soft);color:var(--violet);border:1px solid color-mix(in srgb,var(--violet) 28%,transparent)}
+.chip-ai .chip-src{opacity:.8;font-weight:700}
+.chip-ai.chip-ct{background:var(--danger-soft);color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,transparent)}
+.chip-ai.chip-ud{background:var(--warn-soft);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+.chip-human{background:var(--info-soft);color:var(--info);border-color:color-mix(in srgb,var(--info) 28%,transparent)}
+.type-line{display:inline-flex;gap:5px}.type-k{color:var(--muted)}.type-v{font-weight:600}
+.hint{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+
+/* queues */
+table.queue td{vertical-align:middle}
+table.queue a.row-a{color:inherit;display:block}
+table.queue tr:hover td{background:color-mix(in srgb,var(--primary) 6%,transparent);cursor:pointer}
+.empty-state{padding:36px 12px;text-align:center;color:var(--muted);font-size:15px}
+.section-gap{height:8px}
+
+/* alert page */
+.alert-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;min-height:34px}
+.alert-title h1{font-size:19px;margin:0}
+.alert-title .next-alert{margin-left:auto}
+.alert-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.alert-left,.decision-panel{min-width:0}
+.alert-layout .report-side{position:static;max-height:none;overflow:visible}
+.decision-panel{padding:16px}
+.alert-left .player-card{margin-bottom:10px}
+.alert-left .player{max-width:calc((100vh - 230px) * var(--ar,1.7778));margin:0 auto}
+.clip-switcher{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.clip-tab{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);
+ color:var(--fg-2);font-size:13px;font-weight:600}
+.clip-tab:hover{text-decoration:none;border-color:var(--primary)}
+.clip-tab.active{border-color:var(--primary);background:var(--primary-soft);color:var(--fg);box-shadow:0 0 0 1px var(--primary)}
+.novideo{padding:28px 20px;text-align:center;color:var(--muted)}
+dl.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px;font-size:13.5px}
+dl.facts dt{color:var(--muted);font-weight:600}dl.facts dd{margin:0;color:var(--fg)}
+.main-actions{display:grid;gap:10px}
+.main-actions .btn-row{display:flex;gap:10px}
+.btn-primary,.btn-danger{display:inline-flex;align-items:center;justify-content:center;flex:1;padding:10px 16px;border-radius:var(--r-sm);font-weight:650;font-size:14px}
+.btn-primary{background:var(--primary);color:var(--primary-fg)}.btn-primary:hover{text-decoration:none;filter:brightness(1.08)}
+details.decide{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+details.decide > summary{list-style:none;cursor:pointer;padding:10px 14px;font-weight:650;text-align:center;border-radius:var(--r-sm)}
+details.decide > summary::-webkit-details-marker{display:none}
+details.decide.reject > summary{color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 40%,transparent)}
+details.decide.primary > summary{background:var(--primary);color:var(--primary-fg)}
+details.decide[open] > summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+details.decide form{padding:12px 14px 14px;margin:0}
+details.decide form p{margin:0 0 12px}
+.step{font-size:12px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.05em;margin:0 0 6px}
+details.more-actions,details.tech-details{margin:0 0 16px}
+details.more-actions > summary,details.tech-details > summary{cursor:pointer;font-weight:650;color:var(--fg-2);padding:4px 0}
+details.more-actions details.one-action{border-top:1px solid var(--line);padding:8px 0}
+details.more-actions details.one-action > summary{cursor:pointer;font-weight:600}
+details.more-actions form{margin:8px 0 0}
+details.tech-details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+details.tech-details .card{box-shadow:none}
+.activity ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.activity li{font-size:13.5px}.activity .when{color:var(--muted);font-variant-numeric:tabular-nums}
+.activity .ok{color:var(--ok);font-weight:600;font-size:13px}.activity .bad{color:var(--danger);font-weight:600;font-size:13px}
+.activity h2{justify-content:space-between}
+.form-card{max-width:860px}
+.form-card label.lbl{display:flex;flex-direction:column;gap:6px;font-weight:550;color:var(--fg-2)}
+.form-card p{margin:0 0 14px}
+@media (max-width:900px){.alert-layout{grid-template-columns:minmax(0,1fr)}.alert-left .player{max-width:none}}
 @media print{.appbar{position:static}.report-side{position:static;max-height:none}.player-card{display:none}}
 """
 
@@ -291,23 +372,36 @@ def nav_html(nav: list[tuple[str, str, str]], current: str | None) -> str:
     return "".join(f'<a href="{esc(h)}"{" class=\"active\"" if h == best else ""}>{icon(i)}{esc(label)}</a>' for h, label, i in nav)
 
 
+def about_panel(texts: list[str]) -> str:
+    """D-77 R2: the "Prototype · demo data" badge in the header, opening "About this prototype" with every research
+    caveat word for word (a <details>: no JavaScript). Each item is HTML supplied by the caller (already escaped)."""
+    items = "".join(f'<div class="about-item">{t}</div>' for t in texts)
+    return (f'<details class="about-panel"><summary class="proto-badge">{icon("info")}Prototype · demo data</summary>'
+            f'<div class="about-body"><h2>About this prototype</h2>{items}</div></details>')
+
+
 def shell(title: str, body: str, banner: str, who: dict[str, Any] | None, nav: list[tuple[str, str, str]] | None = None,
-          current: str | None = None) -> str:
+          current: str | None = None, about: str | None = None, role_label: str | None = None, heading: str | None = None) -> str:
+    """The page. With `about` (manager pages, D-77) the research caveats sit in the header panel and no banner strip is
+    printed; without it (review and admin pages) the banner strip stays as at V-03. `heading` replaces the page title row."""
+    badge = about or ""
     if who:
         initial = esc((who.get("pseudonym") or "?")[:1])
         user = (f'<span class="who"><span class="avatar">{initial}</span><span class="who-text"><b>{esc(who["pseudonym"])}</b>'
-                f'<small>{esc(who["role"])}</small></span><form method="post" action="/logout"><button>Sign out</button></form></span>')
+                f'<small>{esc(role_label or who["role"])}</small></span><form method="post" action="/logout"><button>Sign out</button></form></span>')
         links = nav_html(nav or [("/home", "Home", "home")], current)
         head = (f'<header class="appbar"><div class="appbar-inner"><a class="brand" href="/home"><span class="logo">{icon("logo")}</span>'
-                f'RQ1 review</a><nav class="nav">{links}</nav>{user}</div></header>')
-        main = f'<main><div class="page-head"><h1>{esc(title)}</h1></div>{body}</main>'
+                f'{APP_NAME}</a><nav class="nav">{links}</nav>{badge}{user}</div></header>')
+        top = heading if heading is not None else f'<div class="page-head"><h1>{esc(title)}</h1></div>'
+        main = f'<main>{top}{body}</main>'
     else:
         head = (f'<header class="appbar"><div class="appbar-inner"><a class="brand" href="/"><span class="logo">{icon("logo")}</span>'
-                f'RQ1 review</a></div></header>')
+                f'{APP_NAME}</a><span class="spacer"></span>{badge}</div></header>')
         main = (f'<main><div class="auth"><div class="auth-head"><span class="logo">{icon("logo")}</span><h1>{esc(title)}</h1></div>'
                 f'{body}</div></main>')
+    strip = "" if about else f'<div class="banner">{icon("shield")}{esc(banner)}</div>'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{esc(title)} · RQ1 review</title><style>{CSS}</style></head><body><div class="banner">{icon("shield")}{esc(banner)}</div>'
+            f'<title>{esc(title)} · {APP_NAME}</title><style>{CSS}</style></head><body>{strip}'
             f'{head}{main}</body></html>')
 
 
