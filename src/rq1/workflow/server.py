@@ -205,7 +205,11 @@ class WorkflowHandler(Handler):
         return ", ".join(D.ROLE_TEXT[r] for r in R.ROLES if r in roles)
 
     def page(self, title: str, body: str, who: dict[str, Any] | None = None, heading: str | None = None) -> str:
-        return ui.shell(title, body, BANNER, who, self.nav(who) if who else None, urlsplit(self.path).path,
+        nav, current = (self.nav(who) if who else None), urlsplit(self.path).path
+        if nav and current.startswith("/wf/report/"):  # an alert page belongs to the person's list, not to "My reports"
+            hrefs = [h for h, _, _ in nav]
+            current = next((h for h in ("/wf/inbox", "/wf/queue", "/wf/all") if h in hrefs), "")
+        return ui.shell(title, body, BANNER, who, nav, current,
                         about=self._about(who), role_label=self._role_label(who), heading=heading)
 
     def fail(self, status: int, message: str, who: dict[str, str] | None = None) -> None:

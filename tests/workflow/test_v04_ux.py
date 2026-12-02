@@ -329,6 +329,15 @@ def test_r8_8_navigation_per_role(make_wf):
         assert hrefs == NAV[who] and text == NAV_TEXT[who], (who, hrefs, text)
 
 
+def test_r8_8_alert_page_marks_the_persons_list_in_the_menu(make_wf):
+    """An alert page belongs to the person's list (Alerts to review / Rejected alerts to check), not to "My reports"."""
+    app = make_wf("FX-14e", display_tz=TZ)
+    [rid] = app.intake()
+    page = app.client("AM-1").text(f"/wf/report/{rid}")[1]
+    nav = page[page.index('<nav class="nav">'):page.index("</nav>")]
+    assert re.findall(r'<a href="([^"]+)" class="active"', nav) == ["/wf/inbox"]
+
+
 def test_r8_8_sign_in_lands_on_the_role_page(make_wf):
     app, ra, rh = world(make_wf)
     for who, landing in (("AM-1", "/wf/inbox"), ("SM-1", "/wf/queue"), ("W-1", "/wf/file"), ("OV-1", "/wf")):

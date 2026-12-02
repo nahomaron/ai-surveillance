@@ -1568,3 +1568,17 @@ _(the agent appends entries here)_
   - **Test infrastructure:** `tests/workflow/conftest.py` `WfApp` gained `display_tz` (default `"UTC"`). The existing fixtures type UTC into the filing form; a UTC site time keeps that meaning, so no existing assertion or input changed. The V-04 tests use `America/New_York`.
   - No test of store, export, state, action or research behaviour was changed.
 - **Full suite:** 3,151 passed, 34 skipped (the 20 strict xfails of STEP 2 now pass, unmarked).
+
+**2026-12-02 — D-77 STEPS 7–8: verification, W-05 guide, STOP (Claude Code, `v03`)**
+- **Menu fix.** On an alert page, the menu marks the person's list ("Alerts to review", "Rejected alerts to check" or "All reports"), not "My reports". It is pinned by `test_r8_8_alert_page_marks_the_persons_list_in_the_menu`.
+- **Full suite offline, twice:** 3,152 passed, 34 skipped (identical).
+- **Rehearsal store.** `out/v04_ux/store_v03ux_rehearsal_20261202`, built from `detector_gd_final` with seed 2026112901, through the new `research/workflow/v04_local_registry.py`. That helper keeps the store's registry inside `out/v04_ux/`.
+- **Walkthrough over HTTP:**
+  - am_demo: Alerts to review (2) → Area 1 → Add details (Save) → Confirm as near miss → next alert → Reject Area 2 (Can't tell from the video) → "You're all caught up".
+  - sm_demo: Rejected alerts to check (1) → "Rejected by am_demo: Can't tell from the video" → Overturn → Add details → the empty list.
+  - Both hash chains are intact.
+- **Screenshots** in `out/v04_ux/screens/`: 1366×768, 1440×900 and one 1366×650.
+- **Measured:** at a 625 px viewport, the video and its controls (to 581 px) and Confirm/Reject (488–586 px) fit without scrolling.
+- **Incident (undone).** The first rehearsal store (1 Dec, 23:17) was written into `v02-demo/out/review`, because `v03/out/review` is a symlink, and one entry was added to v02-demo's `registry.json`. With Owner approval, the entry was removed and the folder moved into `out/v04_ux/`. No `demo_r0_*` or `trial_*` store file changed. Recorded in D-77.
+- **Guide:** `research/workflow/W-05_demo_guide_v03ux.md`, with `--display-tz`, the symlink warning and the known gaps.
+- **STOP.** D-77 report in `DECISIONS_NEEDED.md`. The next free D number is D-78. Codex review requested for R4 and R8 item 4.

@@ -1250,7 +1250,7 @@ The final direction:
 
 After the demonstration, priorities move to measurement accuracy, detector performance, candidate-event classification reliability, experimental evaluation and research deliverables (scientific validation of the instrument). No implementation before rehearsal unless a functional defect is found.
 
-## D-77 (2026-12-01) — Make the reporting app usable by real managers (workstream B, presentation only)        status: STOP after STEP 1 — inventory waiting for Owner approval
+## D-77 (2026-12-01) — Make the reporting app usable by real managers (workstream B, presentation only)        status: STOP after STEP 8 — implemented and verified on synthetic fixtures and a rehearsal store; Codex review requested
 
 **Source.** The Owner's decision D-77, pasted on 1 Dec 2026 (rulings R0–R8, Owner decisions O1–O11, steps 0–8). Branch `v03` in the `ai-surveillance--v03` worktree. Not `v02-demo`.
 
@@ -1270,3 +1270,50 @@ After the demonstration, priorities move to measurement accuracy, detector perfo
 - **Q4–Q6.** Go ahead as proposed unless the Owner objects.
 
 All ⚑ strings need approval. No UI code changes until the inventory is approved.
+
+**Owner approval of STEP 1 (1 Dec 2026).**
+- **Q1:** option A.
+- **Q2:** whole-element matching.
+- **Q3:** "confirmed this report · Type: Near miss".
+- **Distance:** an exact half rounds down.
+- **Camera-angle hint:** not built.
+- **Q4–Q6:** approved.
+
+**STEPS 2–8 (done, 1–2 Dec 2026).** Commits `7b2e466` (tests first), `6b33075` (UI), and the STEP 7–8 commit on `v03`. Details are in the WORKPLAN Progress log.
+
+**Suite:** 3,152 passed, 34 skipped. The same result twice.
+
+**Existing tests changed** (wording or navigation only; old → new):
+1. `tests/workflow/test_t23_acceptance.py:47`: `"candidate near miss" in page` → `"Possible near miss" in page` (R3 chip).
+2. `tests/workflow/test_t23_acceptance.py:301`: the same change, on the crawled inbox pages (R3).
+3. `tests/workflow/test_v03_ui.py::test_every_app_bar_link_opens_for_its_profile`: the expected menu per role → the R6/O1 menus.
+
+The `WfApp` fixture gained `display_tz` (default "UTC", so existing inputs keep their meaning). No test of store, export, state, action or research behaviour changed.
+
+**Findings for the Owner:**
+1. **Writes into `v02-demo`, now undone.** In the `v03` worktree, `out/review` and `out/demo_render` are symlinks into `v02-demo`.
+   - On 1 Dec, 23:17, the first rehearsal store was created through `out/review/`. It landed in `v02-demo/out/review/`, and `rq1.workflow demo` added one entry to v02-demo's `registry.json`.
+   - No file of the `demo_r0_*` stores, nor of the `trial_*` stores, changed.
+   - With the Owner's approval (2 Dec), the entry was removed: the registry again lists exactly its six earlier stores. The folder was moved to `v03/out/v04_ux/store_v03ux_rehearsal_20261201`.
+   - The rehearsal was then rebuilt in `out/v04_ux/` through `research/workflow/v04_local_registry.py`.
+   - The rehearsal server read the demo videos from `v02-demo/out/demo_render/` (read only).
+2. **Register gap.** D-75 and D-76 have no entries in this register (also D-73 and D-74 have no headed entries). Reported only, not fixed; D-76's records belong on its own branch.
+3. **Known gaps.**
+   - No camera-angle hint: the viewpoint is not recorded.
+   - Oversight pages are deferred.
+   - On an AI alert, Add details shows the system's stored description with raw wording. Rewording it would change a stored value, so it is out of scope.
+4. **Differences from the approved inventory** (added or reworded strings, none whitelisted, all pass the linter):
+   - "Back to the list" (instead of "Next alert →" when no other item waits);
+   - "Site time (<zone>)" under time boxes;
+   - "These details are optional. You can add them now or skip to your decision.";
+   - "Back to step 1: Add details (optional)";
+   - "Nothing to add here right now." with "Continue";
+   - "Time not given";
+   - "No video: this was reported by a person.";
+   - the Admin page section titles "Reporting" and "Reference review", with the tile "Annotators (setup)".
+   - Also fixed: on an alert page, the menu now marks the person's list, not "My reports". A new test pins this.
+
+**Codex review requested** (not required) for R4 (`rules.UI_PHRASES` and its use in `lint_workflow`) and for R8 item 4 (log equality and byte-identical exports, `tests/workflow/test_v04_ux.py`).
+
+**Next free decision number: D-78.**
+
